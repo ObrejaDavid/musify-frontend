@@ -1,0 +1,47 @@
+import { Injectable } from '@angular/core';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatSnackBarRef, SimpleSnackBar } from '@angular/material/snack-bar';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class NotificationService {
+
+  constructor(private snackBar: MatSnackBar) { }
+
+  success(message: string): void {
+    this.snackBar.open(message, 'Close', {
+      duration: 4000,
+      panelClass: ['toast-success'],
+      horizontalPosition: 'right',
+      verticalPosition: 'top'
+    });
+  }
+
+  error(message: string): void {
+    this.snackBar.open(message, 'Close', {
+      duration: 5000,
+      panelClass: ['toast-error'],
+      horizontalPosition: 'right',
+      verticalPosition: 'top'
+    });
+  }
+
+  info(message: string): void {
+    this.snackBar.open(message, 'Close', {
+      duration: 4000,
+      panelClass: ['toast-info'],
+      horizontalPosition: 'right',
+      verticalPosition: 'top'
+    });
+  }
+
+  warn(message: string, action: string = 'Close', duration: number = 4000): MatSnackBarRef<SimpleSnackBar> {
+    return this.snackBar.open(message, action, {
+      duration,
+      panelClass: ['toast-warn'],
+      horizontalPosition: 'right',
+      verticalPosition: 'top'
+    });
+  }
+}

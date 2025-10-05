@@ -1,0 +1,203 @@
+:host {
+  display: block;
+}
+
+
+h2[mat-dialog-title] {
+  color: var(--primary-text);
+  font-size: 1.5rem;
+  font-weight: 600;
+  text-align: center;
+  margin: 0;
+  padding: 20px;
+  background: var(--secondary-accent);
+  border-radius: 16px 16px 0 0;
+}
+
+mat-dialog-content {
+  background: var(--card-bg);
+  color: var(--primary-text);
+  padding: 24px;
+  border-radius: 0 0 16px 16px;
+}
+
+mat-dialog-actions {
+  background: var(--card-bg) !important;
+  padding: 16px 24px 24px 24px !important;
+  justify-content: flex-end !important;
+  gap: 12px;
+  border-top: 1px solid var(--secondary-accent);
+  border-radius: 0 0 16px 16px;
+
+  button {
+    padding: 8px 16px;
+    border-radius: 8px !important;
+    font-weight: 600;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+
+    // Override Material ripple effects
+    .mat-mdc-button-persistent-ripple,
+    .mdc-button__ripple,
+    .mat-focus-indicator,
+    .mat-mdc-button-touch-target,
+    .mat-ripple {
+      background: transparent !important;
+      opacity: 0 !important;
+    }
+
+    // Force label color
+    .mdc-button__label {
+      color: inherit !important;
+    }
+  }
+
+  // Cancel button (first button) - transparent with purple border
+  button[mat-raised-button]:first-child,
+  .mdc-button--raised:first-child {
+    background: transparent !important;
+    color: var(--secondary-text) !important;
+    border: 1px solid var(--secondary-accent) !important;
+
+    &:hover {
+      background: rgba(108, 92, 231, 0.1) !important;
+      color: var(--primary-text) !important;
+      border-color: var(--main-accent) !important;
+    }
+
+    .mdc-button__label {
+      color: var(--secondary-text) !important;
+    }
+
+    &:hover .mdc-button__label {
+      color: var(--primary-text) !important;
+    }
+  }
+
+  // Save button (last button) - red background
+  button[mat-raised-button]:last-child,
+  .mdc-button--raised:last-child {
+    background: var(--main-accent) !important;
+    color: var(--primary-text) !important;
+    box-shadow: 0 4px 12px rgba(255, 76, 96, 0.3);
+
+    &:hover {
+      background: rgba(255, 76, 96, 0.8) !important;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(255, 76, 96, 0.4);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      background: var(--secondary-text) !important;
+      transform: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .mdc-button__label {
+      color: var(--primary-text) !important;
+    }
+  }
+
+  // Target the specific classes from inspect element
+  .mdc-button.mdc-button--raised.mat-mdc-raised-button.mat-unthemed.mat-mdc-button-base {
+    &:first-child {
+      background: transparent !important;
+      color: var(--secondary-text) !important;
+      border: 1px solid var(--secondary-accent) !important;
+
+      &:hover {
+        background: rgba(108, 92, 231, 0.1) !important;
+        color: var(--primary-text) !important;
+        border-color: var(--main-accent) !important;
+      }
+
+      .mdc-button__label {
+        color: var(--secondary-text) !important;
+      }
+
+      &:hover .mdc-button__label {
+        color: var(--primary-text) !important;
+      }
+    }
+
+    &:last-child {
+      background: var(--main-accent) !important;
+      color: var(--primary-text) !important;
+      box-shadow: 0 4px 12px rgba(255, 76, 96, 0.3);
+
+      &:hover {
+        background: rgba(255, 76, 96, 0.8) !important;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(255, 76, 96, 0.4);
+      }
+
+      .mdc-button__label {
+        color: var(--primary-text) !important;
+      }
+    }
+  }
+}
+
+.full-width {
+  width: 100%;
+  margin-bottom: 1rem;
+  margin-top: 16px;
+}
+
+:host ::ng-deep .mat-mdc-form-field {
+  width: 100%;
+
+  .mat-mdc-text-field-wrapper {
+    background: var(--card-bg);
+    border: 1px solid var(--secondary-accent);
+    border-radius: 8px;
+  }
+
+  .mat-mdc-input-element {
+    color: var(--primary-text);
+  }
+
+  .mdc-floating-label {
+    color: var(--secondary-accent);
+  }
+
+  &.mat-focused .mdc-floating-label {
+    color: var(--main-accent);
+  }
+}
+
+:host ::ng-deep .mat-mdc-select {
+  .mat-mdc-select-value {
+    color: var(--primary-text);
+  }
+
+  .mat-mdc-select-arrow {
+    color: var(--secondary-accent);
+  }
+
+  .mat-mdc-select-placeholder {
+    color: var(--secondary-text);
+  }
+}
+
+::ng-deep .cdk-overlay-connected-position-bounding-box .mat-mdc-select-panel {
+  background: var(--card-bg);
+  border: 1px solid var(--secondary-accent);
+  border-radius: 8px;
+  z-index: 9999;
+
+  .mat-mdc-option {
+    color: var(--primary-text);
+
+    &:hover {
+      background: rgba(108, 92, 231, 0.2);
+    }
+
+    &.mdc-list-item--selected {
+      background: rgba(255, 76, 96, 0.2);
+      color: var(--main-accent);
+    }
+  }
+}
