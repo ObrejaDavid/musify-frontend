@@ -1,35 +1,59 @@
+# ───────────────────────────────────────────────────────────────
+# Frontend Build Pipeline - Musify
+# Builds and publishes Angular app as artifact
+# Trigger: main branch
+# ───────────────────────────────────────────────────────────────
+
 trigger:
   branches:
     include:
       - main
 
 pool:
-  name: 'ARBSDEVOPSBUILD01_Shared'
+  name: 'Default'  # Self-hosted agent pool
+  demands:
+    - agent.os -equals Windows_NT  # Optional: ensure Windows agents
 
 variables:
   buildConfiguration: 'production'
   angularProject: 'angular-net'  
 
 steps:
+# ───────────────────────────────────────────────────────────────
+# Install Node.js
+# ───────────────────────────────────────────────────────────────
 - task: NodeTool@0
+  displayName: 'Install Node.js 22.x'
   inputs:
     versionSpec: '22.x'
-  displayName: 'Install Node.js'
 
+# ───────────────────────────────────────────────────────────────
+# Install dependencies and build Angular app
+# ───────────────────────────────────────────────────────────────
 - script: |
+    echo Installing dependencies...
     npm ci
-    npm run build -- --configuration $(buildConfiguration) 
+
+    echo Building Angular project...
+    npx ng build --configuration $(buildConfiguration)
   displayName: 'Install dependencies & Build Angular App'
+  workingDirectory: '$(System.DefaultWorkingDirectory)'
 
+# ───────────────────────────────────────────────────────────────
+# Copy build output to artifact staging directory
+# ───────────────────────────────────────────────────────────────
 - task: CopyFiles@2
-  inputs:
-    contents: 'dist/$(angularProject)/**'
-    targetFolder: '$(Build.ArtifactStagingDirectory)'
   displayName: 'Copy build output to artifact staging'
-
-- task: PublishBuildArtifacts@1
   inputs:
-    pathToPublish: '$(Build.ArtifactStagingDirectory)'
-    artifactName: 'angular-app'
-    publishLocation: 'Container'
+    Contents: 'dist/$(angularProject)/**'
+    TargetFolder: '$(Build.ArtifactStagingDirectory)'
+
+# ───────────────────────────────────────────────────────────────
+# Publish the built app as a pipeline artifact
+# ───────────────────────────────────────────────────────────────
+- task: PublishBuildArtifacts@1
   displayName: 'Publish Angular build artifact'
+  inputs:
+    PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+    ArtifactName: 'angular-app'
+    publishLocation: 'Container'
