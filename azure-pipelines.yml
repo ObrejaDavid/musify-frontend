@@ -40,6 +40,21 @@ steps:
   workingDirectory: '$(System.DefaultWorkingDirectory)'
 
 # ───────────────────────────────────────────────────────────────
+# Debug: List build output
+# ───────────────────────────────────────────────────────────────
+- script: |
+    echo "Listing contents of dist folder:"
+    if exist dist (
+      dir dist /s
+    ) else (
+      echo "dist folder does not exist"
+    )
+    echo "Current directory contents:"
+    dir
+  displayName: 'Debug: List build output'
+  workingDirectory: '$(System.DefaultWorkingDirectory)'
+
+# ───────────────────────────────────────────────────────────────
 # Copy build output to artifact staging directory
 # ───────────────────────────────────────────────────────────────
 - task: CopyFiles@2
@@ -47,6 +62,18 @@ steps:
   inputs:
     Contents: 'dist/$(angularProject)/**'
     TargetFolder: '$(Build.ArtifactStagingDirectory)'
+
+# ───────────────────────────────────────────────────────────────
+# Debug: List staging directory contents
+# ───────────────────────────────────────────────────────────────
+- script: |
+    echo "Listing contents of artifact staging directory:"
+    if exist "$(Build.ArtifactStagingDirectory)" (
+      dir "$(Build.ArtifactStagingDirectory)" /s
+    ) else (
+      echo "Artifact staging directory does not exist"
+    )
+  displayName: 'Debug: List staging directory'
 
 # ───────────────────────────────────────────────────────────────
 # Publish the built app as a pipeline artifact
