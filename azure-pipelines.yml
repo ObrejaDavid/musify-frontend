@@ -28,44 +28,44 @@ steps:
     versionSpec: '22.x'
 
 # ───────────────────────────────────────────────────────────────
-# Install dependencies and build Angular app
+# Install dependencies
 # ───────────────────────────────────────────────────────────────
 - script: |
     echo Installing dependencies...
     npm ci
-    
-    echo "Dependencies installed. Checking Angular CLI..."
+    echo "Dependencies installation completed with exit code: %ERRORLEVEL%"
+  displayName: 'Install dependencies'
+  workingDirectory: '$(System.DefaultWorkingDirectory)'
+
+# ───────────────────────────────────────────────────────────────
+# Check Angular CLI
+# ───────────────────────────────────────────────────────────────
+- script: |
+    echo "Checking Angular CLI..."
     npx ng version
-    
+    echo "Angular CLI check completed with exit code: %ERRORLEVEL%"
+  displayName: 'Check Angular CLI'
+  workingDirectory: '$(System.DefaultWorkingDirectory)'
+
+# ───────────────────────────────────────────────────────────────
+# Build Angular app
+# ───────────────────────────────────────────────────────────────
+- script: |
     echo "Building Angular project for production..."
-    npx ng build --configuration $(buildConfiguration) --verbose
+    npx ng build --configuration $(buildConfiguration)
+    echo "Build completed with exit code: %ERRORLEVEL%"
     
-    if %ERRORLEVEL% neq 0 (
-      echo "Production build failed with exit code %ERRORLEVEL%. Trying basic build..."
-      npx ng build --verbose
-    )
-    
-    echo "Build command completed. Final exit code: %ERRORLEVEL%"
-    
-    echo "Current directory:"
-    cd
-    echo "Listing all contents after build:"
+    echo "Current directory contents after build:"
     dir
     
-    echo "Checking if dist folder exists:"
+    echo "Checking for dist folder:"
     if exist dist (
       echo "SUCCESS: dist folder found!"
-      echo "Contents of dist folder:"
       dir dist /s
     ) else (
-      echo "ERROR: dist folder does not exist after build!"
-      echo "Build may have failed. Checking for any error logs..."
-      if exist npm-debug.log (
-        echo "Found npm-debug.log:"
-        type npm-debug.log
-      )
+      echo "ERROR: dist folder not found after build!"
     )
-  displayName: 'Install dependencies & Build Angular App'
+  displayName: 'Build Angular App'
   workingDirectory: '$(System.DefaultWorkingDirectory)'
 
 
