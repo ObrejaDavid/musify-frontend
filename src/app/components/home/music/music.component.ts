@@ -16,7 +16,7 @@ import { MatButtonModule } from '@angular/material/button';
 })
 export class MusicComponent {
   isPlaying = false;
-  audio = new Audio('assets/music/trackHome.mp3');
+  audio = new Audio('assets/music/Very_very_primaverii.mp3');
 
   constructor() {
     this.audio.loop = true;
