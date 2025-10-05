@@ -1,10 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, AfterViewInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
+import { GoogleAuthService } from '../../../services/google-auth.service';
 import { UserLogin, AuthResponse } from '../../../models/auth.model';
+import { GoogleCredentialResponse } from '../../../models/google-auth.model';
 import { RoutePaths } from '../../../config/route-paths';
 import { NotificationMessages } from '../../../constants/notification-messages';
 import { NotificationService } from '../../../services/notification.service';
@@ -13,16 +15,17 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
 import { CookieService } from 'ngx-cookie-service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, RouterModule, MatCardModule, MatFormFieldModule, MatInputModule, MatIconModule, MatButtonModule],
+  imports: [CommonModule, FormsModule, HttpClientModule, RouterModule, MatCardModule, MatFormFieldModule, MatInputModule, MatIconModule, MatButtonModule, MatDividerModule],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss']
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit, AfterViewInit {
   email: string = '';
   password: string = '';
   error: string | null = null;
@@ -31,7 +34,33 @@ export class LoginComponent {
   hidePassword = true;
 
 
-  constructor(private authService: AuthService, private router: Router, private notification: NotificationService, private cookieService: CookieService) {}
+  constructor(
+    private authService: AuthService, 
+    private googleAuthService: GoogleAuthService,
+    private router: Router, 
+    private notification: NotificationService, 
+    private cookieService: CookieService
+  ) {}
+
+  ngOnInit(): void {
+    // Subscribe to Google authentication responses
+    this.googleAuthService.googleCredential$.subscribe({
+      next: (response: GoogleCredentialResponse) => {
+        this.handleGoogleSignIn(response);
+      },
+      error: (error) => {
+        console.error('Google Sign-In error:', error);
+        this.notification.error('Google Sign-In failed');
+      }
+    });
+  }
+
+  ngAfterViewInit(): void {
+    // Render Google Sign-In button after view is initialized
+    setTimeout(() => {
+      this.googleAuthService.renderSignInButton('google-signin-button');
+    }, 100);
+  }
 
   validateEmail() {
     if (!this.email) {
@@ -56,6 +85,28 @@ export class LoginComponent {
       },
       error: (err: any) => {
         this.error = err.error?.message || err.error || 'Login failed.';
+      }
+    });
+  }
+
+  handleGoogleSignIn(response: GoogleCredentialResponse): void {
+    console.log('Handling Google Sign-In:', response);
+    
+    // Decode the JWT token to get user information
+    const userInfo = this.googleAuthService.decodeJwtToken(response.credential);
+    console.log('User info from Google:', userInfo);
+
+    // Send the Google token to your backend for validation and authentication
+    this.authService.loginWithGoogle(response.credential).subscribe({
+      next: (authResponse: AuthResponse) => {
+        this.error = null;
+        this.notification.success('Google Sign-In successful!');
+        this.router.navigate([`/${RoutePaths.home}`]);
+      },
+      error: (err: any) => {
+        console.error('Google login error:', err);
+        this.error = err.error?.message || err.error || 'Google Sign-In failed.';
+        this.notification.error('Google Sign-In failed');
       }
     });
   }
