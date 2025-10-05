@@ -46,37 +46,22 @@ steps:
   displayName: 'Install dependencies & Build Angular App'
   workingDirectory: '$(System.DefaultWorkingDirectory)'
 
-# ───────────────────────────────────────────────────────────────
-# Copy build output to artifact staging directory
-# ───────────────────────────────────────────────────────────────
-- task: CopyFiles@2
-  displayName: 'Copy build output to artifact staging'
-  inputs:
-    SourceFolder: '$(System.DefaultWorkingDirectory)'
-    Contents: 'dist/$(angularProject)/**'
-    TargetFolder: '$(Build.ArtifactStagingDirectory)'
+
 
 # ───────────────────────────────────────────────────────────────
-# Debug: List staging directory contents
+# Verify deployment package exists
 # ───────────────────────────────────────────────────────────────
 - script: |
-    echo "Listing contents of artifact staging directory:"
-    if exist "$(Build.ArtifactStagingDirectory)" (
-      dir "$(Build.ArtifactStagingDirectory)" /s
+    echo "Verifying deployment package exists..."
+    echo "Looking for: $(System.DefaultWorkingDirectory)/dist/$(angularProject)"
+    if exist "$(System.DefaultWorkingDirectory)\dist\$(angularProject)" (
+      echo "SUCCESS: Deployment package found!"
+      dir "$(System.DefaultWorkingDirectory)\dist\$(angularProject)" /s
     ) else (
-      echo "Artifact staging directory does not exist"
+      echo "ERROR: Deployment package not found!"
+      exit 1
     )
-  displayName: 'Debug: List staging directory'
-
-# ───────────────────────────────────────────────────────────────
-# Publish the built app as a pipeline artifact
-# ───────────────────────────────────────────────────────────────
-- task: PublishBuildArtifacts@1
-  displayName: 'Publish Angular build artifact'
-  inputs:
-    PathtoPublish: '$(Build.ArtifactStagingDirectory)'
-    ArtifactName: 'angular-app'
-    publishLocation: 'Container'
+  displayName: 'Verify deployment package'
 
 # ───────────────────────────────────────────────────────────────
 # Deploy to Azure Web App directly from dist folder
@@ -87,4 +72,4 @@ steps:
     azureSubscription: 'Azure-Service-Connection' 
     appType: 'webApp'
     appName: 'musify' 
-    package: '$(Build.ArtifactStagingDirectory)/dist/$(angularProject)'
+    package: '$(System.DefaultWorkingDirectory)/dist/$(angularProject)'
