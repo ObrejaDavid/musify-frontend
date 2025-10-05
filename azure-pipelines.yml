@@ -36,22 +36,14 @@ steps:
 
     echo Building Angular project for production...
     npx ng build --configuration $(buildConfiguration)
-  displayName: 'Install dependencies & Build Angular App'
-  workingDirectory: '$(System.DefaultWorkingDirectory)'
-
-# ───────────────────────────────────────────────────────────────
-# Debug: List build output
-# ───────────────────────────────────────────────────────────────
-- script: |
-    echo "Listing contents of dist folder:"
+    
+    echo "Build completed. Listing dist folder contents:"
     if exist dist (
       dir dist /s
     ) else (
-      echo "dist folder does not exist"
+      echo "ERROR: dist folder does not exist after build!"
     )
-    echo "Current directory contents:"
-    dir
-  displayName: 'Debug: List build output'
+  displayName: 'Install dependencies & Build Angular App'
   workingDirectory: '$(System.DefaultWorkingDirectory)'
 
 # ───────────────────────────────────────────────────────────────
@@ -60,6 +52,7 @@ steps:
 - task: CopyFiles@2
   displayName: 'Copy build output to artifact staging'
   inputs:
+    SourceFolder: '$(System.DefaultWorkingDirectory)'
     Contents: 'dist/$(angularProject)/**'
     TargetFolder: '$(Build.ArtifactStagingDirectory)'
 
@@ -86,20 +79,12 @@ steps:
     publishLocation: 'Container'
 
 # ───────────────────────────────────────────────────────────────
-# Deploy to Azure Web App using ZIP Deploy
+# Deploy to Azure Web App directly from dist folder
 # ───────────────────────────────────────────────────────────────
-- task: ArchiveFiles@2
-  displayName: 'Archive build files'
-  inputs:
-    rootFolderOrFile: '$(Build.ArtifactStagingDirectory)/dist/$(angularProject)'
-    includeRootFolder: false
-    archiveType: 'zip'
-    archiveFile: '$(Build.ArtifactStagingDirectory)/$(angularProject).zip'
-
 - task: AzureWebApp@1
   displayName: 'Deploy to Azure Web App'
   inputs:
     azureSubscription: 'Azure-Service-Connection' 
     appType: 'webApp'
     appName: 'musify' 
-    package: '$(Build.ArtifactStagingDirectory)/$(angularProject).zip'
+    package: '$(Build.ArtifactStagingDirectory)/dist/$(angularProject)'
