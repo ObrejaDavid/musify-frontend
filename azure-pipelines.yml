@@ -37,11 +37,21 @@ steps:
     echo Building Angular project for production...
     npx ng build --configuration $(buildConfiguration)
     
-    echo "Build completed. Listing dist folder contents:"
+    echo "Build completed. Current directory:"
+    cd
+    echo "Listing all contents:"
+    dir
+    echo "Checking if dist folder exists:"
     if exist dist (
+      echo "SUCCESS: dist folder found!"
       dir dist /s
     ) else (
       echo "ERROR: dist folder does not exist after build!"
+    )
+    echo "Checking for browser folder (new Angular output):"
+    if exist dist\angular-net\browser (
+      echo "Found browser folder (new Angular output structure)"
+      dir dist\angular-net\browser /s
     )
   displayName: 'Install dependencies & Build Angular App'
   workingDirectory: '$(System.DefaultWorkingDirectory)'
@@ -53,18 +63,33 @@ steps:
 # ───────────────────────────────────────────────────────────────
 - script: |
     echo "Verifying deployment package exists..."
-    echo "Looking for: $(System.DefaultWorkingDirectory)/dist/$(angularProject)"
+    echo "Working directory: $(System.DefaultWorkingDirectory)"
+    echo "Looking for dist folder structure..."
+    
     if exist "$(System.DefaultWorkingDirectory)\dist\$(angularProject)" (
-      echo "SUCCESS: Deployment package found!"
-      dir "$(System.DefaultWorkingDirectory)\dist\$(angularProject)" /s
+      echo "Found: dist\$(angularProject)"
+      dir "$(System.DefaultWorkingDirectory)\dist\$(angularProject)"
     ) else (
-      echo "ERROR: Deployment package not found!"
+      echo "dist\$(angularProject) not found"
+    )
+    
+    if exist "$(System.DefaultWorkingDirectory)\dist\$(angularProject)\browser" (
+      echo "SUCCESS: Found browser folder (Angular 17+ structure)"
+      echo "Contents of browser folder:"
+      dir "$(System.DefaultWorkingDirectory)\dist\$(angularProject)\browser" /s
+      echo "##vso[task.setvariable variable=DeployPath]$(System.DefaultWorkingDirectory)\dist\$(angularProject)\browser"
+    ) else if exist "$(System.DefaultWorkingDirectory)\dist\$(angularProject)" (
+      echo "SUCCESS: Found traditional dist folder"
+      dir "$(System.DefaultWorkingDirectory)\dist\$(angularProject)" /s
+      echo "##vso[task.setvariable variable=DeployPath]$(System.DefaultWorkingDirectory)\dist\$(angularProject)"
+    ) else (
+      echo "ERROR: No deployment package found!"
       exit 1
     )
   displayName: 'Verify deployment package'
 
 # ───────────────────────────────────────────────────────────────
-# Deploy to Azure Web App directly from dist folder
+# Deploy to Azure Web App using the detected path
 # ───────────────────────────────────────────────────────────────
 - task: AzureWebApp@1
   displayName: 'Deploy to Azure Web App'
@@ -72,4 +97,4 @@ steps:
     azureSubscription: 'Azure-Service-Connection' 
     appType: 'webApp'
     appName: 'musify' 
-    package: '$(System.DefaultWorkingDirectory)/dist/$(angularProject)'
+    package: '$(DeployPath)'
