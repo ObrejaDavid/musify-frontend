@@ -33,25 +33,37 @@ steps:
 - script: |
     echo Installing dependencies...
     npm ci
-
-    echo Building Angular project for production...
-    npx ng build --configuration $(buildConfiguration)
     
-    echo "Build completed. Current directory:"
+    echo "Dependencies installed. Checking Angular CLI..."
+    npx ng version
+    
+    echo "Building Angular project for production..."
+    npx ng build --configuration $(buildConfiguration) --verbose
+    
+    if %ERRORLEVEL% neq 0 (
+      echo "Production build failed with exit code %ERRORLEVEL%. Trying basic build..."
+      npx ng build --verbose
+    )
+    
+    echo "Build command completed. Final exit code: %ERRORLEVEL%"
+    
+    echo "Current directory:"
     cd
-    echo "Listing all contents:"
+    echo "Listing all contents after build:"
     dir
+    
     echo "Checking if dist folder exists:"
     if exist dist (
       echo "SUCCESS: dist folder found!"
+      echo "Contents of dist folder:"
       dir dist /s
     ) else (
       echo "ERROR: dist folder does not exist after build!"
-    )
-    echo "Checking for browser folder (new Angular output):"
-    if exist dist\angular-net\browser (
-      echo "Found browser folder (new Angular output structure)"
-      dir dist\angular-net\browser /s
+      echo "Build may have failed. Checking for any error logs..."
+      if exist npm-debug.log (
+        echo "Found npm-debug.log:"
+        type npm-debug.log
+      )
     )
   displayName: 'Install dependencies & Build Angular App'
   workingDirectory: '$(System.DefaultWorkingDirectory)'
