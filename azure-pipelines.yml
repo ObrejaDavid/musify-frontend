@@ -1,13 +1,13 @@
 # ───────────────────────────────────────────────────────────────
 # Frontend Build Pipeline - Musify
 # Builds and publishes Angular app as artifact
-# Trigger: main branch
+# Trigger: master branch
 # ───────────────────────────────────────────────────────────────
 
 trigger:
   branches:
     include:
-      - main
+      - master
 
 pool:
   name: 'Default'  # Self-hosted agent pool
@@ -34,7 +34,7 @@ steps:
     echo Installing dependencies...
     npm ci
 
-    echo Building Angular project...
+    echo Building Angular project for production...
     npx ng build --configuration $(buildConfiguration)
   displayName: 'Install dependencies & Build Angular App'
   workingDirectory: '$(System.DefaultWorkingDirectory)'
@@ -57,3 +57,22 @@ steps:
     PathtoPublish: '$(Build.ArtifactStagingDirectory)'
     ArtifactName: 'angular-app'
     publishLocation: 'Container'
+
+# ───────────────────────────────────────────────────────────────
+# Deploy to Azure Web App using ZIP Deploy
+# ───────────────────────────────────────────────────────────────
+- task: ArchiveFiles@2
+  displayName: 'Archive build files'
+  inputs:
+    rootFolderOrFile: '$(Build.ArtifactStagingDirectory)/dist/$(angularProject)'
+    includeRootFolder: false
+    archiveType: 'zip'
+    archiveFile: '$(Build.ArtifactStagingDirectory)/$(angularProject).zip'
+
+- task: AzureWebApp@1
+  displayName: 'Deploy to Azure Web App'
+  inputs:
+    azureSubscription: 'Azure-Service-Connection' 
+    appType: 'webApp'
+    appName: 'musify' 
+    package: '$(Build.ArtifactStagingDirectory)/$(angularProject).zip'
