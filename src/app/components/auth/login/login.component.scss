@@ -17,6 +17,29 @@ mat-card-title {
   color: var(--main-accent) !important;
 }
 
+// Google Sign-In button styling
+#google-signin-button {
+  margin: 12px auto;
+  max-width: 300px;
+  
+  // Ensure Google button fits well with Material Design
+  div {
+    border-radius: 8px !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+    transition: box-shadow 0.2s ease !important;
+    
+    &:hover {
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15) !important;
+    }
+  }
+}
+
+// Divider styling
+mat-divider {
+  border-color: var(--border-color, #e0e0e0) !important;
+  margin: 20px 0 !important;
+}
+
 mat-form-field {
   width: 100%;
   margin-bottom: 20px;

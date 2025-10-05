@@ -11,7 +11,6 @@ import { MatCardModule }    from '@angular/material/card';
 import { MatSidenavModule, MatSidenav } from '@angular/material/sidenav';
 import { MatListModule }    from '@angular/material/list';
 import { CookieService } from 'ngx-cookie-service';
-import { MusicComponent } from './music/music.component';
 
 import { NavbarComponent }        from '../shared/navbar/navbar.component';
 import { TrendingSongsComponent } from '../shared/trending-songs/trending-songs.component';
@@ -40,7 +39,6 @@ import { filter } from 'rxjs/operators';
     MatCardModule,
     MatSidenavModule,
     MatListModule,
-    MusicComponent,
 
     NavbarComponent,
     TrendingSongsComponent,

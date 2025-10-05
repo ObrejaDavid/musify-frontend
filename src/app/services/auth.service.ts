@@ -52,4 +52,16 @@ export class AuthService {
       request
     );
   }
+
+  loginWithGoogle(googleToken: string): Observable<AuthResponse> {
+    return this.api.post<AuthResponse>(
+      `${ApiRoutes.auth}/google-login`,
+      { token: googleToken }
+    ).pipe(
+      tap((response: AuthResponse) => {
+        this.cookieService.set('token', response.token, 7);
+        this.cookieService.set('user', JSON.stringify(response.user), 7);
+      })
+    );
+  }
 }
