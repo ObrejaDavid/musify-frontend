@@ -43,7 +43,6 @@ export class LoginComponent implements OnInit, AfterViewInit {
   ) {}
 
   ngOnInit(): void {
-    // Subscribe to Google authentication responses
     this.googleAuthService.googleCredential$.subscribe({
       next: (response: GoogleCredentialResponse) => {
         this.handleGoogleSignIn(response);
@@ -56,7 +55,6 @@ export class LoginComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    // Render Google Sign-In button after view is initialized
     setTimeout(() => {
       this.googleAuthService.renderSignInButton('google-signin-button');
     }, 100);
@@ -91,22 +89,40 @@ export class LoginComponent implements OnInit, AfterViewInit {
 
   handleGoogleSignIn(response: GoogleCredentialResponse): void {
     console.log('Handling Google Sign-In:', response);
-    
-    // Decode the JWT token to get user information
     const userInfo = this.googleAuthService.decodeJwtToken(response.credential);
     console.log('User info from Google:', userInfo);
+    this.loginWithGoogleRetry(response.credential, 1);
+  }
 
-    // Send the Google token to your backend for validation and authentication
-    this.authService.loginWithGoogle(response.credential).subscribe({
+  private loginWithGoogleRetry(token: string, attempt: number, maxAttempts: number = 3): void {
+    this.authService.loginWithGoogle(token).subscribe({
       next: (authResponse: AuthResponse) => {
         this.error = null;
         this.notification.success('Google Sign-In successful!');
         this.router.navigate([`/${RoutePaths.home}`]);
       },
       error: (err: any) => {
-        console.error('Google login error:', err);
-        this.error = err.error?.message || err.error || 'Google Sign-In failed.';
-        this.notification.error('Google Sign-In failed');
+        console.error(`Google login error (attempt ${attempt}):`, err);
+        
+        const isTransientError = err.error?.message?.includes('transient failure') || 
+                                 err.error?.message?.includes('timeout') ||
+                                 err.status === 500 || err.status === 503;
+        
+        if (isTransientError && attempt < maxAttempts) {
+          console.log(`Retrying Google login in ${attempt * 1000}ms... (attempt ${attempt + 1}/${maxAttempts})`);
+          this.notification.info(`Login attempt failed, retrying... (${attempt}/${maxAttempts})`);
+          
+          setTimeout(() => {
+            this.loginWithGoogleRetry(token, attempt + 1, maxAttempts);
+          }, attempt * 1000);
+        } else {
+          this.error = err.error?.message || err.error || 'Google Sign-In failed.';
+          if (attempt >= maxAttempts) {
+            this.notification.error(`Google Sign-In failed after ${maxAttempts} attempts. Please try again.`);
+          } else {
+            this.notification.error('Google Sign-In failed');
+          }
+        }
       }
     });
   }
