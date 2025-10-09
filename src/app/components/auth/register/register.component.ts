@@ -11,13 +11,15 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { NotificationService } from '../../../services/notification.service';
 import { NotificationMessages } from '../../../constants/notification-messages';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatIconModule,MatButtonModule],
+  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
   templateUrl: './register.component.html',
   styleUrls: ['./register.component.scss']
 })
@@ -26,8 +28,17 @@ export class RegisterComponent {
   error: string | null = null;
   hidePassword = true;
   hideConfirmPassword = true;
+  authLoading$!: Observable<boolean>;
+  googleLoading$!: Observable<boolean>;
 
-  constructor(private authService: AuthService, private router: Router, private notification: NotificationService) {}
+  constructor(
+    private authService: AuthService,
+    private router: Router,
+    private notification: NotificationService
+  ) {
+    this.authLoading$ = this.authService.loading$;
+   
+  }
 
   validateEmail() {
     if (!this.newUser.email) {
@@ -52,10 +63,19 @@ export class RegisterComponent {
       return;
     }
     if(!this.validateEmail()) return;
-    const user = new UserRegister(this.newUser);
+    this.authService.setLoading(true);
+    const user: UserRegister = {
+      email: this.newUser.email,
+      password: this.newUser.password,
+      confirmPassword: this.newUser.confirmPassword,
+      firstName: this.newUser.firstName,
+      lastName: this.newUser.lastName,
+      country: this.newUser.country
+    };
 
     this.authService.register(user).subscribe({
-      next: () => {
+      next: (res: AuthResponse) => {
+        this.authService.setLoading(false);
         this.error = null;
         this.notification.success(NotificationMessages.auth.registerSuccess);
         setTimeout(() => {
@@ -63,6 +83,7 @@ export class RegisterComponent {
         }, 1500);
       },
       error: (err: any) => {
+        this.authService.setLoading(false);
         this.error = err.error?.message || err.error || 'Registration failed.';
       }
     });

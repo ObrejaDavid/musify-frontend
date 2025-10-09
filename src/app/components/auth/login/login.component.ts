@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit } from '@angular/core';
+import { Component, OnInit, AfterViewInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
@@ -16,23 +16,38 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CookieService } from 'ngx-cookie-service';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule, RouterModule, MatCardModule, MatFormFieldModule, MatInputModule, MatIconModule, MatButtonModule, MatDividerModule],
+  imports: [
+    CommonModule, 
+    FormsModule, 
+    HttpClientModule, 
+    RouterModule, 
+    MatCardModule, 
+    MatFormFieldModule, 
+    MatInputModule, 
+    MatIconModule, 
+    MatButtonModule, 
+    MatDividerModule,
+    MatProgressSpinnerModule
+  ],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss']
 })
-export class LoginComponent implements OnInit, AfterViewInit {
+export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
   email: string = '';
   password: string = '';
   error: string | null = null;
   errorMessage: string = '';
   public routePaths = RoutePaths;
   hidePassword = true;
-
+  googleLoading$!: Observable<boolean>;
+  authLoading$!: Observable<boolean>;
 
   constructor(
     private authService: AuthService, 
@@ -40,16 +55,36 @@ export class LoginComponent implements OnInit, AfterViewInit {
     private router: Router, 
     private notification: NotificationService, 
     private cookieService: CookieService
-  ) {}
+  ) {
+    this.googleLoading$ = this.googleAuthService.loading$;
+    this.authLoading$ = this.authService.loading$;
+  }
 
   ngOnInit(): void {
     this.googleAuthService.googleCredential$.subscribe({
       next: (response: GoogleCredentialResponse) => {
-        this.handleGoogleSignIn(response);
+        const decodedToken = this.googleAuthService.decodeJwtToken(response.credential);
+        if (decodedToken) {
+          this.authService.loginWithGoogle(response.credential).subscribe({
+            next: (authResponse: AuthResponse) => {
+              this.googleAuthService.setLoading(false);
+              this.error = null;
+              this.notification.success('Google Sign-In successful!');
+              this.router.navigate([`/${RoutePaths.home}`]);
+            },
+            error: (error: any) => {
+              this.googleAuthService.setLoading(false);
+              console.error('Google login error:', error);
+              this.error = error.error?.message || error.error || 'Google Sign-In failed.';
+              this.notification.error('Google Sign-In failed');
+            }
+          });
+        }
       },
-      error: (error) => {
+      error: (error: any) => {
         console.error('Google Sign-In error:', error);
         this.notification.error('Google Sign-In failed');
+        this.googleAuthService.setLoading(false);
       }
     });
   }
@@ -73,16 +108,22 @@ export class LoginComponent implements OnInit, AfterViewInit {
   onSubmit() {
     this.validateEmail();
     if (!this.email || !this.password || this.errorMessage) return;
+    
+    this.authService.setLoading(true);
     const credentials: UserLogin = { email: this.email, password: this.password };
+    
     this.authService.login(credentials).subscribe({
       next: (res: AuthResponse) => {
+        this.authService.setLoading(false);
         this.cookieService.set('token', res.token, 7);
         this.error = null;
         this.notification.success(NotificationMessages.auth.loginSuccess);
         this.router.navigate([`/${RoutePaths.home}`]);
       },
       error: (err: any) => {
+        this.authService.setLoading(false);
         this.error = err.error?.message || err.error || 'Login failed.';
+        this.notification.error('Login failed');
       }
     });
   }
@@ -125,5 +166,9 @@ export class LoginComponent implements OnInit, AfterViewInit {
         }
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    // Clean up subscriptions or any other necessary cleanup
   }
 }

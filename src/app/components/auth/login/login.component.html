@@ -25,14 +25,23 @@
       </mat-form-field>
 
       <mat-error *ngIf="error">Error: {{ error }}</mat-error>
+      
       <mat-card-actions>
-        <button mat-raised-button color="primary" type="submit" [disabled]="!email || !password">
+        <button mat-raised-button color="primary" type="submit" [disabled]="!email || !password || (authLoading$ | async)">
           Login
         </button>
       </mat-card-actions>
 
+      <div *ngIf="authLoading$ | async" class="loading-container">
+        <mat-spinner diameter="40"></mat-spinner>
+      </div>
+
       <div style="text-align: center; margin-bottom: 16px;">
         <div id="google-signin-button" style="display: flex; justify-content: center;"></div>
+      </div>
+
+      <div *ngIf="googleLoading$ | async" class="loading-container">
+        <mat-spinner diameter="40"></mat-spinner>
       </div>
 
       <div style="text-align: center; margin-top: 12px;">
