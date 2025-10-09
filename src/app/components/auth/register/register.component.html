@@ -50,15 +50,21 @@
       </div>
 
       <mat-error *ngIf="error">Error: {{ error }}</mat-error>
+      
       <mat-card-actions>
-        <button mat-raised-button color="primary" type="submit" [disabled]="!newUser.firstName || !newUser.lastName || !newUser.email || !newUser.password || !newUser.confirmPassword || !newUser.country">
+        <button mat-raised-button color="primary" type="submit" [disabled]="!newUser.firstName || !newUser.lastName || !newUser.email || !newUser.password || !newUser.confirmPassword || !newUser.country || (authLoading$ | async)">
           Register
         </button>
       </mat-card-actions>
-      <div style="text-align:center; margin-top: 16px;">
-        <span>Already have an account?</span>
-        <a routerLink="/login" href="#" class="auth-link" style="margin-left: 4px;">Login</a>
-      </div>
     </form>
+
+    <div *ngIf="authLoading$ | async" class="loading-container">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+
+    <div style="text-align:center; margin-top: 16px;">
+      <span>Already have an account?</span>
+      <a routerLink="/login" href="#" class="auth-link" style="margin-left: 4px;">Login</a>
+    </div>
   </mat-card-content>
 </mat-card>

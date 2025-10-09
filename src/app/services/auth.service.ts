@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, BehaviorSubject } from 'rxjs';
 import { UserLogin, UserRegister, AuthResponse } from '../models/auth.model';
 import { ApiRoutes } from '../config/route-paths';
 import { ApiConnectionService } from './api-connection.service';
@@ -9,6 +9,9 @@ import { ForgotPasswordRequest, ResetPasswordRequest } from '../models/auth.mode
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+  private loadingSubject = new BehaviorSubject<boolean>(false);
+  public loading$ = this.loadingSubject.asObservable();
+
   constructor(private api: ApiConnectionService, private cookieService: CookieService) {}
 
   login(credentials: UserLogin): Observable<AuthResponse> {
@@ -63,5 +66,9 @@ export class AuthService {
         this.cookieService.set('user', JSON.stringify(response.user), 7);
       })
     );
+  }
+
+  public setLoading(loading: boolean): void {
+    this.loadingSubject.next(loading);
   }
 }

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, Subject } from 'rxjs';
+import { Observable, Subject, BehaviorSubject } from 'rxjs';
 import { GoogleCredentialResponse } from '../models/google-auth.model';
 import { environment } from '../../environments/environment';
 
@@ -11,6 +11,9 @@ declare var google: any;
 export class GoogleAuthService {
   private googleCredentialSubject = new Subject<GoogleCredentialResponse>();
   public googleCredential$ = this.googleCredentialSubject.asObservable();
+
+  private loadingSubject = new BehaviorSubject<boolean>(false);
+  public loading$ = this.loadingSubject.asObservable();
 
   private readonly GOOGLE_CLIENT_ID = environment.googleClientId;
 
@@ -43,6 +46,7 @@ export class GoogleAuthService {
       google.accounts.id.initialize({
         client_id: this.GOOGLE_CLIENT_ID,
         callback: (response: GoogleCredentialResponse) => {
+          this.loadingSubject.next(true);
           this.handleGoogleSignIn(response);
         },
         auto_select: false,
@@ -51,6 +55,7 @@ export class GoogleAuthService {
       });
     } catch (error) {
       console.error('Google Sign-In initialization error:', error);
+      this.loadingSubject.next(false);
     }
   }
 
@@ -125,5 +130,9 @@ export class GoogleAuthService {
       console.error('Error decoding JWT token:', error);
       return null;
     }
+  }
+
+  public setLoading(loading: boolean): void {
+    this.loadingSubject.next(loading);
   }
 }
