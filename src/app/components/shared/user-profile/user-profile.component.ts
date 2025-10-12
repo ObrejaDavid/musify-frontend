@@ -9,6 +9,7 @@ import { RoutePaths } from '../../../config/route-paths';
 import { User } from '../../../models/user.model';
 import { UserRole } from '../../../models/user-role.enum';
 import { CookieService } from 'ngx-cookie-service';
+import { AuthService } from '../../../services/auth.service';
 
 @Component({
   selector: 'app-user-profile',
@@ -29,12 +30,16 @@ export class UserProfileComponent {
   routePaths = RoutePaths;
   userRole = UserRole;
 
-  constructor(private router: Router, private cookieService: CookieService) {}
+  constructor(
+    private router: Router, 
+    private cookieService: CookieService,
+    private authService: AuthService
+  ) {}
 
   logout() {
+    // Use auth service logout to stop music and clear authentication
+    this.authService.logout();
     localStorage.clear();
-    this.cookieService.delete('token', '/');
-    this.cookieService.deleteAll();// aci papa cookies
     this.router.navigate([this.routePaths.login]);
   }
 }

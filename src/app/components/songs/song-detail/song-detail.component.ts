@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
@@ -9,8 +9,9 @@ import { RoutePaths } from '../../../config/route-paths';
 import { MatMenuModule } from '@angular/material/menu';
 import { Clipboard, ClipboardModule } from '@angular/cdk/clipboard';
 import { AudioService } from '../../../services/audio.service';
+import { trigger, state, style, transition, animate } from '@angular/animations';
 
-import { BriefSongDTO } from '../../../models/song.model';
+import { BriefSongDTO, TimeSpan } from '../../../models/song.model';
 import { SongService } from '../../../services/song.service';
 import { Artist } from '../../../models/artist.model';
 import { ArtistsService } from '../../../services/artist.service';
@@ -23,14 +24,26 @@ import { NotificationMessages } from '../../../constants/notification-messages';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
-import { forkJoin } from 'rxjs';
+import { forkJoin, Subscription } from 'rxjs';
 import { UserService } from '../../../services/user.service';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-song-detail',
   standalone: true,
   templateUrl: './song-detail.component.html',
   styleUrls: ['./song-detail.component.scss'],
+  animations: [
+    trigger('slideDown', [
+      transition(':enter', [
+        style({ opacity: 0, transform: 'translateY(-10px)' }),
+        animate('200ms ease-out', style({ opacity: 1, transform: 'translateY(0)' }))
+      ]),
+      transition(':leave', [
+        animate('150ms ease-in', style({ opacity: 0, transform: 'translateY(-10px)' }))
+      ])
+    ])
+  ],
   imports: [
     CommonModule,
     MatCardModule,
@@ -44,7 +57,7 @@ import { UserService } from '../../../services/user.service';
     MatSelectModule
   ]
 })
-export class SongDetailComponent implements OnInit {
+export class SongDetailComponent implements OnInit, OnDestroy {
   song: BriefSongDTO | null = null;
   artistDetails: Artist[] = [];
   playlists: PlaylistDto[] = [];
@@ -54,6 +67,8 @@ export class SongDetailComponent implements OnInit {
   routePaths = RoutePaths;
   userLogged: number | null = null;
   isPlaying = false;
+  private baseUrl = environment.apiUrl;
+  private playerStateSubscription?: Subscription;
 
   constructor(
     private clipboard: Clipboard,
@@ -70,6 +85,11 @@ export class SongDetailComponent implements OnInit {
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
 
+    // Subscribe to player state
+    this.playerStateSubscription = this.audioService.playerState$.subscribe(state => {
+      this.isPlaying = state.isPlaying && state.currentSong?.id === this.song?.id;
+    });
+
     this.userService.getProfile().subscribe({
       next: (user) => {
         this.userLogged = user.id;
@@ -83,12 +103,21 @@ export class SongDetailComponent implements OnInit {
     this.songService.getById(Number(id)).subscribe({
       next: song => {
         this.song = song;
+        console.log('Song data loaded:', song);
+        console.log('Duration:', song.duration);
         this.loadArtistDetails(song.artistIds || []);
       },
       error: () => {
+        this.errorMessage = 'Failed to load song details';
         this.notification.error(NotificationMessages.song.notFound);
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    if (this.playerStateSubscription) {
+      this.playerStateSubscription.unsubscribe();
+    }
   }
 
   loadArtistDetails(artistIds: number[]) {
@@ -108,9 +137,9 @@ export class SongDetailComponent implements OnInit {
     });
   }
 
-  addToPlaylist(): void {
-    if (this.song?.id && this.selectedPlaylistId !== null) {
-      this.playlistService.addSongToPlaylist(this.selectedPlaylistId, this.song.id).subscribe({
+  addToPlaylist(playlistId: number): void {
+    if (this.song?.id) {
+      this.playlistService.addSongToPlaylist(playlistId, this.song.id).subscribe({
         next: () => {
           this.notification.success(NotificationMessages.playlist.songAdded);
           this.showPlaylistDropdown = false;
@@ -120,24 +149,73 @@ export class SongDetailComponent implements OnInit {
     }
   }
 
-copySongLink(): void {
-  const id = this.song?.id;
-  if (id) {
-    const link = `${location.origin}/${RoutePaths.songs}/${id}`;
-    this.clipboard.copy(link);
-    this.notification.success(NotificationMessages.song.linkCopied);
+  copySongLink(): void {
+    const id = this.song?.id;
+    if (id) {
+      const link = `${location.origin}/home/songs/${id}`;
+      this.clipboard.copy(link);
+      this.notification.success(NotificationMessages.song.linkCopied);
+    }
   }
-}
-
 
   playSong(): void {
-    if (!this.song?.title) return;
+    if (!this.song) return;
 
-    const safeTitle = this.song.title.trim().replace(/\s+/g, '');
-    const url = `assets/music/${safeTitle}.mp3`;
+    // Create a complete song object with full URLs
+    const fullMp3Url = this.song.mp3Url?.startsWith('http') 
+      ? this.song.mp3Url 
+      : `${this.baseUrl}${this.song.mp3Url?.startsWith('/') ? this.song.mp3Url.substring(1) : this.song.mp3Url}`;
+    
+    const songToPlay: BriefSongDTO = {
+      ...this.song,
+      mp3Url: fullMp3Url,
+      imageUrl: this.song.imageUrl ? this.getFullImageUrl(this.song.imageUrl) : undefined
+    };
 
-    this.audioService.play(url);
-    this.isPlaying = this.audioService.isPlaying(url);
+    // Play through audio service
+    this.audioService.playSong(songToPlay);
+  }
+
+  isCurrentSongPlaying(): boolean {
+    const currentSong = this.audioService.getCurrentSong();
+    return currentSong?.id === this.song?.id && this.audioService.isPlaying();
+  }
+
+  getFullImageUrl(imageUrl?: string): string {
+    if (!imageUrl) return '';
+    
+    // If it's already a full URL, return it
+    if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
+      return imageUrl;
+    }
+    
+    // If it starts with /, prepend baseUrl (without trailing slash)
+    if (imageUrl.startsWith('/')) {
+      return `${this.baseUrl.replace(/\/$/, '')}${imageUrl}`;
+    }
+    
+    // Otherwise, treat it as a relative path
+    return `${this.baseUrl}${imageUrl}`;
+  }
+
+  onImageError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    img.style.display = 'none';
+  }
+
+  formatDuration(duration: TimeSpan): string {
+    if (!duration) return '0:00';
+    
+    const hours = duration.hours || 0;
+    const minutes = duration.minutes || 0;
+    const seconds = duration.seconds || 0;
+    
+    // If song is longer than an hour, include hours
+    if (hours > 0) {
+      return `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+    
+    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
   }
 
   cancel(): void {

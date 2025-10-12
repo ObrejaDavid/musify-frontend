@@ -1,18 +1,72 @@
-<section class="trending">
-  <h3>Trending Songs</h3>
+<section class="trending-section">
+  <div class="trending-header">
+    <h2>Trending Songs</h2>
+  </div>
+
   <div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
 
-  <div class="carousel" *ngIf="trendingSongs.length; else noTrending">
-    <mat-card *ngFor="let song of trendingSongs" (click)="viewDetails(song.id)">
-      <div class="placeholder-artwork"></div>
-      <mat-card-content>
-        <mat-card-title>{{ song.title }}</mat-card-title>
-        <mat-card-subtitle>{{ getArtistsDisplay(song.artistsStageName) }}</mat-card-subtitle>
-      </mat-card-content>
-    </mat-card>
+  <div class="carousel-container" *ngIf="trendingSongs.length; else noTrending">
+    <button 
+      class="nav-button prev" 
+      (click)="scrollPrev()" 
+      [disabled]="currentIndex === 0"
+      *ngIf="showNavButtons">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+
+    <div class="carousel-wrapper">
+      <div class="carousel" [style.transform]="'translateX(-' + (currentIndex * cardWidthWithGap) + 'px)'">
+        <div 
+          *ngFor="let song of trendingSongs; let i = index" 
+          class="song-card"
+          (mouseenter)="hoveredSongId = song.id"
+          (mouseleave)="hoveredSongId = null">
+          
+          <div class="song-image-container" (click)="viewDetails(song.id)">
+            <img 
+              *ngIf="song.imageUrl" 
+              [src]="getFullImageUrl(song.imageUrl)" 
+              [alt]="song.title"
+              class="song-image"
+              (error)="onImageError($event)">
+            <div *ngIf="!song.imageUrl" class="placeholder-artwork"></div>
+            
+            <div class="play-overlay" [class.visible]="hoveredSongId === song.id">
+              <button 
+                class="play-button" 
+                (click)="playSong(song, $event)"
+                [class.play-button-hover]="playButtonHovered === song.id"
+                (mouseenter)="playButtonHovered = song.id"
+                (mouseleave)="playButtonHovered = null">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="song-info" (click)="viewDetails(song.id)">
+            <h3 class="song-title">{{ song.title }}</h3>
+            <p class="song-artist">{{ getArtistsDisplay(song.artistsStageName) }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button 
+      class="nav-button next" 
+      (click)="scrollNext()" 
+      [disabled]="currentIndex >= maxIndex"
+      *ngIf="showNavButtons">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M9 18L15 12L9 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
   </div>
 
   <ng-template #noTrending>
-    <p>No trending songs available.</p>
+    <p class="no-songs">No trending songs available.</p>
   </ng-template>
 </section>

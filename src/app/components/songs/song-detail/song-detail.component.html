@@ -1,78 +1,149 @@
-<div *ngIf="errorMessage" class="error">
-  {{ errorMessage }}
-</div>
+<div class="song-detail-page" *ngIf="song">
+  <div class="hero-section">
+    <div class="hero-background" [style.background-image]="'linear-gradient(180deg, transparent 0, rgba(0,0,0,.6) 100%), url(' + getFullImageUrl(song.imageUrl) + ')'"></div>
+    
+    <div class="hero-content">
+      <div class="album-art">
+        <img 
+          *ngIf="song.imageUrl"
+          [src]="getFullImageUrl(song.imageUrl)" 
+          [alt]="song.title"
+          (error)="onImageError($event)">
+        <div *ngIf="!song.imageUrl" class="placeholder-artwork">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" fill="currentColor"/>
+          </svg>
+        </div>
+      </div>
 
-<div class="song-detail-page">
-  <div class="song-cover-outer">
-    <div class="song-cover">
-      <div class="icon-container emoji-icon">🎵</div>
+      <div class="song-info">
+        <div class="song-type">Song</div>
+        <h1 class="song-title">{{ song.title }}</h1>
+        <div class="song-metadata">
+          <span class="artist-names" *ngIf="song.artistsStageName?.length">
+            <span *ngFor="let artist of song.artistsStageName; let i = index">
+              <span class="artist-link">{{ artist }}</span>
+              <span *ngIf="i < song.artistsStageName!.length - 1"> • </span>
+            </span>
+          </span>
+          <span *ngIf="song.creationDate" class="separator">•</span>
+          <span *ngIf="song.creationDate">{{ song.creationDate | date: 'yyyy' }}</span>
+          <span *ngIf="song.duration" class="separator">•</span>
+          <span *ngIf="song.duration">{{ formatDuration(song.duration) }}</span>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="song-header-box">
-    <div class="song-info-text">
-      <h1>{{ song?.title }}</h1>
-      <p class="song-meta">
-        {{ song?.creationDate | date: 'yyyy' }} • {{ song?.duration?.minutes || 0 }}:{{ (song?.duration?.seconds ?? 0) | number: '2.0' }}
-      </p>
+  <div class="controls-section">
+    <div class="controls-wrapper">
+      <button class="play-button" (click)="playSong()" [class.playing]="isCurrentSongPlaying()">
+        <svg *ngIf="!isCurrentSongPlaying()" width="28" height="28" viewBox="0 0 24 24" fill="none">
+          <path d="M8 5.14v13.72L19 12L8 5.14z" fill="currentColor"/>
+        </svg>
+        <svg *ngIf="isCurrentSongPlaying()" width="28" height="28" viewBox="0 0 24 24" fill="none">
+          <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" fill="currentColor"/>
+        </svg>
+      </button>
+
+      <button class="icon-button" (click)="showPlaylistDropdown = !showPlaylistDropdown" title="Add to playlist">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+          <path d="M12 4v16m8-8H4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <!-- More Options -->
+      <button class="icon-button" [matMenuTriggerFor]="songMenu" title="More options">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+          <path d="M12 13a1 1 0 100-2 1 1 0 000 2zm0-6a1 1 0 100-2 1 1 0 000 2zm0 12a1 1 0 100-2 1 1 0 000 2z" fill="currentColor" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Playlist Dropdown -->
+    <div class="playlist-dropdown" *ngIf="showPlaylistDropdown" [@slideDown]>
+      <div class="dropdown-header">
+        <h3>Add to playlist</h3>
+        <button class="close-button" (click)="showPlaylistDropdown = false">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      
+      <div class="playlist-list">
+        <div 
+          *ngFor="let playlist of playlists" 
+          class="playlist-item"
+          (click)="addToPlaylist(playlist.id)">
+          <div class="playlist-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </div>
+          <span class="playlist-name">{{ playlist.name }}</span>
+        </div>
+        
+        <div class="empty-state" *ngIf="playlists.length === 0">
+          <p>No playlists found. Create one first!</p>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="actions-card">
-
-    <button mat-fab color="primary" (click)="playSong()">
-      <mat-icon>{{ isPlaying ? 'pause' : 'play_arrow' }}</mat-icon>
-    </button>
-
-    <button mat-icon-button (click)="showPlaylistDropdown = !showPlaylistDropdown">
-      <mat-icon>add</mat-icon>
-    </button>
-
-    <div *ngIf="showPlaylistDropdown" class="playlist-dropdown">
-      <mat-form-field appearance="fill" class="full-width">
-        <mat-label>Select playlist</mat-label>
-        <mat-select [(ngModel)]="selectedPlaylistId">
-          <mat-option *ngFor="let playlist of playlists" [value]="playlist.id">
-            {{ playlist.name }}
-          </mat-option>
-        </mat-select>
-      </mat-form-field>
-
-      <button mat-raised-button color="primary" class="white-button-text" (click)="addToPlaylist()" [disabled]="!selectedPlaylistId">
-  Add to Playlist
-</button>
-
-    </div>
-
-    <button mat-icon-button><mat-icon>download</mat-icon></button>
-
-    <button mat-icon-button [matMenuTriggerFor]="songMenu">
-      <mat-icon>more_horiz</mat-icon>
-    </button>
-  </div>
-
-  <mat-menu #songMenu="matMenu">
+  <!-- Menu -->
+  <mat-menu #songMenu="matMenu" class="song-menu">
     <button mat-menu-item (click)="copySongLink()">
-      <mat-icon>link</mat-icon>
-      <span>Copy link to song</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span>Copy song link</span>
     </button>
   </mat-menu>
 
-  <div class="artist-list-section">
-    <h3 class="artist-list-title">Artist</h3>
-    <div class="carousel">
-      <mat-card
-        *ngFor="let artist of artistDetails"
-        class="material-card person"
-        (click)="viewProfile(artist.id!)"
-      >
-        <div class="placeholder-artwork artist"></div>
-        <mat-card-header>
-          <mat-card-title>
-            {{ artist.stageName || (artist.firstName + ' ' + artist.lastName) }}
-          </mat-card-title>
-        </mat-card-header>
-      </mat-card>
+  <!-- Artists Section -->
+  <div class="artists-section" *ngIf="artistDetails.length > 0">
+    <h2 class="section-title">Artists</h2>
+    <div class="artists-grid">
+      <div 
+        *ngFor="let artist of artistDetails" 
+        class="artist-card"
+        (click)="viewProfile(artist.id)">
+        <div class="artist-image">
+          <div class="artist-placeholder">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none">
+              <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+        <div class="artist-info">
+          <div class="artist-label">Artist</div>
+          <div class="artist-name">{{ artist.stageName || (artist.firstName + ' ' + artist.lastName) }}</div>
+        </div>
+      </div>
     </div>
   </div>
+
+  <!-- Song Details Section -->
+  <div class="details-section">
+    <div class="detail-row" *ngIf="song.creationDate">
+      <span class="detail-label">Release Date</span>
+      <span class="detail-value">{{ song.creationDate | date: 'MMMM d, yyyy' }}</span>
+    </div>
+    <div class="detail-row" *ngIf="song.duration">
+      <span class="detail-label">Duration</span>
+      <span class="detail-value">{{ formatDuration(song.duration) }}</span>
+    </div>
+  </div>
+</div>
+
+<!-- Error State -->
+<div class="error-state" *ngIf="errorMessage">
+  <svg width="64" height="64" viewBox="0 0 24 24" fill="none">
+    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+    <path d="M12 8v4m0 4h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+  <h2>Something went wrong</h2>
+  <p>{{ errorMessage }}</p>
 </div>

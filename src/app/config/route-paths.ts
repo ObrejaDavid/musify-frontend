@@ -13,7 +13,8 @@ export const ApiRoutes = {
   song: 'api/Song',
   changeUserRole: '/change-role',
   deactivateUser: '/deactivate',
-  activateUser: '/activate'
+  activateUser: '/activate',
+  streaming: 'api/Song/streaming',
 };
 
   // Angular navigation paths

@@ -1,8 +1,10 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { Observable, BehaviorSubject } from 'rxjs';
 import { UserLogin, UserRegister, AuthResponse } from '../models/auth.model';
 import { ApiRoutes } from '../config/route-paths';
 import { ApiConnectionService } from './api-connection.service';
+import { AudioService } from './audio.service';
 import { tap } from 'rxjs/operators';
 import { CookieService } from 'ngx-cookie-service';
 import { ForgotPasswordRequest, ResetPasswordRequest } from '../models/auth.model';
@@ -12,7 +14,19 @@ export class AuthService {
   private loadingSubject = new BehaviorSubject<boolean>(false);
   public loading$ = this.loadingSubject.asObservable();
 
-  constructor(private api: ApiConnectionService, private cookieService: CookieService) {}
+  constructor(
+    private api: ApiConnectionService, 
+    private cookieService: CookieService,
+    private audioService: AudioService,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {
+    // Stop music when page is closed or refreshed
+    if (isPlatformBrowser(this.platformId)) {
+      window.addEventListener('beforeunload', () => {
+        this.audioService.stop();
+      });
+    }
+  }
 
   login(credentials: UserLogin): Observable<AuthResponse> {
     return this.api.post<AuthResponse>(
@@ -34,8 +48,11 @@ export class AuthService {
   }
 
   logout(): void {
+    // Stop any playing music
+    this.audioService.stop();
+    // Clear authentication
     this.cookieService.delete('token');
-    this.cookieService.delete('user'); //cuchi
+    this.cookieService.delete('user');
   }
 
   isLoggedIn(): boolean {

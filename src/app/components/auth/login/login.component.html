@@ -1,59 +1,97 @@
-<mat-card>
-  <mat-card-title>Login</mat-card-title>
-  <mat-card-content>
-    <form (ngSubmit)="onSubmit()">
-      <mat-form-field appearance="fill" class="full-width">
-        <mat-label>Enter your email</mat-label>
-        <input
-          matInput
-          placeholder="pat@example.com"
-          name="email"
-          [(ngModel)]="email"
-          (input)="validateEmail()"
-          required
-        />
-        <mat-error *ngIf="errorMessage">{{ errorMessage }}</mat-error>
-      </mat-form-field>
+<div class="auth-container">
+  <div class="auth-card">
+    <!-- Header -->
+    <div class="auth-header">
+      <h1 class="auth-title">Welcome Back</h1>
+      <p class="auth-subtitle">Log in to your Musify account</p>
+    </div>
 
-      <mat-form-field appearance="fill" class="full-width">
-        <mat-label>Password</mat-label>
-        <input matInput [type]="hidePassword ? 'password' : 'text'" name="password" [(ngModel)]="password" required />
-        <button mat-icon-button matSuffix (click)="hidePassword = !hidePassword" [attr.aria-label]="'Hide password'" [attr.aria-pressed]="hidePassword" type="button">
-          <mat-icon>{{hidePassword ? 'visibility_off' : 'visibility'}}</mat-icon>
-        </button>
-        <mat-error *ngIf="!password">{{ "Password is required" }}</mat-error>
-      </mat-form-field>
-
-      <mat-error *ngIf="error">Error: {{ error }}</mat-error>
-      
-      <mat-card-actions>
-        <button mat-raised-button color="primary" type="submit" [disabled]="!email || !password || (authLoading$ | async)">
-          Login
-        </button>
-      </mat-card-actions>
-
-      <div *ngIf="authLoading$ | async" class="loading-container">
-        <mat-spinner diameter="40"></mat-spinner>
+    <!-- Form -->
+    <form class="auth-form" (ngSubmit)="onSubmit()">
+      <!-- Email Field -->
+      <div class="form-group">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email Address</mat-label>
+          <mat-icon matPrefix class="input-icon">email</mat-icon>
+          <input
+            matInput
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            (input)="validateEmail()"
+            required
+          />
+          <mat-error *ngIf="errorMessage">{{ errorMessage }}</mat-error>
+        </mat-form-field>
       </div>
 
-      <div style="text-align: center; margin-bottom: 16px;">
-        <div id="google-signin-button" style="display: flex; justify-content: center;"></div>
+      <!-- Password Field -->
+      <div class="form-group">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Password</mat-label>
+          <mat-icon matPrefix class="input-icon">lock</mat-icon>
+          <input 
+            matInput 
+            [type]="hidePassword ? 'password' : 'text'" 
+            name="password" 
+            [(ngModel)]="password" 
+            required 
+          />
+          <button 
+            mat-icon-button 
+            matSuffix 
+            (click)="hidePassword = !hidePassword" 
+            type="button"
+            class="visibility-toggle">
+            <mat-icon>{{hidePassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+          </button>
+          <mat-error *ngIf="!password">Password is required</mat-error>
+        </mat-form-field>
       </div>
 
-      <div *ngIf="googleLoading$ | async" class="loading-container">
-        <mat-spinner diameter="40"></mat-spinner>
-      </div>
-
-      <div style="text-align: center; margin-top: 12px;">
-        <a [routerLink]="['/' + routePaths.forgotPassword]" class="auth-link">
+      <!-- Forgot Password Link -->
+      <div class="forgot-password-link">
+        <a [routerLink]="['/' + routePaths.forgotPassword]" class="link-text">
           Forgot your password?
         </a>
       </div>
 
-      <div style="text-align:center; margin-top: 16px;">
-        <span>Don't have an account?</span>
-        <a [routerLink]="['/' + routePaths.register]" class="auth-link" style="margin-left: 4px;">Register</a>
+      <!-- Error Message -->
+      <div *ngIf="error" class="error-message">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ error }}</span>
+      </div>
+
+      <!-- Login Button -->
+      <button 
+        mat-raised-button 
+        class="submit-btn" 
+        type="submit" 
+        [disabled]="!email || !password || (authLoading$ | async)">
+        <span *ngIf="!(authLoading$ | async)">Log In</span>
+        <mat-spinner *ngIf="authLoading$ | async" diameter="24"></mat-spinner>
+      </button>
+
+      <!-- Divider -->
+      <div class="divider">
+        <span class="divider-text">OR</span>
+      </div>
+
+      <!-- Google Sign-In -->
+      <div class="google-signin-wrapper">
+        <div id="google-signin-button" class="google-button-container"></div>
+        <div *ngIf="googleLoading$ | async" class="google-loading-overlay">
+          <mat-spinner diameter="32"></mat-spinner>
+        </div>
+      </div>
+
+      <!-- Register Link -->
+      <div class="bottom-link">
+        <span class="link-label">Don't have an account?</span>
+        <a [routerLink]="['/' + routePaths.register]" class="link-text link-primary">
+          Sign Up
+        </a>
       </div>
     </form>
-  </mat-card-content>
-</mat-card>
+  </div>
+</div>

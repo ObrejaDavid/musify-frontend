@@ -1,0 +1,76 @@
+<div class="playbar" *ngIf="currentSong && !isAuthPage">
+  <div class="playbar-left">
+    <div class="song-artwork" (click)="viewSongDetails()">
+      <img 
+        *ngIf="currentSong.imageUrl"
+        [src]="getFullImageUrl(currentSong.imageUrl)" 
+        [alt]="currentSong.title"
+        (error)="onImageError($event)">
+      <div *ngIf="!currentSong.imageUrl" class="placeholder-artwork"></div>
+    </div>
+    <div class="song-details" (click)="viewSongDetails()">
+      <div class="song-title">{{ currentSong.title }}</div>
+      <div class="song-artist">{{ getArtistsDisplay(currentSong.artistsStageName) }}</div>
+    </div>
+  </div>
+
+  <div class="playbar-center">
+    <div class="controls">
+      <button class="control-btn" title="Previous">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3.3 1C3.3 0.651472 3.01353 0.365 2.665 0.365C2.31647 0.365 2.03 0.651472 2.03 1V15C2.03 15.3485 2.31647 15.635 2.665 15.635C3.01353 15.635 3.3 15.3485 3.3 15V8.74L11.9823 15.3954C12.5715 15.8423 13.41 15.4279 13.41 14.6925V1.30746C13.41 0.572084 12.5715 0.157699 11.9823 0.604642L3.3 7.26V1Z" fill="currentColor"/>
+        </svg>
+      </button>
+
+      <button class="control-btn play-btn" (click)="togglePlayPause()">
+        <svg *ngIf="!isPlaying" width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M8 5.14v13.72L19 12L8 5.14z" fill="currentColor"/>
+        </svg>
+        <svg *ngIf="isPlaying" width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" fill="currentColor"/>
+        </svg>
+      </button>
+
+      <button class="control-btn" title="Next">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M12.7 1C12.7 0.651472 12.9865 0.365 13.335 0.365C13.6835 0.365 13.97 0.651472 13.97 1V15C13.97 15.3485 13.6835 15.635 13.335 15.635C12.9865 15.635 12.7 15.3485 12.7 15V8.74L4.11768 15.3954C3.52849 15.8423 2.69 15.4279 2.69 14.6925V1.30746C2.69 0.572084 3.52849 0.157699 4.11768 0.604642L12.7 7.26V1Z" fill="currentColor"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="progress-container">
+      <span class="time-label">{{ formatTime(currentTime) }}</span>
+      <div class="progress-bar" (click)="onProgressClick($event)" (mousedown)="onProgressMouseDown($event)">
+        <div class="progress-background">
+          <div class="progress-fill" [style.width.%]="progressPercentage"></div>
+        </div>
+        <div class="progress-handle" [style.left.%]="progressPercentage"></div>
+      </div>
+      <span class="time-label">{{ formatTime(duration) }}</span>
+    </div>
+  </div>
+
+  <div class="playbar-right">
+    <button class="control-btn volume-btn" [class.muted]="isMuted" (click)="toggleMute()" title="{{ isMuted ? 'Unmute' : 'Mute' }}">
+      <svg *ngIf="!isMuted && volume > 0.5" width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M9.741.85a.75.75 0 0 1 .75.75v13.798a.75.75 0 0 1-1.28.53l-4.555-4.548H1.75A.75.75 0 0 1 1 10.63V5.37a.75.75 0 0 1 .75-.75h2.906l4.555-4.548a.75.75 0 0 1 .53-.222zm5.847 1.455a.75.75 0 0 1 1.06 0 8.5 8.5 0 0 1 0 12.02.75.75 0 0 1-1.06-1.061 7 7 0 0 0 0-9.899.75.75 0 0 1 0-1.06z" fill="currentColor"/>
+        <path d="M12.961 4.328a.75.75 0 0 1 1.06 0 5.5 5.5 0 0 1 0 7.778.75.75 0 1 1-1.06-1.061 4 4 0 0 0 0-5.656.75.75 0 0 1 0-1.061z" fill="currentColor"/>
+      </svg>
+      <svg *ngIf="!isMuted && volume <= 0.5 && volume > 0" width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M9.741.85a.75.75 0 0 1 .75.75v13.798a.75.75 0 0 1-1.28.53l-4.555-4.548H1.75A.75.75 0 0 1 1 10.63V5.37a.75.75 0 0 1 .75-.75h2.906l4.555-4.548a.75.75 0 0 1 .53-.222z" fill="currentColor"/>
+        <path d="M12.961 4.328a.75.75 0 0 1 1.06 0 5.5 5.5 0 0 1 0 7.778.75.75 0 1 1-1.06-1.061 4 4 0 0 0 0-5.656.75.75 0 0 1 0-1.061z" fill="currentColor"/>
+      </svg>
+      <svg *ngIf="isMuted || volume === 0" width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M13.86 5.47a.75.75 0 0 0-1.061 0l-1.47 1.47-1.47-1.47A.75.75 0 0 0 8.8 6.53L10.269 8l-1.47 1.47a.75.75 0 1 0 1.06 1.06l1.47-1.47 1.47 1.47a.75.75 0 0 0 1.06-1.06L12.39 8l1.47-1.47a.75.75 0 0 0 0-1.06z" fill="currentColor"/>
+        <path d="M10.116 1.5A.75.75 0 0 0 8.991.85l-6.925 4.2A.75.75 0 0 0 2 5.55v5.9a.75.75 0 0 0 .066.5l.008.01.008.01a.75.75 0 0 0 .134.137c.096.074.214.13.343.16a.75.75 0 0 0 .18.021h2.906l2.264 2.262a.75.75 0 0 0 1.205-.593z" fill="currentColor"/>
+      </svg>
+    </button>
+
+    <div class="volume-bar" (click)="onVolumeClick($event)" (mousedown)="onVolumeMouseDown($event)">
+      <div class="volume-background">
+        <div class="volume-fill" [style.width.%]="volume * 100"></div>
+      </div>
+      <div class="volume-handle" [style.left.%]="volume * 100"></div>
+    </div>
+  </div>
+</div>
