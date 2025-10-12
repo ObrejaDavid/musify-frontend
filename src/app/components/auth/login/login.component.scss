@@ -1,142 +1,374 @@
-mat-card {
-  max-width: 400px;
-  margin: 40px auto;
-  padding: 32px 24px 24px 24px;
-  border-radius: 16px;
-  box-shadow: 0 4px 24px rgba(255, 76, 96, 0.2);
-  background: var(--card-bg) !important;
-  color: var(--primary-text) !important;
-  border: 2px solid var(--secondary-accent) !important;
-}
-
-mat-card-title {
-  font-size: 1.5rem;
-  font-weight: 600;
-  margin-bottom: 24px;
-  text-align: center;
-  color: var(--main-accent) !important;
-}
-
-// Google Sign-In button styling
-#google-signin-button {
-  margin: 12px auto;
-  max-width: 300px;
-  
-  // Ensure Google button fits well with Material Design
-  div {
-    border-radius: 8px !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
-    transition: box-shadow 0.2s ease !important;
-    
-    &:hover {
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15) !important;
-    }
-  }
-}
-
-// Divider styling
-mat-divider {
-  border-color: var(--border-color, #e0e0e0) !important;
-  margin: 20px 0 !important;
-}
-
-mat-form-field {
-  width: 100%;
-  margin-bottom: 20px;
-}
-
-.mat-form-field-appearance-fill .mat-form-field-flex {
-  background: rgba(108, 92, 231, 0.1) !important;
-}
-
-button[mat-raised-button] {
-  width: 100%;
-  padding: 12px 0;
-  font-size: 1rem;
-  border-radius: 8px !important;
-  margin-top: 10px;
-  background: var(--main-accent) !important;
-  color: var(--primary-text) !important;
-}
-
-mat-form-field {
-  .mat-icon-button {
-    color: var(--secondary-accent) !important;
-    
-    &:hover {
-      opacity: 0.8;
-    }
-  }
-  
-  mat-icon {
-    color: var(--secondary-accent) !important;
-  }
-}
-
-mat-error {
-  font-size: 1.2em;
-  color: var(--main-accent) !important;
-  margin-bottom: 8px;
-  display: block;
-  text-align: left;
-}
-
-.auth-link {
-  color: var(--main-accent) !important;
-  text-decoration: underline;
-  cursor: pointer;
-  font-weight: 500;
-  transition: color 0.2s;
-}
-
-.auth-link:hover {
-  color: rgba(255, 76, 96, 0.8) !important;
-}
-
-.google-loading {
+// Login Component Styles - Using Global Color Palette
+.auth-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100vh;
+  height: 100dvh;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-top: 16px;
-  gap: 8px;
-
-  p {
-    margin: 0;
-    color: #5f6368;
-    font-size: 14px;
-  }
-}
-
-.spinner {
-  border: 3px solid #f3f3f3;
-  border-top: 3px solid #4285f4;
-  border-radius: 50%;
-  width: 30px;
-  height: 30px;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-
-.loading-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  margin: 16px 0;
-  gap: 12px;
+  background: var(--main-bg);
+  padding: 2rem 1rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  z-index: 1;
+}
 
-  .loading-text {
-    margin: 0;
-    color: #5f6368;
-    font-size: 14px;
-    font-weight: 500;
+.auth-card {
+  width: 100%;
+  max-width: 480px;
+  background: var(--card-bg);
+  border-radius: 24px;
+  padding: 3rem 2.5rem;
+  box-shadow: 
+    0 10px 40px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(108, 92, 231, 0.1);
+  animation: fadeInUp 0.4s ease-out;
+  margin: auto 0;
+  flex-shrink: 0;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
   }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Header
+.auth-header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.auth-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--primary-text);
+  margin: 0 0 0.5rem 0;
+  letter-spacing: -0.02em;
+}
+
+.auth-subtitle {
+  font-size: 1rem;
+  color: var(--secondary-text);
+  margin: 0;
+  font-weight: 400;
+}
+
+// Form
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.form-group {
+  width: 100%;
 }
 
 .full-width {
   width: 100%;
+}
+
+// Material Form Fields
+::ng-deep .auth-card {
+  .mat-mdc-form-field {
+    width: 100%;
+  }
+
+  .mat-mdc-text-field-wrapper {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-radius: 12px;
+  }
+
+  .mat-mdc-form-field-focus-overlay {
+    background: transparent !important;
+  }
+
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
+    border-color: rgba(108, 92, 231, 0.3) !important;
+  }
+
+  .mat-mdc-form-field.mat-focused {
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing {
+      border-color: var(--secondary-accent) !important;
+      border-width: 2px !important;
+    }
+  }
+
+  .mat-mdc-form-field:hover {
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing {
+      border-color: var(--secondary-accent) !important;
+    }
+  }
+
+  .mat-mdc-form-field-label,
+  .mat-mdc-floating-label {
+    color: var(--secondary-text) !important;
+  }
+
+  .mat-mdc-form-field.mat-focused .mat-mdc-form-field-label {
+    color: var(--secondary-accent) !important;
+  }
+
+  .mat-mdc-input-element {
+    color: var(--primary-text) !important;
+    caret-color: var(--secondary-accent) !important;
+  }
+
+  .mat-mdc-input-element::placeholder {
+    color: var(--secondary-text) !important;
+    opacity: 0.6;
+  }
+
+  .input-icon {
+    color: var(--secondary-accent) !important;
+    margin-right: 8px;
+  }
+
+  .visibility-toggle {
+    color: var(--secondary-text) !important;
+
+    &:hover {
+      color: var(--secondary-accent) !important;
+      background: rgba(108, 92, 231, 0.1) !important;
+    }
+  }
+
+  .mat-mdc-form-field-error {
+    color: var(--main-accent) !important;
+  }
+}
+
+// Forgot Password Link
+.forgot-password-link {
+  text-align: right;
+  margin-top: -0.5rem;
+}
+
+.link-text {
+  color: var(--secondary-accent);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+
+  &:hover {
+    color: var(--main-accent);
+    text-decoration: underline;
+  }
+}
+
+// Error Message
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: rgba(255, 76, 96, 0.1);
+  border: 1px solid rgba(255, 76, 96, 0.3);
+  border-radius: 8px;
+  color: var(--main-accent);
+  font-size: 0.875rem;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+// Submit Button
+.submit-btn {
+  width: 100%;
+  height: 52px;
+  background: var(--main-accent) !important;
+  color: var(--primary-text) !important;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  box-shadow: 0 4px 12px rgba(255, 76, 96, 0.3);
+  transition: all 0.3s ease;
+  margin-top: 0.5rem;
+
+  &:hover:not(:disabled) {
+    background: #ff3854 !important;
+    box-shadow: 0 6px 16px rgba(255, 76, 96, 0.4);
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  mat-spinner {
+    ::ng-deep circle {
+      stroke: var(--primary-text) !important;
+    }
+  }
+}
+
+// Divider
+.divider {
+  position: relative;
+  text-align: center;
+  margin: 1.5rem 0;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: rgba(108, 92, 231, 0.2);
+  }
+}
+
+.divider-text {
+  position: relative;
+  display: inline-block;
+  padding: 0 1rem;
+  background: var(--card-bg);
+  color: var(--secondary-text);
+  font-size: 0.875rem;
+  font-weight: 500;
+  z-index: 1;
+}
+
+// Google Sign-In
+.google-signin-wrapper {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.google-button-container {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.google-loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(26, 26, 46, 0.8);
+  border-radius: 8px;
+  z-index: 10;
+}
+
+// Bottom Link
+.bottom-link {
+  text-align: center;
+  margin-top: 1.5rem;
+  font-size: 0.9375rem;
+}
+
+.link-label {
+  color: var(--secondary-text);
+  margin-right: 0.5rem;
+}
+
+.link-primary {
+  color: var(--secondary-accent);
+  font-weight: 600;
+
+  &:hover {
+    color: var(--main-accent);
+  }
+}
+
+// Responsive Design
+@media (max-width: 600px) {
+  .auth-container {
+    padding: 1rem 0.75rem;
+  }
+
+  .auth-card {
+    padding: 2rem 1.5rem;
+    border-radius: 16px;
+  }
+
+  .auth-title {
+    font-size: 1.75rem;
+  }
+
+  .auth-subtitle {
+    font-size: 0.9375rem;
+  }
+
+  .submit-btn {
+    height: 48px;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .auth-title {
+    font-size: 1.5rem;
+  }
+
+  .auth-header {
+    margin-bottom: 2rem;
+  }
+
+  .auth-form {
+    gap: 1rem;
+  }
+}
+
+// Ensure scrolling works properly on short screens
+@media (max-height: 800px) {
+  .auth-container {
+    align-items: flex-start;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+  }
+}
+
+@media (max-height: 600px) {
+  .auth-container {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+
+  .auth-card {
+    padding: 1.5rem 1.5rem;
+  }
+
+  .auth-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .auth-form {
+    gap: 1rem;
+  }
 }

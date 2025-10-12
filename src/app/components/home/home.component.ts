@@ -42,7 +42,6 @@ import { filter } from 'rxjs/operators';
 
     NavbarComponent,
     TrendingSongsComponent,
-    ArtistsComponent
   ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss']

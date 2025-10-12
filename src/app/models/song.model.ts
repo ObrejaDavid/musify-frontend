@@ -5,6 +5,9 @@ export interface BriefSongDTO {
   duration?: TimeSpan;
   creationDate?: Date;
   artistIds?: number[];
+  albumId?: number;
+  mp3Url?: string;
+  imageUrl?: string;
 }
 
 export interface BriefSongCreationDTO {
