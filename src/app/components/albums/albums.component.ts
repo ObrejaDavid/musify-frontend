@@ -74,7 +74,7 @@ export class AlbumsComponent {
 
           this.filteredAlbums.items = data.map(item => new Album(item));
 
-          const uniqueArtistIds = new Set(this.albums.map(artist => artist.artistId));
+          const uniqueArtistIds = new Set(this.albums.map(artist => artist.artistId).filter((id): id is number => id !== undefined));
           uniqueArtistIds.forEach(id => this.getArtistName(id));
 
           this.isLoading = false;

@@ -11,7 +11,7 @@ import { Clipboard, ClipboardModule } from '@angular/cdk/clipboard';
 import { AudioService } from '../../../services/audio.service';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 
-import { BriefSongDTO, TimeSpan } from '../../../models/song.model';
+import { BriefSongDTO } from '../../../models/song.model';
 import { SongService } from '../../../services/song.service';
 import { Artist } from '../../../models/artist.model';
 import { ArtistsService } from '../../../services/artist.service';
@@ -203,12 +203,12 @@ export class SongDetailComponent implements OnInit, OnDestroy {
     img.style.display = 'none';
   }
 
-  formatDuration(duration: TimeSpan): string {
+  formatDuration(duration: number): string {
     if (!duration) return '0:00';
     
-    const hours = duration.hours || 0;
-    const minutes = duration.minutes || 0;
-    const seconds = duration.seconds || 0;
+    const hours = Math.floor(duration / 3600);
+    const minutes = Math.floor((duration % 3600) / 60);
+    const seconds = Math.floor(duration % 60);
     
     // If song is longer than an hour, include hours
     if (hours > 0) {

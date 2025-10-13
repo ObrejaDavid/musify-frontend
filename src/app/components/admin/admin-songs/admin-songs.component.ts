@@ -49,7 +49,7 @@ export class AdminSongsComponent implements OnInit {
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
   artists: Artist[] = [];
-  newSong: BriefSongCreationDTO = { title: '', artistIds: [], creationDate: '' };
+  newSong: BriefSongCreationDTO = { title: '', artistIds: [] };
   filterValue = '';
 
   constructor(
@@ -81,7 +81,7 @@ export class AdminSongsComponent implements OnInit {
 
     this.songService.createSong(this.newSong).subscribe(() => {
       this.notification.success(NotificationMessages.song.createSuccess);
-      this.newSong = { title: '', artistIds: [], creationDate: '' };
+      this.newSong = { title: '', artistIds: [] };
       this.loadData();
     }, () => {
       this.notification.error(NotificationMessages.song.createError);

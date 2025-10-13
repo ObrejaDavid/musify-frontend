@@ -104,6 +104,9 @@ export class AlbumDetailComponent implements OnInit {
     this.albumService.getById(Number(this.albumId)).pipe(
     switchMap((data: any) => {
       this.album = new Album(data);
+      if (!this.album.artistId) {
+        throw new Error('Album has no artist ID');
+      }
       return this.artistService.getById(this.album.artistId);
     })
   ).subscribe({
