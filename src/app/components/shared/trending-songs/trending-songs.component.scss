@@ -84,6 +84,23 @@
       width: 100%;
       padding: 0 2.5rem;
       padding-left: 0;
+
+      // Enable horizontal scrolling on mobile/tablet
+      &.mobile-scroll {
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch; // Smooth scrolling on iOS
+        scroll-behavior: smooth;
+        padding: 0 1rem;
+        
+        // Hide scrollbar but keep functionality
+        scrollbar-width: none; // Firefox
+        -ms-overflow-style: none; // IE and Edge
+        
+        &::-webkit-scrollbar {
+          display: none; // Chrome, Safari, Opera
+        }
+      }
     }
 
     .carousel {
@@ -91,6 +108,12 @@
       gap: 1.5rem;
       transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
       will-change: transform;
+
+      // On mobile, don't use transform, let native scroll work
+      &.mobile-carousel {
+        transform: none !important;
+        transition: none;
+      }
     }
 
     .song-card {
@@ -286,6 +309,21 @@
   }
 }
 
+@media (max-width: 1023px) {
+  .trending-section {
+    .carousel-container {
+      // Remove padding for mobile scroll
+      .carousel-wrapper.mobile-scroll {
+        padding: 0 1rem;
+      }
+
+      .carousel.mobile-carousel {
+        padding: 0.5rem 0;
+      }
+    }
+  }
+}
+
 @media (max-width: 768px) {
   .trending-section {
     .trending-header {
@@ -320,6 +358,10 @@
       .carousel-wrapper {
         padding: 0 2.5rem;
         padding-left: 0;
+
+        &.mobile-scroll {
+          padding: 0 1rem;
+        }
       }
 
       .song-card {

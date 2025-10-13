@@ -16,8 +16,10 @@
       </svg>
     </button>
 
-    <div class="carousel-wrapper">
-      <div class="carousel" [style.transform]="'translateX(-' + (currentIndex * cardWidthWithGap) + 'px)'">
+    <div class="carousel-wrapper" [class.mobile-scroll]="isMobileOrTablet">
+      <div class="carousel" 
+        [style.transform]="!isMobileOrTablet ? 'translateX(-' + (currentIndex * cardWidthWithGap) + 'px)' : 'none'"
+        [class.mobile-carousel]="isMobileOrTablet">
         <div 
           *ngFor="let song of trendingSongs; let i = index" 
           class="song-card"

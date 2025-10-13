@@ -18,7 +18,7 @@
                             <div class="album-content">
                             <div class="album-info" >
                             <h3 class="album-title">{{ album.title }}</h3>
-                            <p class="album-artist">{{ artists[album.artistId] }}</p>
+                            <p class="album-artist">{{ album.artistId ? artists[album.artistId] : 'Unknown Artist' }}</p>
                             <p class="album-genre">{{ album.genre }}</p>
                             <p class="album-release-date">{{ album.releaseDate | date }}</p>
                             </div>

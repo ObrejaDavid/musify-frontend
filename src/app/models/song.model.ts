@@ -2,7 +2,7 @@ export interface BriefSongDTO {
   id: number;
   title: string;
   artistsStageName?: string[];
-  duration?: TimeSpan;
+  duration?: number;
   creationDate?: Date;
   artistIds?: number[];
   albumId?: number;
@@ -12,8 +12,9 @@ export interface BriefSongDTO {
 
 export interface BriefSongCreationDTO {
   title: string;
-  creationDate?: string;
+  creationDate?: Date; 
   artistIds?: number[];
+  duration?: number;
 }
 
 export interface BriefSongUpdateDTO {
@@ -23,9 +24,8 @@ export interface BriefSongUpdateDTO {
 
 export interface AlternativeTitlesSongDTO {
   title: string[];
-  language: string[];
+  language: (string | null)[];
 }
-
 
 export interface AlternativeTitleDTO {
   title: string;
@@ -33,20 +33,12 @@ export interface AlternativeTitleDTO {
 }
 
 export interface SongWithAlternativeTitlesDTO {
-  id: number,
-  title: string,
+  id: number;
+  title: string;
   artistsStageName?: string[];
-  duration?: TimeSpan;
+  duration?: number;
   creationDate?: Date;
   alternativeTitles?: AlternativeTitleDTO[];
+  mp3Url?: string;
+  imageUrl?: string;
 }
-
-export interface TimeSpan {
-  hours: number;
-  minutes: number;
-  seconds: number;
-  milliseconds: number;
-}
-
-export type DurationString = string;
-

@@ -34,7 +34,6 @@ import { of } from 'rxjs';
 export class SongCreateComponent implements OnInit {
   newSong: BriefSongCreationDTO = {
     title: '',
-    creationDate: '',
     artistIds: []
   };
 
@@ -107,7 +106,7 @@ export class SongCreateComponent implements OnInit {
       if (result) {
         this.successMessage = `The song "${result.title}" was successfully created!`;
         this.errorMessage = '';
-        this.newSong = { title: '', creationDate: '', artistIds: [] };
+        this.newSong = { title: '', artistIds: [] };
       }
     });
   }

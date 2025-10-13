@@ -31,6 +31,7 @@ export class TrendingSongsComponent implements OnInit {
   visibleCards = 5; // Number of cards visible at once (changed from 6 to 5 for 200px cards)
   maxIndex = 0;
   showNavButtons = true;
+  isMobileOrTablet = false;
   
   // Hover states
   hoveredSongId: number | null = null;
@@ -64,6 +65,9 @@ export class TrendingSongsComponent implements OnInit {
   private updateVisibleCards(): void {
     const windowWidth = window.innerWidth;
     
+    // Detect if mobile or tablet (less than 1024px is typically tablet/mobile)
+    this.isMobileOrTablet = windowWidth < 1024;
+    
     if (windowWidth >= 1400) {
       this.visibleCards = 5;
       this.cardWidth = 200;
@@ -82,7 +86,8 @@ export class TrendingSongsComponent implements OnInit {
     }
     
     this.cardWidthWithGap = this.cardWidth + this.cardGap;
-    this.showNavButtons = this.trendingSongs.length > this.visibleCards;
+    // Only show nav buttons on desktop (not mobile/tablet) and when there are more songs than visible
+    this.showNavButtons = !this.isMobileOrTablet && this.trendingSongs.length > this.visibleCards;
   }
 
   private calculateMaxIndex(): void {

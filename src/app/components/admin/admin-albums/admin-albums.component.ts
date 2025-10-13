@@ -234,9 +234,11 @@ export class AdminAlbumsComponent implements OnInit {
   }
 
   editPartialAlbum(album: Album): void {
-    const date = new Date(album.releaseDate);
-    date.setHours(12, 0, 0, 0);
-    album.releaseDate = date;
+    if (album.releaseDate) {
+      const date = new Date(album.releaseDate);
+      date.setHours(12, 0, 0, 0);
+      album.releaseDate = date;
+    }
     
     this.albumService.updateAlbum(album).subscribe({
       next: () => {

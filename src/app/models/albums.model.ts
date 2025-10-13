@@ -1,27 +1,29 @@
-export class Album{
-    id!: number;
-    title!: string;
-    description?: string;
-    genre!: string;
-    artistId!: number;
-    releaseDate!: Date;
-    label!: string;
+export class Album {
+  id!: number;
+  title!: string;
+  description?: string;
+  genre?: string;
+  artistId?: number;
+  releaseDate?: Date;
+  label?: string;
+  imageUrl?: string;
+  songs?: AlbumSong[]; 
 
-    constructor(value?: Partial<Album>) {
+  constructor(value?: Partial<Album>) {
     if (value) Object.assign(this, value);
   }
-   public getDateNormalized(): string {
-        return this.releaseDate ? new Date(this.releaseDate).toLocaleDateString() : '';
-    }
+
+  public getDateNormalized(): string {
+    return this.releaseDate ? new Date(this.releaseDate).toLocaleDateString() : '';
+  }
 }
 
-export class AlbumSong{
-    albumId!: number;
-    songId!: number;
-    position?: number;
+export class AlbumSong {
+  albumId!: number;
+  songId!: number;
+  position?: number;
 
-    constructor(value?: Partial<Album>) {
-        if (value) Object.assign(this, value);
-    }
-
+  constructor(value?: Partial<AlbumSong>) {
+    if (value) Object.assign(this, value);
+  }
 }

@@ -19,7 +19,7 @@
     <mat-card-title>{{ song.title }}</mat-card-title>
     <mat-card-subtitle>
       {{ song.creationDate | date: 'longDate' }} •
-      {{ song.duration?.minutes || 0 }}:{{ (song.duration?.seconds ?? 0) | number: '2.0' }} minute
+      {{ formatDuration(song.duration) }}
     </mat-card-subtitle>
   </mat-card>
 </div>
