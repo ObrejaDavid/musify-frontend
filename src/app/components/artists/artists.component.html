@@ -22,7 +22,7 @@
   <mat-card *ngFor="let band of bands.paginatedItems" class="material-card band" (click)="viewProfile(band.id!)">
     <div class="placeholder-artwork band"></div>
     <mat-card-content>
-      <mat-card-title>{{ band.bandName || band.stageName }}</mat-card-title>
+      <mat-card-title>{{ band.stageName }}</mat-card-title>
     </mat-card-content>
   </mat-card>
 </div>

@@ -3,7 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
-import { Artist, ArtistDetails } from '../../models/artist.model';
+import { Artist, ArtistDTO, ArtistDetails } from '../../models/artist.model';
 import { ArtistsService } from '../../services/artist.service';
 import { RoutePaths } from '../../config/route-paths';
 import { MatCardModule } from '@angular/material/card';
@@ -34,10 +34,10 @@ import { Paginator } from '../search/paginator';
 })
 
 export class ArtistsComponent implements OnInit {
-  persons = new Paginator<Artist>([],10);
-  bands = new Paginator<Artist>([],10);
+  persons = new Paginator<ArtistDTO>([],10);
+  bands = new Paginator<ArtistDTO>([],10);
   routePaths = RoutePaths;
-  selectedArtist: ArtistDetails = new ArtistDetails();
+  selectedArtist: ArtistDetails | null = null;
 
   constructor(private router: Router,private artistService: ArtistsService, private notificationService: NotificationService) {}
 
@@ -50,7 +50,7 @@ export class ArtistsComponent implements OnInit {
   }
 
   loadArtists() {
-    this.artistService.getAll('person').subscribe({
+    this.artistService.getAll().subscribe({
       next: (data) => {
         this.persons.items = data.map(a => ({
           ...a,
@@ -62,7 +62,7 @@ export class ArtistsComponent implements OnInit {
       error: () => this.notificationService.error(NotificationMessages.artist.loadError)
     });
 
-    this.artistService.getAll('band').subscribe({
+    this.artistService.getAll().subscribe({
       next: (data) => {
         this.bands.items = data.map(a => ({
           ...a,

@@ -12,7 +12,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatNativeDateModule, MatOptionModule } from '@angular/material/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { Artist } from '../../../../models/artist.model';
+import { ArtistDTO } from '../../../../models/artist.model';
 import { ArtistsService } from '../../../../services/artist.service';
 
 @Component({
@@ -44,7 +44,7 @@ import { ArtistsService } from '../../../../services/artist.service';
 export class AlbumEditDialogComponent {
 
   today = new Date();
-  artists: Artist[] = [];
+  artists: ArtistDTO[] = [];
 
   constructor(
     public dialogRef: MatDialogRef<AlbumEditDialogComponent>,

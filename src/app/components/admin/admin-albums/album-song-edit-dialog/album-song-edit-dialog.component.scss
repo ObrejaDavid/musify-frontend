@@ -31,7 +31,7 @@
   border-radius: 8px;
   padding: 10px;
   border: 2px dashed #ddd;
-  position: relative; /* Add this */
+  position: relative; 
 }
 
 .song-card {
@@ -40,7 +40,7 @@
   transition: all 0.2s ease;
   color: var(--primary-text);
   background: var(--main-bg);
-  position: relative; /* Add this */
+  position: relative; 
 }
 
 .song-card:hover {
@@ -61,7 +61,7 @@
   border: 2px dashed #999;
 }
 
-/* Fix for drag preview positioning */
+
 .cdk-drag-preview {
   box-sizing: border-box;
   border-radius: 4px;
@@ -74,7 +74,7 @@
   transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
 }
 
-/* Ensure drag preview maintains structure */
+
 .cdk-drag-preview .song-item {
   pointer-events: none;
 }

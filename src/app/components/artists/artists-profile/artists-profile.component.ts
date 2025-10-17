@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { Artist, ArtistDetails } from '../../../models/artist.model';
+import { ArtistDTO, ArtistDetails } from '../../../models/artist.model';
 import { ArtistsService } from '../../../services/artist.service';
 import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -35,7 +35,7 @@ import { MatMenuModule } from '@angular/material/menu';
   styleUrl: './artists-profile.component.scss'
 })
 export class ArtistsProfileComponent implements OnInit {
-  selectedArtist?: ArtistDetails;
+  selectedArtist?: ArtistDTO;
   isLoading = true;
 
   constructor(
@@ -54,10 +54,12 @@ export class ArtistsProfileComponent implements OnInit {
       const id = Number(params['id']);
       this.artistService.getById(id).subscribe({
         next: (details) => {
-          this.selectedArtist = new ArtistDetails(details);
-          this.selectedArtist.birthday = this.formatDate(this.selectedArtist.birthday)
-          this.selectedArtist.activeStart = this.formatDate(this.selectedArtist.activeStart)
-          this.selectedArtist.activeEnd = this.formatDate(this.selectedArtist.activeEnd)
+          this.selectedArtist = {
+            ...details,
+            birthday: this.formatDate(details.birthday),
+            activeStart: this.formatDate(details.activeStart),
+            activeEnd: this.formatDate(details.activeEnd)
+          };
           this.isLoading = false;
         },
         error: () => {

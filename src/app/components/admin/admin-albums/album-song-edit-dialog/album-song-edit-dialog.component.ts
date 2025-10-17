@@ -87,10 +87,10 @@ export class AlbumSongEditDialogComponent {
 
     for (let song of songs) {
       this.albumService.getAlbumSongPosition(this.albumId, song.id).subscribe(
-        pos => {
+        (pos: number) => {
           this.songPositions[song.id] = pos;
         },
-        err => {
+        (err: any) => {
           this.notificationService.error(NotificationMessages.album.songNotFound);
           this.songPositions[song.id] = 0;
         }
@@ -169,9 +169,11 @@ export class AlbumSongEditDialogComponent {
 }
 
   deleteSongFromAlbum(songId: number) {
+    const currentPosition = this.getSongDisplayPosition(songId);
     const albumSong: AlbumSong = {
       albumId: this.albumId,
       songId,
+      position: currentPosition
     };
 
     this.albumService.deleteAlbumSong(albumSong).subscribe({
@@ -179,7 +181,7 @@ export class AlbumSongEditDialogComponent {
         this.notificationService.success(NotificationMessages.album.songRemoved);
         this.loadSongsInAlbum();
       },
-      error: (err) => this.notificationService.error(NotificationMessages.album.songRemoveError)
+      error: (err: any) => this.notificationService.error(NotificationMessages.album.songRemoveError)
     });
   }
 

@@ -69,7 +69,7 @@
       <mat-label>Select the band</mat-label>
       <mat-select [(ngModel)]="selectedBandId">
         <mat-option *ngFor="let band of bands" [value]="band.id">
-          {{ band.bandName || band.stageName }}
+          {{ band.stageName }}
         </mat-option>
       </mat-select>
     </mat-form-field>

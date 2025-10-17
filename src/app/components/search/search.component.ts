@@ -10,10 +10,10 @@ import { RouterModule, ActivatedRoute, Router } from '@angular/router';
 import { RoutePaths } from '../../config/route-paths';
 import { SearchService } from '../../services/search.service';
 import { BriefSongDTO } from '../../models/song.model';
-import { Album } from '../../models/albums.model';
-import { Artist } from '../../models/artist.model';
+import { AlbumResponseDTO } from '../../models/albums.model';
+import { ArtistDTO } from '../../models/artist.model';
 import { PlaylistDto } from '../../models/playlists.model';
-import { User } from '../../models/user.model';
+import { UserReadDTO } from '../../models/user.model';
 import { Paginator } from './paginator';
 
 @Component({
@@ -37,10 +37,10 @@ export class SearchComponent implements OnInit {
   routePaths = RoutePaths;
   query: string = '';
   songs = new Paginator<BriefSongDTO>();
-  albums = new Paginator<Album>();
-  artists = new Paginator<Artist>();
+  albums = new Paginator<AlbumResponseDTO>();
+  artists = new Paginator<ArtistDTO>();
   playlists = new Paginator<PlaylistDto>();
-  users = new Paginator<User>();
+  users = new Paginator<UserReadDTO>();
 
   constructor(private route: ActivatedRoute, private searchService: SearchService, private router: Router) {}
 

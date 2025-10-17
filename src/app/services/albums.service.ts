@@ -1,12 +1,18 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '../../environments/environment';
-import { Album, AlbumSong } from '../models/albums.model';
+import { 
+  Album, 
+  AlbumDTO, 
+  AlbumRequestDTO, 
+  AlbumResponseDTO, 
+  AddSongToAlbumDTO,
+  AlbumSongsDTO 
+} from '../models/albums.model';
 import { Observable } from 'rxjs';
 import { ApiRoutes } from '../config/route-paths';
 import { ApiConnectionService } from './api-connection.service';
-import { BriefSongDTO } from '../models/song.model';
-import { map } from 'rxjs/operators';
+import { SongDTO } from '../models/song.model';
 
 @Injectable({
   providedIn: 'root'
@@ -14,71 +20,83 @@ import { map } from 'rxjs/operators';
 export class AlbumsService {
   constructor(private apiConnectionService: ApiConnectionService) { }
 
-  getAll(): Observable<Album[]> {
-    return this.apiConnectionService.get<Album[]>(`${ApiRoutes.albums}`);
+  // GET /api/Album
+  getAll(): Observable<AlbumResponseDTO[]> {
+    return this.apiConnectionService.get<AlbumResponseDTO[]>(`${ApiRoutes.albums}`);
   }
 
-  getById(id: number): Observable<Album>{
-    return this.apiConnectionService.get<Album>(`${ApiRoutes.albums}/${id}`);
+  // GET /api/Album/{id}
+  getById(id: number): Observable<AlbumResponseDTO> {
+    return this.apiConnectionService.get<AlbumResponseDTO>(`${ApiRoutes.albums}/${id}`);
   }
 
-  searchAlbumGenre(query : string): Observable<Album[]>{
-    return this.apiConnectionService.get<Album[]>(`${ApiRoutes.albums}/searchGenre`, false, { query: query });  
+  // GET /api/Album/searchGenre?query={query}
+  searchAlbumGenre(query: string): Observable<AlbumResponseDTO[]> {
+    return this.apiConnectionService.get<AlbumResponseDTO[]>(`${ApiRoutes.albums}/searchGenre`, false, { query });
   }
 
-  searchAlbum(query : string): Observable<Album[]>{
-      return this.apiConnectionService.get<Album[]>(`${ApiRoutes.albums}/search`, false, { query: query }).pipe(
-        map(albums => albums.map(a => new Album(a)))
-      );
+  // GET /api/Album/search?query={query}
+  searchAlbum(query: string): Observable<AlbumResponseDTO[]> {
+    return this.apiConnectionService.get<AlbumResponseDTO[]>(`${ApiRoutes.albums}/search`, false, { query });
   }
 
-  getArtistAlbums(id:number): Observable<Album[]>{
-    return this.apiConnectionService.get<Album[]>(`${ApiRoutes.albums}/artist/${id}`);
+  // GET /api/Album/artist/{artistId}
+  getArtistAlbums(artistId: number): Observable<AlbumResponseDTO[]> {
+    return this.apiConnectionService.get<AlbumResponseDTO[]>(`${ApiRoutes.albums}/artist/${artistId}`);
   }
 
-  getAlbumSongs(id: number): Observable<BriefSongDTO[]> {
-    return this.apiConnectionService.get<BriefSongDTO[]>(`${ApiRoutes.albums}/${id}/songs`);
+  // GET /api/Album/{albumId}/songs
+  getAlbumSongs(albumId: number): Observable<SongDTO[]> {
+    return this.apiConnectionService.get<SongDTO[]>(`${ApiRoutes.albums}/${albumId}/songs`);
   }
 
-  createAlbum(album: Album){
-    return this.apiConnectionService.post(`${ApiRoutes.albums}`, album);
+  // POST /api/Album
+  createAlbum(album: AlbumRequestDTO): Observable<void> {
+    return this.apiConnectionService.post<void>(`${ApiRoutes.albums}`, album, true);
   }
 
-  deleteAlbum(id: number){
-    return this.apiConnectionService.delete(`${ApiRoutes.albums}/${id}`);
+  // DELETE /api/Album/{id}
+  deleteAlbum(id: number): Observable<void> {
+    return this.apiConnectionService.delete<void>(`${ApiRoutes.albums}/${id}`, true);
   }
 
-  updateAlbum(album: Album){
-    return this.apiConnectionService.put(`${ApiRoutes.albums}`, album);
+  // PUT /api/Album
+  updateAlbum(album: AlbumDTO): Observable<void> {
+    return this.apiConnectionService.put<void>(`${ApiRoutes.albums}`, album, true);
   }
 
-  addAlbumSong(albumSong: AlbumSong){
-    return this.apiConnectionService.post(`${ApiRoutes.albums}/addSong`,
-      {
-        AlbumId: albumSong.albumId,
-        SongId: albumSong.songId,
-        Position: albumSong.position 
-        
-      }
-    )
+  // POST /api/Album/addSong
+  addAlbumSong(request: AddSongToAlbumDTO): Observable<void> {
+    return this.apiConnectionService.post<void>(`${ApiRoutes.albums}/addSong`, request, true);
   }
 
-  deleteAlbumSong(albumSong: AlbumSong){
-    return this.apiConnectionService.delete(`${ApiRoutes.albums}/deleteSong`,  true, {
-        AlbumId: albumSong.albumId,
-         SongId: albumSong.songId 
-        });
+  // DELETE /api/Album/removeSong/{songId}
+  removeSongFromAlbum(songId: number): Observable<void> {
+    return this.apiConnectionService.delete<void>(`${ApiRoutes.albums}/removeSong/${songId}`, true);
   }
 
-  updateAlbumSong(albumSong: AlbumSong){
-    return this.apiConnectionService.put(`${ApiRoutes.albums}/updateSong`,  {
-        AlbumId: albumSong.albumId,
-         SongId: albumSong.songId,
-        Position: albumSong.position },
-    );
+  // GET /api/Album/song/{songId}/album
+  getSongAlbum(songId: number): Observable<AlbumResponseDTO> {
+    return this.apiConnectionService.get<AlbumResponseDTO>(`${ApiRoutes.albums}/song/${songId}/album`);
   }
 
+  // GET /api/Album/photo/{id} - Returns image URL
+  getAlbumPhotoUrl(id: number): string {
+    return `${environment.apiUrl}${ApiRoutes.albums}/photo/${id}`;
+  }
+
+  // GET /api/Album/{albumId}/songs/{songId}/position
   getAlbumSongPosition(albumId: number, songId: number): Observable<number> {
-    return this.apiConnectionService.get<number>(`${ApiRoutes.albums}/${albumId}/${songId}`, false);
+    return this.apiConnectionService.get<number>(`${ApiRoutes.albums}/${albumId}/songs/${songId}/position`, true);
+  }
+
+  // PUT /api/Album/updateSong
+  updateAlbumSong(albumSong: AlbumSongsDTO): Observable<void> {
+    return this.apiConnectionService.put<void>(`${ApiRoutes.albums}/updateSong`, albumSong, true);
+  }
+
+  // DELETE /api/Album/deleteSong
+  deleteAlbumSong(albumSong: AlbumSongsDTO): Observable<void> {
+    return this.apiConnectionService.delete<void>(`${ApiRoutes.albums}/deleteSong`, true, albumSong);
   }
 }

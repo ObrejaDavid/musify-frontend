@@ -1,8 +1,19 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiConnectionService } from './api-connection.service';
-import { BriefSongCreationDTO, BriefSongDTO, BriefSongUpdateDTO, SongWithAlternativeTitlesDTO, AlternativeTitlesSongDTO } from '../models/song.model';
-import { ApiRoutes, RoutePaths } from '../config/route-paths';
+import { 
+  SongDTO,
+  SongCreationDTO, 
+  SongUpdateDTO, 
+  SongWithAlternativeTitlesDTO, 
+  AlternativeTitlesSongDTO,
+  // Legacy aliases
+  BriefSongDTO,
+  BriefSongCreationDTO,
+  BriefSongUpdateDTO
+} from '../models/song.model';
+import { ApiRoutes } from '../config/route-paths';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -10,41 +21,60 @@ import { ApiRoutes, RoutePaths } from '../config/route-paths';
 export class SongService {
   constructor(private api: ApiConnectionService) {}
 
-  getAll(): Observable<BriefSongDTO[]> {
-    return this.api.get<BriefSongDTO[]>(ApiRoutes.song, true);
+  // GET /api/Song
+  getAll(): Observable<SongDTO[]> {
+    return this.api.get<SongDTO[]>(ApiRoutes.song);
   }
 
-  getById(id: number): Observable<BriefSongDTO> {
-    return this.api.get<BriefSongDTO>(`${ApiRoutes.song}/${id}`, true);
+  // GET /api/Song/{id}
+  getById(id: number): Observable<SongDTO> {
+    return this.api.get<SongDTO>(`${ApiRoutes.song}/${id}`);
   }
 
-  createSong(song: BriefSongCreationDTO): Observable<BriefSongDTO> {
-    return this.api.post<BriefSongDTO>(ApiRoutes.song, song);
+  // POST /api/Song
+  createSong(song: SongCreationDTO): Observable<SongDTO> {
+    return this.api.post<SongDTO>(ApiRoutes.song, song, true);
   }
 
-  updateSong(id: number, song: BriefSongUpdateDTO): Observable<BriefSongDTO> {
-  return this.api.put<BriefSongDTO>(`${ApiRoutes.song}/${id}`, song);
+  // PUT /api/Song/{id}
+  updateSong(id: number, song: SongUpdateDTO): Observable<void> {
+    return this.api.put<void>(`${ApiRoutes.song}/${id}`, song, true);
   }
 
+  // DELETE /api/Song/{id}
   deleteSong(id: number): Observable<void> {
-  return this.api.delete<void>(`${ApiRoutes.song}/${id}`, true);
+    return this.api.delete<void>(`${ApiRoutes.song}/${id}`, true);
   }
 
-  getTrending(): Observable<BriefSongDTO[]> {
-    return this.api.get<BriefSongDTO[]>(`${ApiRoutes.song}/trending`, true);
+  // GET /api/Song/trending
+  getTrending(): Observable<SongDTO[]> {
+    return this.api.get<SongDTO[]>(`${ApiRoutes.song}/trending`);
   }
 
-  getSongsByArtistId(artistId: number): Observable<BriefSongDTO[]> {
-    return this.api.get<BriefSongDTO[]>(`${ApiRoutes.song}/artist/${artistId}`, true);
+  // GET /api/Song/artist/{artistId}
+  getSongsByArtistId(artistId: number): Observable<SongDTO[]> {
+    return this.api.get<SongDTO[]>(`${ApiRoutes.song}/artist/${artistId}`);
   }
 
+  // GET /api/Song/search?name={name}
   search(name: string): Observable<SongWithAlternativeTitlesDTO[]> {
-    return this.api.get<SongWithAlternativeTitlesDTO[]>(`${ApiRoutes.song}/search`, true, { name });
+    return this.api.get<SongWithAlternativeTitlesDTO[]>(`${ApiRoutes.song}/search`, false, { name });
   }
 
-  setAlternativeTitles(id: number, song: AlternativeTitlesSongDTO): Observable<void> {
-  return this.api.put<void>(`${ApiRoutes.song}/${id}/titles-alternative`, song);
-}
+  // PUT /api/Song/{id}/titles-alternative
+  setAlternativeTitles(id: number, dto: AlternativeTitlesSongDTO): Observable<void> {
+    return this.api.put<void>(`${ApiRoutes.song}/${id}/titles-alternative`, dto, true);
+  }
+
+  // GET /api/Song/streaming/{id} - Returns streaming URL
+  getStreamingUrl(id: number): string {
+    return `${environment.apiUrl}${ApiRoutes.song}/streaming/${id}`;
+  }
+
+  // GET /api/Song/photo/{id} - Returns photo URL
+  getPhotoUrl(id: number): string {
+    return `${environment.apiUrl}${ApiRoutes.song}/photo/${id}`;
+  }
 }
 
 

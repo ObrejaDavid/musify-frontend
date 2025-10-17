@@ -11,7 +11,7 @@ import { MatSelectModule } from '@angular/material/select';
 
 import { SongService } from '../../../services/song.service';
 import { BriefSongDTO, BriefSongUpdateDTO } from '../../../models/song.model';
-import { Artist } from '../../../models/artist.model';
+import { ArtistDTO } from '../../../models/artist.model';
 import { ArtistsService } from '../../../services/artist.service';
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
@@ -42,8 +42,8 @@ export class SongUpdateComponent implements OnInit {
     artistIds: []
   };
 
-  allArtists: Artist[] = [];
-  filteredArtists: Artist[] = [];
+  allArtists: ArtistDTO[] = [];
+  filteredArtists: ArtistDTO[] = [];
   currentArtist: string = '';
 
   successMessage = '';
@@ -70,12 +70,12 @@ export class SongUpdateComponent implements OnInit {
     }
   }
 
-  getDisplayName(artist?: Artist): string {
+  getDisplayName(artist?: ArtistDTO): string {
     if (!artist) return '(unknown)';
-    return artist.stageName || artist.bandName || `${artist.firstName ?? ''} ${artist.lastName ?? ''}`.trim();
+    return artist.stageName || `${artist.firstName ?? ''} ${artist.lastName ?? ''}`.trim();
   }
 
-  getArtistById(id: number): Artist | undefined {
+  getArtistById(id: number): ArtistDTO | undefined {
     return this.allArtists.find(a => a.id === id);
   }
 
@@ -92,7 +92,7 @@ export class SongUpdateComponent implements OnInit {
     );
   }
 
-  addArtist(artist: Artist) {
+  addArtist(artist: ArtistDTO) {
     if (!this.song.artistIds) {
       this.song.artistIds = [];
     }

@@ -4,7 +4,7 @@
   <mat-label>Selectează artist</mat-label>
   <mat-select [(ngModel)]="selectedArtistId" (selectionChange)="onArtistSelected()">
     <mat-option *ngFor="let artist of artists" [value]="artist.id">
-      {{ artist.stageName || artist.bandName || (artist.firstName + ' ' + artist.lastName) }}
+      {{ artist.stageName || (artist.firstName + ' ' + artist.lastName) }}
     </mat-option>
   </mat-select>
 </mat-form-field>

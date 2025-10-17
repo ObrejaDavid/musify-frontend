@@ -1,6 +1,39 @@
 import { UserRole } from './user-role.enum';
 
-export class UserLogin {
+export interface UserLoginDTO {
+  email: string;
+  password: string;
+}
+
+export interface UserRegisterDTO {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  country: string;
+}
+
+export interface ForgotPasswordDTO {
+  email: string;
+}
+
+export interface ResetPasswordDTO {
+  token: string;
+  newPassword: string;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: {
+    id?: number;
+    firstName: string;
+    lastName: string;
+    email: string;
+    role: UserRole;
+  };
+}
+
+export class UserLogin implements UserLoginDTO {
   email!: string;
   password!: string;
   constructor(value?: Partial<UserLogin>) {
@@ -8,44 +41,28 @@ export class UserLogin {
   }
 }
 
-export class UserRegister {
+export class UserRegister implements UserRegisterDTO {
   firstName!: string;
   lastName!: string;
   email!: string;
   password!: string;
-  confirmPassword!: string;
+  confirmPassword?: string; 
   country!: string;
   constructor(value?: Partial<UserRegister>) {
     if (value) Object.assign(this, value);
   }
 }
 
-export class AuthResponse {
-  token!: string;
-  user!: {
-    firstName: string;
-    lastName: string;
-    email: string;
-    role: UserRole;
-  };
-
-  constructor(value?: Partial<AuthResponse>) {
-    if (value) Object.assign(this, value);
-  }
-}
-
-export class ForgotPasswordRequest {
+export class ForgotPasswordRequest implements ForgotPasswordDTO {
   email!: string;
-
   constructor(value?: Partial<ForgotPasswordRequest>) {
     if (value) Object.assign(this, value);
   }
 }
 
-export class ResetPasswordRequest {
+export class ResetPasswordRequest implements ResetPasswordDTO {
   token!: string;
   newPassword!: string;
-
   constructor(value?: Partial<ResetPasswordRequest>) {
     if (value) Object.assign(this, value);
   }

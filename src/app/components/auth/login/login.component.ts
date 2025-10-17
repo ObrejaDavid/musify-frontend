@@ -169,6 +169,6 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    // Clean up subscriptions or any other necessary cleanup
+
   }
 }

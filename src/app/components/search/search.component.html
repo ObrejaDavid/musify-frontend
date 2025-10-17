@@ -47,8 +47,8 @@
         <mat-card class="media-card" *ngFor="let artist of artists.paginatedItems" (click)="viewArtist(artist.id!)">
           <div class="placeholder-artwork icon-artist"></div>
           <mat-card-content>
-            <mat-card-title>{{ artist.stageName || artist.bandName }}</mat-card-title>
-            <mat-card-subtitle>{{ artist.type === 'band' ? '' : (artist.firstName + ' ' + artist.lastName) }}</mat-card-subtitle>
+            <mat-card-title>{{ artist.stageName }}</mat-card-title>
+            <mat-card-subtitle>{{ artist.firstName && artist.lastName ? (artist.firstName + ' ' + artist.lastName) : '' }}</mat-card-subtitle>
           </mat-card-content>
         </mat-card>
       </div>

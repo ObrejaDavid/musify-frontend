@@ -1,15 +1,77 @@
-export class Album {
+import { Song } from './song.model';
+
+export interface Album {
+  id: number;
+  title: string;
+  description?: string;
+  artistId?: number;
+  genre?: string;
+  releaseDate?: string;
+  label?: string;
+  imageUrl?: string;
+  songs?: Song[];
+}
+
+export interface AlbumDTO {
+  id: number;
+  title: string;
+  description?: string;
+  artistId?: number;
+  genre?: string;
+  releaseDate?: string;
+  label?: string;
+  imageUrl?: string;
+}
+
+export interface AlbumRequestDTO {
+  title: string;
+  description?: string;
+  artistId?: number;
+  genre?: string;
+  releaseDate?: string;
+  label?: string;
+  imageUrl?: string;
+}
+
+export interface AlbumResponseDTO {
+  id: number;
+  title: string;
+  description?: string;
+  artistId?: number;
+  genre?: string;
+  releaseDate?: string;
+  label?: string;
+  imageUrl?: string;
+}
+
+export interface AddSongToAlbumDTO {
+  albumId: number;
+  songId: number;
+}
+
+export interface AlbumSongsDTO {
+  albumId: number;
+  songId: number;
+  position: number;
+}
+
+export interface AlbumSongsDeleteDTO {
+  songId: number;
+  albumId: number;
+}
+
+export class AlbumClass implements Album {
   id!: number;
   title!: string;
   description?: string;
   genre?: string;
   artistId?: number;
-  releaseDate?: Date;
+  releaseDate?: string;
   label?: string;
   imageUrl?: string;
-  songs?: AlbumSong[]; 
+  songs?: Song[];
 
-  constructor(value?: Partial<Album>) {
+  constructor(value?: Partial<AlbumClass>) {
     if (value) Object.assign(this, value);
   }
 
@@ -18,12 +80,4 @@ export class Album {
   }
 }
 
-export class AlbumSong {
-  albumId!: number;
-  songId!: number;
-  position?: number;
-
-  constructor(value?: Partial<AlbumSong>) {
-    if (value) Object.assign(this, value);
-  }
-}
+export type AlbumSong = AlbumSongsDTO;

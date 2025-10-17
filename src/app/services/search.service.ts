@@ -8,11 +8,11 @@ import { ArtistsService } from './artist.service';
 import { PlaylistService } from './playlists.service';
 import { UserService } from './user.service';
 
-import { BriefSongDTO } from '../models/song.model';
-import { Album } from '../models/albums.model';
-import { Artist } from '../models/artist.model';
-import { PlaylistDto } from '../models/playlists.model';
-import { User } from '../models/user.model';
+import { SongDTO } from '../models/song.model';
+import { AlbumResponseDTO } from '../models/albums.model';
+import { ArtistDTO } from '../models/artist.model';
+import { PlaylistDTO } from '../models/playlists.model';
+import { UserReadDTO } from '../models/user.model';
 
 @Injectable({ providedIn: 'root' })
 export class SearchService {
@@ -25,11 +25,11 @@ export class SearchService {
   ) {}
 
   search(query: string): Observable<{
-    songs: BriefSongDTO[];
-    albums: Album[];
-    artists: Artist[];
-    playlists: PlaylistDto[];
-    users: User[];
+    songs: SongDTO[];
+    albums: AlbumResponseDTO[];
+    artists: ArtistDTO[];
+    playlists: PlaylistDTO[];
+    users: UserReadDTO[];
   }> {
     return forkJoin({
       songs: this.songService.getAll().pipe(

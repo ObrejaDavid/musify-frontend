@@ -58,29 +58,24 @@ export const NotificationMessages = {
   },
 
   album: {
-    // create
+
     createSuccess: 'Album created successfully.',
     createError: 'Failed to create album.',
 
-    // update
     updateSuccess: 'Album updated successfully.',
     updateError: 'Failed to update album.',
 
-    // delete
     deleteSuccess: 'Album deleted successfully.',
     deleteError: 'Failed to delete album.',
     deleteQuestion: 'Are you sure you want to delete this album?',
 
-    // load
     notFound: 'Album not found.',
     detailsLoadError: 'Failed to load album details.',
     loadError: 'Failed to load albums.',
 
-    // album artist
     artistNotFound: 'Artist not found.',
     artistLoadError: 'Failed to load artist information.',
 
-    // album songs
     songNotFound: 'Songs not found.',
     songLoadError: 'Failed to load album songs.',
     searchNoResults: 'No albums matched your search.',

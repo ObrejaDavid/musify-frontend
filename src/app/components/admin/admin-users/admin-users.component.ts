@@ -16,7 +16,7 @@ import { UserEditDialogComponent } from './user-edit-dialog/user-edit-dialog.com
 import { ViewChild } from '@angular/core';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
 import { UserService } from '../../../services/user.service';
-import { User } from '../../../models/user.model';
+import { UserReadDTO, UserCreateDTO, UserUpdateDTO } from '../../../models/user.model';
 import { UserRole } from '../../../models/user-role.enum';
 import { NotificationService } from '../../../services/notification.service';
 import { NotificationMessages } from '../../../constants/notification-messages';
@@ -43,36 +43,33 @@ import { MatCard, MatCardModule } from '@angular/material/card';
   styleUrls: ['./admin-users.component.scss']
 })
 export class AdminUsersComponent implements OnInit {
-  dataSource = new MatTableDataSource<User>([]);
+  dataSource = new MatTableDataSource<UserReadDTO>([]);
   displayedColumns: string[] = ['email', 'role', 'actions'];
   UserRole = UserRole;
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild('editFormSection') editFormSection!: ElementRef;
 
-  newUser: Partial<User> = {
+  newUser: Partial<UserCreateDTO> = {
     email: '',
-    passwordHash: '',
+    password: '',
     firstName: '',
     lastName: '',
     country: '',
-    role: UserRole.User,
-    isActive: true,
-    isDeleted: false
+    role: 'User',
+    isActive: true
   };
 
-  editingUser: User | null = null;
-  editUserData: User = {
+  editingUser: UserReadDTO | null = null;
+  editUserData: UserUpdateDTO = {
     id: 0,
     email: '',
-    passwordHash: '',
     firstName: '',
     lastName: '',
     country: '',
-    role: UserRole.User,
+    role: 'User',
     isActive: true,
-    isDeleted: false,
-    token: ''
+    isDeleted: false
   };
 
   constructor(
@@ -84,7 +81,7 @@ export class AdminUsersComponent implements OnInit {
   ngOnInit(): void {
     this.loadUsers();
 
-    this.dataSource.filterPredicate = (data: User, filter: string) =>
+    this.dataSource.filterPredicate = (data: UserReadDTO, filter: string) =>
       data.email.toLowerCase().includes(filter);
   }
 
@@ -98,22 +95,25 @@ export class AdminUsersComponent implements OnInit {
   resetForm(): void {
     this.newUser = {
       email: '',
-      passwordHash: '',
+      password: '',
       firstName: '',
       lastName: '',
       country: '',
-      role: UserRole.User,
-      isActive: true,
-      isDeleted: false
+      role: 'User',
+      isActive: true
     };
   }
 
   createUser(): void {
-    const userToSend = {
-      ...this.newUser,
-      password: this.newUser.passwordHash
+    const userToSend: UserCreateDTO = {
+      email: this.newUser.email || '',
+      password: this.newUser.password || '',
+      firstName: this.newUser.firstName || '',
+      lastName: this.newUser.lastName || '',
+      country: this.newUser.country || '',
+      role: this.newUser.role || 'User',
+      isActive: this.newUser.isActive !== undefined ? this.newUser.isActive : true
     };
-    delete userToSend.passwordHash;
 
     this.userService.create(userToSend).subscribe({
       next: () => {
@@ -133,7 +133,7 @@ export class AdminUsersComponent implements OnInit {
     });
   }
 
-  editUser(user: User): void {
+  editUser(user: UserReadDTO): void {
     const dialogRef = this.dialog.open(UserEditDialogComponent, {
       width: '400px',
       maxWidth: '90vw',
@@ -145,7 +145,7 @@ export class AdminUsersComponent implements OnInit {
       data: { ...user }
     });
 
-    dialogRef.afterClosed().subscribe((result: User | undefined) => {
+    dialogRef.afterClosed().subscribe((result: UserUpdateDTO | undefined) => {
       if (result) {
         this.userService.update(result).subscribe({
           next: () => {
@@ -163,7 +163,7 @@ export class AdminUsersComponent implements OnInit {
   submitUserEdit(): void {
     if (!this.editingUser) return;
 
-    const updatedUser: User = {
+    const updatedUser: UserUpdateDTO = {
       ...this.editUserData,
       id: this.editingUser.id
     };
@@ -196,8 +196,8 @@ export class AdminUsersComponent implements OnInit {
     });
   }
 
-  changeRole(user: User): void {
-    const newRole = user.role === UserRole.Admin ? UserRole.User : UserRole.Admin;
+  changeRole(user: UserReadDTO): void {
+    const newRole = user.role === 'Admin' ? 'User' : 'Admin';
 
     this.userService.changeUserRole(user.id, newRole).subscribe({
       next: () => {
@@ -210,7 +210,7 @@ export class AdminUsersComponent implements OnInit {
     });
   }
 
-  deactivate(user: User): void {
+  deactivate(user: UserReadDTO): void {
     this.userService.deactivateUser(user.id).subscribe({
       next: () => {
         this.notificationService.success(NotificationMessages.admin.deactivateSuccess);
@@ -222,7 +222,7 @@ export class AdminUsersComponent implements OnInit {
     });
   }
 
-  activate(user: User): void {
+  activate(user: UserReadDTO): void {
     this.userService.activateUser(user.id).subscribe({
       next: () => {
         this.notificationService.success(NotificationMessages.admin.activateSuccess);

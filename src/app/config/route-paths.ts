@@ -1,4 +1,3 @@
-// API endpoints
 export const ApiRoutes = {
   auth: '/api/Auth',
   user: 'api/User',
@@ -17,7 +16,6 @@ export const ApiRoutes = {
   streaming: 'api/Song/streaming',
 };
 
-  // Angular navigation paths
   export const RoutePaths = {
     home: 'home',
     login: 'login',

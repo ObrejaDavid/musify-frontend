@@ -12,7 +12,7 @@
         <mat-label>Artist</mat-label>
         <mat-select [(ngModel)]="newAlbum.artistId" name="artistId" required>
           <mat-option *ngFor="let artist of artists" [value]="artist.id">
-            {{ artist.type === 'band' ? artist.bandName : artist.stageName }}
+            {{ artist.stageName }}
           </mat-option>
         </mat-select>
       </mat-form-field>
@@ -73,7 +73,7 @@
             <mat-form-field class="full-width">
               <mat-select [(ngModel)]="album.artistId" (selectionChange)="editPartialAlbum(album)" name="artistId">
                 <mat-option *ngFor="let artist of artists" [value]="artist.id">
-                  {{ artist.type === 'band' ? artist.bandName : artist.stageName }}
+                  {{ artist.stageName }}
                 </mat-option>
               </mat-select>
             </mat-form-field>

@@ -22,11 +22,11 @@ export class GoogleAuthService {
   }
 
   private initializeGoogleSignIn(): void {
-    // Wait for Google Identity Services to load
+
     if (typeof google !== 'undefined' && google.accounts) {
       this.setupGoogleSignIn();
     } else {
-      // Wait for the script to load with multiple fallbacks
+
       const checkGoogleLoaded = () => {
         if (typeof google !== 'undefined' && google.accounts) {
           this.setupGoogleSignIn();
@@ -36,7 +36,7 @@ export class GoogleAuthService {
       };
       
       window.addEventListener('load', checkGoogleLoaded);
-      // Also check immediately in case the script loads quickly
+
       setTimeout(checkGoogleLoaded, 100);
     }
   }
@@ -80,7 +80,7 @@ export class GoogleAuthService {
           });
         } catch (error) {
           console.error('Error rendering Google Sign-In button:', error);
-          // Fallback: create a simple button
+
           element.innerHTML = `
             <button type="button" style="
               display: flex;

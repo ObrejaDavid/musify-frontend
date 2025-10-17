@@ -1,4 +1,4 @@
-// Replace the entire content with this structure matching admin-users exactly
+
 :host {
   display: flex;
   flex-direction: column;
@@ -127,7 +127,6 @@
   }
 }
 
-// Combined table section with filter
 .table-section {
   background: var(--card-bg) !important;
   color: var(--primary-text) !important;
@@ -150,7 +149,6 @@
   }
 }
 
-// Copy exact title-filter styling from admin-users (renamed from email-filter)
 .title-filter {
   width: 100% !important;
   max-width: 400px !important; 
@@ -171,7 +169,6 @@
   border: none !important;
 }
 
-// Paginator styling
 .mat-mdc-paginator {
   background: var(--card-bg) !important;
   color: var(--primary-text) !important;
@@ -195,7 +192,6 @@
   }
 }
 
-// Table styling
 .mat-elevation-z8 {
   background: var(--card-bg) !important;
   border: 2px solid var(--secondary-accent) !important;
@@ -242,7 +238,6 @@ tr.mat-row:nth-child(even):hover {
   background: rgba(108, 92, 231, 0.15) !important;
 }
 
-// Action buttons in table
 button[mat-icon-button] {
   background: transparent !important;
   border: 1px solid var(--secondary-accent) !important;
@@ -301,7 +296,6 @@ button[mat-icon-button] {
   border: none !important;
 }
 
-// Paginator styling
 .mat-mdc-paginator {
   background: var(--card-bg) !important;
   color: var(--primary-text) !important;
@@ -325,7 +319,6 @@ button[mat-icon-button] {
   }
 }
 
-// Table styling
 .mat-elevation-z8 {
   background: var(--card-bg) !important;
   border: 2px solid var(--secondary-accent) !important;
@@ -372,7 +365,6 @@ tr.mat-row:nth-child(even):hover {
   background: rgba(108, 92, 231, 0.15) !important;
 }
 
-// Form field styling to match admin-users exactly
 :host ::ng-deep .mat-mdc-form-field {
   .mat-mdc-text-field-wrapper {
     background: var(--card-bg) !important;
@@ -445,7 +437,6 @@ tr.mat-row:nth-child(even):hover {
   }
 }
 
-// Select dropdown styling
 :host ::ng-deep .mat-mdc-select {
   .mat-mdc-select-value {
     color: var(--primary-text) !important;
@@ -475,7 +466,6 @@ tr.mat-row:nth-child(even):hover {
   }
 }
 
-// Paginator select visibility fix
 :host ::ng-deep {
   .mat-mdc-paginator {
     .mat-mdc-select {

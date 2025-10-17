@@ -4,7 +4,6 @@
   height: 100dvh; // Dynamic viewport height for mobile browsers
 }
 
-// Modern Navbar Styles
 .modern-navbar {
   position: sticky;
   top: 0;
@@ -29,7 +28,6 @@
   }
 }
 
-// Navbar Sections
 .navbar-left {
   display: flex;
   align-items: center;
@@ -54,7 +52,6 @@
   flex-shrink: 0;
 }
 
-// Brand Link
 .brand-link {
   color: var(--secondary-accent) !important;
   font-size: 1.5rem;
@@ -70,7 +67,6 @@
   }
 }
 
-// Search Container
 .search-container {
   display: flex;
   align-items: center;
@@ -151,7 +147,6 @@ button[mat-icon-button] {
   }
 }
 
-// Sidenav Container
 mat-sidenav-container {
   height: calc(100vh - 56px);
   height: calc(100dvh - 56px); // Dynamic viewport height for mobile
@@ -171,7 +166,6 @@ mat-sidenav-content {
   overflow-x: hidden;
 }
 
-// Modern Sidenav Styles
 .modern-sidenav {
   width: 280px;
   background: var(--card-bg) !important;
@@ -249,7 +243,6 @@ mat-sidenav-content {
   }
 }
 
-// Responsive Design
 @media (max-width: 1024px) {
   .navbar-center {
     max-width: 450px;

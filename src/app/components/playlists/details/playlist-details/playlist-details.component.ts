@@ -5,19 +5,17 @@ import { MatCardModule } from '@angular/material/card';
 import { MatListModule } from '@angular/material/list';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-import { PlaylistService } from '../../../../services/playlists.service';
+import { PlaylistService, PlaylistSongInPlaylist, PlaylistAlbumInPlaylist } from '../../../../services/playlists.service';
 import { PlaylistDto } from '../../../../models/playlists.model';
 import { AlbumsService } from '../../../../services/albums.service';
 import { Album } from '../../../../models/albums.model';
 import { SongService } from '../../../../services/song.service';
 import { BriefSongDTO } from '../../../../models/song.model';
-import { PlaylistSongInPlaylist } from '../../../../services/playlists.service';
 import { UserService } from '../../../../services/user.service';
-import { User } from '../../../../models/user.model';
+import { UserReadDTO } from '../../../../models/user.model';
 import { MatDialog } from '@angular/material/dialog';
 import { PlaylistDetailsAddSongDialogComponent } from '../playlist-details-add-song-dialog/playlist-details-add-song-dialog.component';
 import { PlaylistDetailsAddAlbumDialogComponent } from '../playlist-details-add-album-dialog/playlist-details-add-album-dialog.component';
-import { PlaylistAlbumInPlaylist } from '../../../../services/playlists.service';
 import { Router } from '@angular/router';
 import { RoutePaths } from '../../../../config/route-paths';
 import { ArtistsService } from '../../../../services/artist.service';
@@ -130,9 +128,9 @@ export class PlaylistDetailsComponent implements OnInit {
     dialogRef.afterClosed().subscribe((selectedAlbum) => {
       if (selectedAlbum && selectedAlbum.id) {
         this.playlistService.addAlbumToPlaylist(playlistId, selectedAlbum.id).subscribe(() => {
-          this.playlistService.getSongsInPlaylist(playlistId).subscribe(songs => {
+          this.playlistService.getSongsInPlaylist(playlistId).subscribe((songs: PlaylistSongInPlaylist[]) => {
             this.playlistSongs = songs;
-            songs.forEach(song => {
+            songs.forEach((song: PlaylistSongInPlaylist) => {
               this.songService.getById(song.songId).subscribe((songDetails: BriefSongDTO) => {
                 this.artistMap[song.songId] = songDetails.artistsStageName?.join(', ') || 'Unknown Artist';
                 this.durationMap[song.songId] = this.formatDuration(songDetails.duration);
@@ -157,7 +155,7 @@ export class PlaylistDetailsComponent implements OnInit {
         const playlistId = Number(this.route.snapshot.paramMap.get('id'));
         if (!song || !song.songId) return;
         this.playlistService.removeSongFromPlaylist(playlistId, song.songId).subscribe(() => {
-          this.playlistService.getSongsInPlaylist(playlistId).subscribe(songs => {
+          this.playlistService.getSongsInPlaylist(playlistId).subscribe((songs: PlaylistSongInPlaylist[]) => {
             this.playlistSongs = songs;
             this.updateSongsDisplay();
             setTimeout(() => {
@@ -193,7 +191,7 @@ export class PlaylistDetailsComponent implements OnInit {
   }
 
   fetchAlbumsDetailed(playlistId: number) {
-    this.playlistService.getAlbumsInPlaylist(playlistId).subscribe(albums => {
+    this.playlistService.getAlbumsInPlaylist(playlistId).subscribe((albums: PlaylistAlbumInPlaylist[]) => {
       this.albums = albums;
       if (!albums || albums.length === 0) {
         this.albumsDetailed = [];
@@ -201,8 +199,8 @@ export class PlaylistDetailsComponent implements OnInit {
       }
       const playlistSongIds = new Set(this.playlistSongs.map(s => s.songId));
       const albumSongChecks = albums
-        .filter(album => album.id)
-        .map(album =>
+        .filter((album: PlaylistAlbumInPlaylist) => album.id)
+        .map((album: PlaylistAlbumInPlaylist) =>
           this.albumsService.getAlbumSongs(album.id!).toPromise().then(albumSongs => {
             if (!albumSongs) return null;
             const albumSongIds = albumSongs.map(song => song.id);
@@ -211,7 +209,7 @@ export class PlaylistDetailsComponent implements OnInit {
           })
         );
       Promise.all(albumSongChecks).then(albumsWithAllSongs => {
-        const filteredAlbums = albumsWithAllSongs.filter((a): a is typeof albums[0] => !!a);
+        const filteredAlbums = albumsWithAllSongs.filter((a): a is PlaylistAlbumInPlaylist => !!a);
         const albumDetailObservables = filteredAlbums
           .map(album => this.albumsService.getById(album.id!));
         forkJoin(albumDetailObservables).subscribe(albumDetailsArr => {
@@ -221,7 +219,7 @@ export class PlaylistDetailsComponent implements OnInit {
           forkJoin(artistObservables).subscribe(artistDetailsArr => {
             this.albumsDetailed = albumDetailsArr.map((albumDetails, idx) => {
               const artistDetails = artistDetailsArr[idx];
-              const artistName = artistDetails.stageName || artistDetails.bandName || (artistDetails.firstName + ' ' + artistDetails.lastName) || 'Unknown Artist';
+              const artistName = artistDetails.stageName || (artistDetails.firstName + ' ' + artistDetails.lastName) || 'Unknown Artist';
               return {
                 id: albumDetails.id,
                 title: albumDetails.title,
@@ -249,7 +247,7 @@ export class PlaylistDetailsComponent implements OnInit {
         const playlistId = Number(this.route.snapshot.paramMap.get('id'));
         this.playlistService.removeAlbumFromPlaylist(playlistId, album.albumId).subscribe(() => {
           this.fetchAlbumsDetailed(playlistId);
-          this.playlistService.getSongsInPlaylist(playlistId).subscribe(songs => {
+          this.playlistService.getSongsInPlaylist(playlistId).subscribe((songs: PlaylistSongInPlaylist[]) => {
             this.playlistSongs = songs;
             this.updateSongsDisplay();
           });
@@ -282,7 +280,7 @@ export class PlaylistDetailsComponent implements OnInit {
       this.createdAt = new Date(playlist.createdAt);
       this.updatedAt = new Date(playlist.updatedAt);
       this.playlistOwnerId = playlist.userId;
-      this.userService.getById(playlist.userId).subscribe((user: User | null) => {
+      this.userService.getById(playlist.userId).subscribe((user: UserReadDTO | null) => {
         if (user != null) {
           this.creatorName = `${user.firstName} ${user.lastName}`;
         } else {
@@ -290,10 +288,10 @@ export class PlaylistDetailsComponent implements OnInit {
         }
       });
     });
-    this.playlistService.getSongsInPlaylist(playlistId).subscribe(songs => {
+    this.playlistService.getSongsInPlaylist(playlistId).subscribe((songs: PlaylistSongInPlaylist[]) => {
       this.playlistSongs = songs;
       this.updateSongsDisplay();
-      songs.forEach(song => {
+      songs.forEach((song: PlaylistSongInPlaylist) => {
         this.songService.getById(song.songId).subscribe((songDetails: BriefSongDTO) => {
           this.artistMap[song.songId] = songDetails.artistsStageName?.join(', ') || 'Unknown Artist';
           this.durationMap[song.songId] = this.formatDuration(songDetails.duration);

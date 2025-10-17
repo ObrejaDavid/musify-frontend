@@ -36,7 +36,6 @@ mat-dialog-actions {
     text-transform: uppercase;
     transition: all 0.3s ease;
 
-    // Override Material ripple effects
     .mat-mdc-button-persistent-ripple,
     .mdc-button__ripple,
     .mat-focus-indicator,
@@ -46,13 +45,11 @@ mat-dialog-actions {
       opacity: 0 !important;
     }
 
-    // Force label color
     .mdc-button__label {
       color: inherit !important;
     }
   }
 
-  // Cancel button (first button) - transparent with purple border
   button[mat-raised-button]:first-child,
   .mdc-button--raised:first-child {
     background: transparent !important;
@@ -74,7 +71,6 @@ mat-dialog-actions {
     }
   }
 
-  // Save button (last button) - red background
   button[mat-raised-button]:last-child,
   .mdc-button--raised:last-child {
     background: var(--main-accent) !important;
@@ -100,7 +96,6 @@ mat-dialog-actions {
     }
   }
 
-  // Target the specific classes from inspect element
   .mdc-button.mdc-button--raised.mat-mdc-raised-button.mat-unthemed.mat-mdc-button-base {
     &:first-child {
       background: transparent !important;
