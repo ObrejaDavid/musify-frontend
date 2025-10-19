@@ -9,7 +9,12 @@
           <div class="placeholder-artwork icon-song"></div>
           <mat-card-content>
             <mat-card-title>{{ song.title }}</mat-card-title>
-            <mat-card-subtitle>{{ song.artistsStageName?.join(', ') || '' }}</mat-card-subtitle>
+            <mat-card-subtitle>
+              <span *ngFor="let artist of song.artistsStageName; let i = index">
+                <span class="artist-link" (click)="viewArtist(song.artistIds![i], $event)">{{ artist }}</span>
+                <span *ngIf="i < song.artistsStageName!.length - 1">, </span>
+              </span>
+            </mat-card-subtitle>
           </mat-card-content>
         </mat-card>
       </div>
@@ -47,8 +52,8 @@
         <mat-card class="media-card" *ngFor="let artist of artists.paginatedItems" (click)="viewArtist(artist.id!)">
           <div class="placeholder-artwork icon-artist"></div>
           <mat-card-content>
-            <mat-card-title>{{ artist.stageName }}</mat-card-title>
-            <mat-card-subtitle>{{ artist.firstName && artist.lastName ? (artist.firstName + ' ' + artist.lastName) : '' }}</mat-card-subtitle>
+            <mat-card-title>{{ artist.bandName || artist.stageName || (artist.firstName + ' ' + artist.lastName) }}</mat-card-title>
+            <mat-card-subtitle>{{ artist.bandName ? 'Band' : (artist.firstName && artist.lastName ? (artist.firstName + ' ' + artist.lastName) : '') }}</mat-card-subtitle>
           </mat-card-content>
         </mat-card>
       </div>

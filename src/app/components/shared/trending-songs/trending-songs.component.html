@@ -49,9 +49,17 @@
             </div>
           </div>
 
-          <div class="song-info" (click)="viewDetails(song.id)">
-            <h3 class="song-title">{{ song.title }}</h3>
-            <p class="song-artist">{{ getArtistsDisplay(song.artistsStageName) }}</p>
+          <div class="song-info">
+            <h3 class="song-title" (click)="viewDetails(song.id)">{{ song.title }}</h3>
+            <p class="song-artist" *ngIf="song.artistsStageName && song.artistsStageName.length > 0">
+              <span *ngFor="let artist of song.artistsStageName; let i = index">
+                <span class="artist-link" (click)="viewArtist(song.artistIds![i], $event)">{{ artist }}</span>
+                <span *ngIf="i < song.artistsStageName!.length - 1">, </span>
+              </span>
+            </p>
+            <p class="song-artist" *ngIf="!song.artistsStageName || song.artistsStageName.length === 0">
+              Unknown Artist
+            </p>
           </div>
         </div>
       </div>

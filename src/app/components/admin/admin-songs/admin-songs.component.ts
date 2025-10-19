@@ -141,7 +141,7 @@ export class AdminSongsComponent implements OnInit {
   getArtistNames(ids: number[] = []): string {
     return this.artists
       .filter(artist => typeof artist.id === 'number' && ids.includes(artist.id))
-      .map(artist => artist.stageName || `${artist.firstName} ${artist.lastName}`)
+      .map(artist => artist.bandName || artist.stageName || `${artist.firstName} ${artist.lastName}`)
       .join(', ');
   }
 

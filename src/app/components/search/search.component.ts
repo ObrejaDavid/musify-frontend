@@ -79,7 +79,10 @@ export class SearchComponent implements OnInit {
     this.router.navigate([`/${RoutePaths.home}/${RoutePaths.albums}`, id]);
   }
 
-  viewArtist(id: number){
+  viewArtist(id: number, event?: Event){
+    if (event) {
+      event.stopPropagation(); // Prevent triggering parent click events
+    }
     this.router.navigate([`/${RoutePaths.home}/${RoutePaths.artists}`, id]);
   }
 

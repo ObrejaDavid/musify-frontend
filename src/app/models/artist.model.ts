@@ -18,6 +18,8 @@ export interface Artist {
 export interface ArtistDTO {
   id: number;
   stageName?: string;
+  bandName?: string;
+  type?: string;
   location?: string;
   birthday?: string;
   activeStart?: string;
@@ -29,6 +31,8 @@ export interface ArtistDTO {
 
 export interface ArtistCreateDTO {
   stageName?: string;
+  bandName?: string;
+  type?: string;
   location?: string;
   activeStart?: string;
   activeEnd?: string;
@@ -41,6 +45,8 @@ export interface ArtistCreateDTO {
 export interface ArtistUpdateDTO {
   id: number;
   stageName?: string;
+  bandName?: string;
+  type?: string;
   location?: string;
   activeStart?: string;
   activeEnd?: string;

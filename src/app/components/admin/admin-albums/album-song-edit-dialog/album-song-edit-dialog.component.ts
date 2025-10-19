@@ -1,6 +1,6 @@
 import { Component, Inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { Album, AlbumSong } from '../../../../models/albums.model';
+import { Album, AddSongToAlbumDTO } from '../../../../models/albums.model';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -12,7 +12,6 @@ import { SongService } from '../../../../services/song.service';
 import { NotificationService } from '../../../../services/notification.service';
 import { ActivatedRoute } from '@angular/router';
 import { AlbumsService } from '../../../../services/albums.service';
-import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -38,7 +37,6 @@ import { NotificationMessages } from '../../../../constants/notification-message
     MatTableModule,
     MatOptionModule,
     MatSelectModule,
-    DragDropModule, 
     MatDialogModule
   ],
   templateUrl: './album-song-edit-dialog.component.html',
@@ -48,15 +46,9 @@ export class AlbumSongEditDialogComponent {
   albumId!: number;
   albumTitle: string = '';
   songsInAlbum: BriefSongDTO[] = [];
-  songPositions: Record<number, number> = {};
   newSongId: number = 0;
-  selectedSongId: number = 0;
-  newPosition: number = 1;
-  editPosition: number = 1;
   error: string = '';
   songs: BriefSongDTO[] = [];
-  hasChanges: boolean = false;
-  originalOrder: BriefSongDTO[] = [];
 
   constructor(
       public dialogRef: MatDialogRef<AlbumSongEditDialogComponent>,
@@ -81,113 +73,35 @@ export class AlbumSongEditDialogComponent {
   }
 
   loadSongsInAlbum() {
-  this.albumService.getAlbumSongs(this.albumId).subscribe(songs => {
-    this.songsInAlbum = songs;
-    this.originalOrder = [...songs]; 
-
-    for (let song of songs) {
-      this.albumService.getAlbumSongPosition(this.albumId, song.id).subscribe(
-        (pos: number) => {
-          this.songPositions[song.id] = pos;
-        },
-        (err: any) => {
-          this.notificationService.error(NotificationMessages.album.songNotFound);
-          this.songPositions[song.id] = 0;
-        }
-      );
-    }
+    this.albumService.getAlbumSongs(this.albumId).subscribe(songs => {
+      this.songsInAlbum = songs;
     });
-        this.hasChanges = false;
-
-  }
-
-  drop(event: CdkDragDrop<BriefSongDTO[]>) {
-    if (event.previousIndex !== event.currentIndex) {
-      moveItemInArray(this.songsInAlbum, event.previousIndex, event.currentIndex);
-      this.hasChanges = true;
-    }
   }
 
   addSongToAlbum() {
-    const maxPosition = Math.max(...Object.values(this.songPositions), 0);
-    const position = maxPosition + 1;
-    const albumSong: AlbumSong = {
+    const addSongRequest: AddSongToAlbumDTO = {
       albumId: this.albumId,
-      songId: this.newSongId,
-      position: position,
+      songId: this.newSongId
     };
 
-    this.albumService.addAlbumSong(albumSong).subscribe({
+    this.albumService.addAlbumSong(addSongRequest).subscribe({
       next: () => {
         this.notificationService.success(NotificationMessages.album.songAddedToAlbum);
         this.loadSongsInAlbum();
         this.newSongId = 0;
       },
-      error: (err) => this.notificationService.error(NotificationMessages.album.songAddError)
+      error: (err: any) => this.notificationService.error(NotificationMessages.album.songAddError)
     });
   }
-
-   cancelChanges() {
-    this.songsInAlbum = [...this.originalOrder];
-    this.hasChanges = false;
-  }
-  
-  async saveChangesWithTempPositions() {
-  try {
-    const tempPositionStart = 1000;
-    const tempUpdatePromises = this.songsInAlbum.map((song, index) => {
-      const tempPosition = tempPositionStart + index;
-      const albumSong: AlbumSong = {
-        albumId: this.albumId,
-        songId: song.id,
-        position: tempPosition,
-      };
-      return this.albumService.updateAlbumSong(albumSong).toPromise();
-    });
-
-    await Promise.all(tempUpdatePromises);
-
-    const finalUpdatePromises = this.songsInAlbum.map((song, index) => {
-      const finalPosition = index + 1;
-      const albumSong: AlbumSong = {
-        albumId: this.albumId,
-        songId: song.id,
-        position: finalPosition,
-      };
-      return this.albumService.updateAlbumSong(albumSong).toPromise();
-    });
-
-    await Promise.all(finalUpdatePromises);
-
-    this.notificationService.success(NotificationMessages.album.songOrderUpdated);
-    this.hasChanges = false;
-    this.loadSongsInAlbum();
-
-  } catch (err: any) {
-    this.notificationService.error(NotificationMessages.album.songOrderUpdateError);
-  }
-}
 
   deleteSongFromAlbum(songId: number) {
-    const currentPosition = this.getSongDisplayPosition(songId);
-    const albumSong: AlbumSong = {
-      albumId: this.albumId,
-      songId,
-      position: currentPosition
-    };
-
-    this.albumService.deleteAlbumSong(albumSong).subscribe({
+    this.albumService.removeSongFromAlbum(songId).subscribe({
       next: () => {
         this.notificationService.success(NotificationMessages.album.songRemoved);
         this.loadSongsInAlbum();
       },
       error: (err: any) => this.notificationService.error(NotificationMessages.album.songRemoveError)
     });
-  }
-
-  getSongDisplayPosition(songId: number): number {
-    const currentIndex = this.songsInAlbum.findIndex(s => s.id === songId);
-    return currentIndex + 1;
   }
 
   showError(message: string) {

@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { BriefSongDTO } from '../models/song.model';
+import { SongService } from './song.service';
+import { CookieService } from 'ngx-cookie-service';
 
 export interface PlayerState {
   currentSong: BriefSongDTO | null;
@@ -33,7 +35,10 @@ export class AudioService {
   private songEndedSubject = new Subject<void>();
   public songEnded$ = this.songEndedSubject.asObservable();
 
-  constructor() {
+  constructor(
+    private songService: SongService,
+    private cookieService: CookieService
+  ) {
 
     const savedVolume = localStorage.getItem('playerVolume');
     if (savedVolume) {
@@ -65,6 +70,14 @@ export class AudioService {
     }
 
     this.updateState({ isLoading: true, currentSong: song });
+
+    // Record play if user is authenticated
+    if (this.cookieService.check('token')) {
+      this.songService.recordPlay(song.id).subscribe({
+        next: () => console.log('Play recorded for song:', song.id),
+        error: (err) => console.error('Failed to record play:', err)
+      });
+    }
 
     this.audio = new Audio(song.mp3Url);
     this.audio.volume = this.playerStateSubject.value.volume;

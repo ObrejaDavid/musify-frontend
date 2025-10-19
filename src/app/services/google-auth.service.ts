@@ -51,7 +51,7 @@ export class GoogleAuthService {
         },
         auto_select: false,
         cancel_on_tap_outside: true,
-        use_fedcm_for_prompt: false // Disable FedCM to avoid COOP issues
+        use_fedcm_for_prompt: false 
       });
     } catch (error) {
       console.error('Google Sign-In initialization error:', error);

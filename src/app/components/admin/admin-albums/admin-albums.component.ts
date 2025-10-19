@@ -130,7 +130,7 @@ export class AdminAlbumsComponent implements OnInit {
     this.artistService.getAll().subscribe(data => {
       this.artists = data;
       this.artists.forEach(artist => {
-        this.artistNames[artist.id!] = artist.stageName || 'Unknown';
+        this.artistNames[artist.id!] = artist.bandName || artist.stageName || `${artist.firstName} ${artist.lastName}` || 'Unknown';
       });
     });
     

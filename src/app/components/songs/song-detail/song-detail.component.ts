@@ -164,8 +164,22 @@ export class SongDetailComponent implements OnInit, OnDestroy {
       ? this.song.mp3Url 
       : `${this.baseUrl}${this.song.mp3Url?.startsWith('/') ? this.song.mp3Url.substring(1) : this.song.mp3Url}`;
     
+    // Ensure artistsStageName is populated from artistDetails
+    // Use bandName for bands, stageName for artists, or fallback to firstName + lastName
+    const artistsStageName = this.artistDetails.length > 0 
+      ? this.artistDetails.map(artist => {
+          if (artist.bandName) return artist.bandName;
+          if (artist.stageName) return artist.stageName;
+          if (artist.firstName && artist.lastName) return `${artist.firstName} ${artist.lastName}`;
+          if (artist.firstName) return artist.firstName;
+          if (artist.lastName) return artist.lastName;
+          return 'Unknown Artist';
+        }).filter((name): name is string => !!name)
+      : this.song.artistsStageName || [];
+    
     const songToPlay: BriefSongDTO = {
       ...this.song,
+      artistsStageName,
       mp3Url: fullMp3Url,
       imageUrl: this.song.imageUrl ? this.getFullImageUrl(this.song.imageUrl) : undefined
     };
@@ -219,5 +233,9 @@ export class SongDetailComponent implements OnInit, OnDestroy {
     if (id) {
       this.router.navigate([RoutePaths.home, RoutePaths.artists, id]);
     }
+  }
+
+  viewArtist(artistId: number): void {
+    this.router.navigate([RoutePaths.home, RoutePaths.artists, artistId]);
   }
 }

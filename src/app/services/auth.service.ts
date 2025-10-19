@@ -7,7 +7,6 @@ import {
   AuthResponse,
   ForgotPasswordDTO,
   ResetPasswordDTO,
-  // Legacy classes for backwards compatibility
   UserLogin,
   UserRegister,
   ForgotPasswordRequest,
@@ -38,7 +37,6 @@ export class AuthService {
     }
   }
 
-  // POST /api/Auth/login
   login(credentials: UserLoginDTO | UserLogin): Observable<AuthResponse> {
     this.setLoading(true);
     return this.api.post<AuthResponse>(
@@ -58,7 +56,6 @@ export class AuthService {
     );
   }
 
-  // POST /api/Auth/register
   register(user: UserRegisterDTO | UserRegister): Observable<any> {
     this.setLoading(true);
     return this.api.post<any>(
@@ -69,7 +66,6 @@ export class AuthService {
     );
   }
 
-  // POST /api/Auth/google-login
   loginWithGoogle(googleToken: string): Observable<AuthResponse> {
     this.setLoading(true);
     const request: GoogleLoginRequest = { token: googleToken };
@@ -90,7 +86,6 @@ export class AuthService {
     );
   }
 
-  // POST /api/Auth/forgot-password
   forgotPassword(request: ForgotPasswordDTO | ForgotPasswordRequest): Observable<any> {
     this.setLoading(true);
     return this.api.post<any>(
@@ -101,7 +96,6 @@ export class AuthService {
     );
   }
 
-  // POST /api/Auth/reset-password
   resetPassword(request: ResetPasswordDTO | ResetPasswordRequest): Observable<any> {
     this.setLoading(true);
     return this.api.post<any>(

@@ -11,7 +11,7 @@
       <mat-label>Select Artists</mat-label>
       <mat-select [(ngModel)]="newSong.artistIds" placeholder="Select Artists" multiple>
         <mat-option *ngFor="let artist of artists" [value]="artist.id">
-          {{ artist.stageName || (artist.firstName + ' ' + artist.lastName) }}
+          {{ artist.bandName || artist.stageName || (artist.firstName + ' ' + artist.lastName) }}
         </mat-option>
       </mat-select>
     </mat-form-field>

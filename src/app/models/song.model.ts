@@ -62,6 +62,18 @@ export interface AlternativeTitlesSongDTO {
   language: (string | null)[];
 }
 
+export interface WatchAgainSongDTO {
+  id: number;
+  title: string;
+  duration: number;
+  imageUrl?: string;
+  playCount: number;
+  lastPlayedAt: string;
+  artistName?: string;
+  albumTitle?: string;
+  timesPlayedByUser: number;
+}
+
 export type BriefSongDTO = SongDTO;
 export type BriefSongCreationDTO = SongCreationDTO;
 export type BriefSongUpdateDTO = SongUpdateDTO;

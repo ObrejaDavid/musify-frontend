@@ -21,12 +21,10 @@ export class UserService {
 
   constructor(private api: ApiConnectionService, private cookieService: CookieService) {}
 
-  // GET /api/User
   getAll(): Observable<UserReadDTO[]> {
     return this.api.get<UserReadDTO[]>(this.endpoint, true);
   }
 
-  // GET /api/User/{id}
   getById(id: number): Observable<UserReadDTO | null> {
     return this.api.get<UserReadDTO>(`${this.endpoint}/${id}`, true).pipe(
       catchError((err) => {
@@ -38,43 +36,35 @@ export class UserService {
     );
   }
 
-  // POST /api/User
   create(user: UserCreateDTO): Observable<UserReadDTO> {
     return this.api.post<UserReadDTO>(this.endpoint, user, true);
   }
 
-  // PUT /api/User/{id}
   update(user: UserUpdateDTO): Observable<void> {
     return this.api.put<void>(`${this.endpoint}/${user.id}`, user, true);
   }
 
-  // DELETE /api/User/{id}
   delete(id: number): Observable<void> {
     return this.api.delete<void>(`${this.endpoint}/${id}`, true);
   }
 
-  // PUT /api/User/change-password
   changePassword(payload: ChangePasswordDTO): Observable<any> {
     return this.api.put<any>(`${this.endpoint}${ApiRoutes.changePassword}`, payload, true);
   }
 
-  // PUT /api/User/{id}/change-role
   changeUserRole(id: number, newRole: string): Observable<void> {
     const dto: ChangeUserRoleDTO = { role: newRole };
     return this.api.put<void>(`${this.endpoint}/${id}${ApiRoutes.changeUserRole}`, newRole, true);
   }
 
-  // PUT /api/User/{id}/deactivate
   deactivateUser(id: number): Observable<void> {
     return this.api.put<void>(`${this.endpoint}/${id}${ApiRoutes.deactivateUser}`, null, true);
   }
 
-  // PUT /api/User/{id}/activate
   activateUser(id: number): Observable<void> {
     return this.api.put<void>(`${this.endpoint}/${id}${ApiRoutes.activateUser}`, null, true);
   }
 
-  // Helper method to get current user profile from token
   getProfile(): Observable<UserReadDTO> {
     const token = this.cookieService.get('token') || localStorage.getItem('token');
     if (!token) throw new Error('No token found');
@@ -95,12 +85,10 @@ export class UserService {
     }
   }
 
-  // Helper method to update profile
   updateProfile(id: number, data: UserUpdateDTO): Observable<void> {
     return this.update(data);
   }
 
-  // Helper method to soft delete current user
   softDelete(): Observable<void> {
     const token = this.cookieService.get('token') || localStorage.getItem('token');
     if (!token) return throwError(() => new Error('No token found'));
@@ -115,12 +103,10 @@ export class UserService {
     }
   }
 
-  // Helper method to get all users (alias)
   getAllUsers(): Observable<UserReadDTO[]> {
     return this.getAll();
   }
 
-  // Helper method to search users
   searchUsers(query: string): Observable<UserReadDTO[]> {
     return this.getAllUsers().pipe(
       map(users =>

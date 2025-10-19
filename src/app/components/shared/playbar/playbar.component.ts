@@ -212,4 +212,9 @@ export class PlaybarComponent implements OnInit, OnDestroy {
       this.router.navigate(['/home/songs', this.currentSong.id]);
     }
   }
+
+  viewArtist(artistId: number, event: Event): void {
+    event.stopPropagation(); // Prevent triggering the song detail navigation
+    this.router.navigate(['/home/artists', artistId]);
+  }
 }

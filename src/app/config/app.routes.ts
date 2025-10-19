@@ -7,7 +7,6 @@ import { RoutePaths } from './route-paths';
 import { ProfileComponent } from '../components/profile/profile.component';
 import { AlbumsComponent } from '../components/albums/albums.component';
 import { AlbumDetailComponent } from '../components/albums/album-detail/album-detail.component';
-import { ArtistsComponent } from '../components/artists/artists.component';
 import { ArtistsProfileComponent } from '../components/artists/artists-profile/artists-profile.component';
 import { SongManagerComponent } from '../components/songs/song-manager/song-manager.component';
 import { ChangePasswordComponent } from '../components/user/change-password/change-password.component';
@@ -38,7 +37,6 @@ export const routes: Routes = [
     children: [
       { path: `${RoutePaths.publicProfile}/:id`, component: PublicProfileComponent },
       { path: `${RoutePaths.artists}/:id`, component: ArtistsProfileComponent },
-      { path: RoutePaths.artists, component: ArtistsComponent },
       { path: RoutePaths.playlists, component: PlaylistsComponent },
       { path: RoutePaths.albums, component: AlbumsComponent },
       { path: RoutePaths.search, component: SearchComponent },

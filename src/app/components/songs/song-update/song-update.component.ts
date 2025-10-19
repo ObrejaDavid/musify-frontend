@@ -72,7 +72,9 @@ export class SongUpdateComponent implements OnInit {
 
   getDisplayName(artist?: ArtistDTO): string {
     if (!artist) return '(unknown)';
-    return artist.stageName || `${artist.firstName ?? ''} ${artist.lastName ?? ''}`.trim();
+    if (artist.bandName) return artist.bandName;
+    if (artist.stageName) return artist.stageName;
+    return `${artist.firstName ?? ''} ${artist.lastName ?? ''}`.trim() || 'Unknown Artist';
   }
 
   getArtistById(id: number): ArtistDTO | undefined {

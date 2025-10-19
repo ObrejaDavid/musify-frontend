@@ -30,54 +30,44 @@ export class ArtistsService {
     );
   }
 
-  // GET /api/Artist/{id}
   getById(id: number): Observable<ArtistDTO> {
     return this.api.get<ArtistDTO>(`${this.baseUrl}/${id}`);
   }
 
-  // POST /api/Artist
   create(artist: ArtistCreateDTO): Observable<void> {
     return this.api.post<void>(this.baseUrl, artist, true);
   }
 
-  // PUT /api/Artist
   update(artist: ArtistUpdateDTO): Observable<void> {
     return this.api.put<void>(this.baseUrl, artist, true);
   }
 
-  // DELETE /api/Artist?id={id}
   delete(id: number): Observable<void> {
     return this.api.delete<void>(`${this.baseUrl}?id=${id}`, true);
   }
 
-  // POST /api/Artist/band
   createBand(band: BandCreateDTO): Observable<void> {
     return this.api.post<void>(`${this.baseUrl}/band`, band, true);
   }
 
-  // PUT /api/Artist/band
   updateBand(band: BandUpdateDTO): Observable<void> {
     return this.api.put<void>(`${this.baseUrl}/band`, band, true);
   }
 
-  // DELETE /api/Artist/band?id={id}
   deleteBand(id: number): Observable<void> {
     return this.api.delete<void>(`${this.baseUrl}/band?id=${id}`, true);
   }
 
-  // GET /api/Artist/search?name={name}
   search(name: string): Observable<Artist[]> {
     return this.api.get<Artist[]>(`${this.baseUrl}/search`, false, { name }).pipe(
       map(artists => this.sortArtistsAlphabetically(artists))
     );
   }
 
-  // GET /api/Artist/photo/{id} - Returns photo URL
   getPhotoUrl(id: number): string {
     return `${environment.apiUrl}${this.baseUrl}/photo/${id}`;
   }
 
-  // Helper methods
   private sortArtistsAlphabetically<T extends { stageName?: string; bandName?: string; firstName?: string; lastName?: string }>(artists: T[]): T[] {
     return artists.sort((a, b) => {
       const nameA = this.getDisplayName(a).toLowerCase();
@@ -108,5 +98,6 @@ export class ArtistsService {
   public getArtistDisplayName(artist: { stageName?: string; bandName?: string; firstName?: string; lastName?: string }): string {
     return this.getDisplayName(artist);
   }
+
 }
 

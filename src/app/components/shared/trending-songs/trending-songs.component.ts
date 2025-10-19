@@ -144,6 +144,11 @@ export class TrendingSongsComponent implements OnInit {
     this.router.navigate([`/${RoutePaths.home}/${RoutePaths.songs}`, id]);
   }
 
+  viewArtist(artistId: number, event: Event): void {
+    event.stopPropagation(); // Prevent triggering the song detail navigation
+    this.router.navigate([`/${RoutePaths.home}/${RoutePaths.artists}`, artistId]);
+  }
+
   getArtistsDisplay(artists?: string[]): string {
     if (!artists || artists.length === 0) {
       return 'Unknown Artist';
