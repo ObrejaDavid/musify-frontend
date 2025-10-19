@@ -22,18 +22,16 @@ import { environment } from '../../../../environments/environment';
 export class TrendingSongsComponent implements OnInit {
   trendingSongs: BriefSongDTO[] = [];
   errorMessage = '';
-  
-  // Carousel navigation
+
   currentIndex = 0;
-  cardWidth = 200; // Width of each card in pixels
-  cardGap = 24; // Gap between cards (1.5rem = 24px)
+  cardWidth = 200; 
+  cardGap = 24; 
   cardWidthWithGap = this.cardWidth + this.cardGap;
-  visibleCards = 5; // Number of cards visible at once (changed from 6 to 5 for 200px cards)
+  visibleCards = 5; 
   maxIndex = 0;
   showNavButtons = true;
   isMobileOrTablet = false;
-  
-  // Hover states
+
   hoveredSongId: number | null = null;
   playButtonHovered: number | null = null;
   
@@ -64,8 +62,6 @@ export class TrendingSongsComponent implements OnInit {
 
   private updateVisibleCards(): void {
     const windowWidth = window.innerWidth;
-    
-    // Detect if mobile or tablet (less than 1024px is typically tablet/mobile)
     this.isMobileOrTablet = windowWidth < 1024;
     
     if (windowWidth >= 1400) {
@@ -86,7 +82,7 @@ export class TrendingSongsComponent implements OnInit {
     }
     
     this.cardWidthWithGap = this.cardWidth + this.cardGap;
-    // Only show nav buttons on desktop (not mobile/tablet) and when there are more songs than visible
+
     this.showNavButtons = !this.isMobileOrTablet && this.trendingSongs.length > this.visibleCards;
   }
 
@@ -146,6 +142,11 @@ export class TrendingSongsComponent implements OnInit {
 
   viewDetails(id: number): void {
     this.router.navigate([`/${RoutePaths.home}/${RoutePaths.songs}`, id]);
+  }
+
+  viewArtist(artistId: number, event: Event): void {
+    event.stopPropagation(); // Prevent triggering the song detail navigation
+    this.router.navigate([`/${RoutePaths.home}/${RoutePaths.artists}`, artistId]);
   }
 
   getArtistsDisplay(artists?: string[]): string {

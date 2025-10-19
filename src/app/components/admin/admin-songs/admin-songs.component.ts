@@ -15,7 +15,7 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { SongService } from '../../../services/song.service';
 import { BriefSongDTO, BriefSongCreationDTO, BriefSongUpdateDTO,AlternativeTitlesSongDTO } from '../../../models/song.model';
 import { ArtistsService } from '../../../services/artist.service';
-import { Artist } from '../../../models/artist.model';
+import { ArtistDTO } from '../../../models/artist.model';
 import { SongEditDialogComponent } from './song-edit-dialog/song-edit-dialog.component';
 import { AlternativeTitleDialogComponent } from './alternative-title-dialog/alternative-title-dialog.component';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
@@ -48,8 +48,13 @@ export class AdminSongsComponent implements OnInit {
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
-  artists: Artist[] = [];
-  newSong: BriefSongCreationDTO = { title: '', artistIds: [] };
+  artists: ArtistDTO[] = [];
+  newSong: BriefSongCreationDTO = { 
+    title: '', 
+    artistIds: [],
+    creationDate: new Date().toISOString(),
+    duration: 0
+  };
   filterValue = '';
 
   constructor(
@@ -81,7 +86,12 @@ export class AdminSongsComponent implements OnInit {
 
     this.songService.createSong(this.newSong).subscribe(() => {
       this.notification.success(NotificationMessages.song.createSuccess);
-      this.newSong = { title: '', artistIds: [] };
+      this.newSong = { 
+        title: '', 
+        artistIds: [],
+        creationDate: new Date().toISOString(),
+        duration: 0
+      };
       this.loadData();
     }, () => {
       this.notification.error(NotificationMessages.song.createError);
@@ -131,7 +141,7 @@ export class AdminSongsComponent implements OnInit {
   getArtistNames(ids: number[] = []): string {
     return this.artists
       .filter(artist => typeof artist.id === 'number' && ids.includes(artist.id))
-      .map(artist => artist.stageName || `${artist.firstName} ${artist.lastName}`)
+      .map(artist => artist.bandName || artist.stageName || `${artist.firstName} ${artist.lastName}`)
       .join(', ');
   }
 

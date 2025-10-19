@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { UserService } from '../../services/user.service';
-import { User } from '../../models/user.model';
+import { UserReadDTO } from '../../models/user.model';
 import { UserRole } from '../../models/user-role.enum';
 import { RoutePaths } from '../../config/route-paths';
 import { Router, RouterModule } from '@angular/router';
@@ -28,7 +28,7 @@ import { BackButtonComponent } from '../shared/back-button/back-button.component
 })
 export class ProfileComponent implements OnInit {
   routePaths = RoutePaths;
-  user: User | null = null;
+  user: UserReadDTO | null = null;
   isUpdateDialogOpen = false;
 
   constructor(private userService: UserService, private router: Router) {}
@@ -42,15 +42,13 @@ export class ProfileComponent implements OnInit {
     });
   }
 
-  getRoleLabel(role: UserRole): string {
-    switch (role) {
-      case UserRole.Admin:
-        return 'Administrator';
-      case UserRole.User:
-        return 'Regular User';
-      default:
-        return role;
+  getRoleLabel(role: string): string {
+    if (role === 'Admin') {
+      return 'Administrator';
+    } else if (role === 'User') {
+      return 'Regular User';
     }
+    return role;
   }
 
   onUpdateDialogOpen() {
@@ -61,7 +59,7 @@ export class ProfileComponent implements OnInit {
     this.isUpdateDialogOpen = false;
   }
 
-  onProfileUpdated(updateData: {updatedUser: User, changedFields: Partial<User>}) {
+  onProfileUpdated(updateData: {updatedUser: UserReadDTO, changedFields: Partial<UserReadDTO>}) {
     if (!this.user) return;
 
     if (updateData.changedFields.firstName !== undefined) {

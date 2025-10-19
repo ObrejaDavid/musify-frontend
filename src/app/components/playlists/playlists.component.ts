@@ -17,7 +17,7 @@ import { CookieService } from 'ngx-cookie-service';
 import { UserService } from '../../services/user.service';
 import { NotificationService } from '../../services/notification.service';
 import { NotificationMessages } from '../../constants/notification-messages';
-import { User } from '../../models/user.model';
+import { UserReadDTO } from '../../models/user.model';
 import { Router } from '@angular/router';
 import { RoutePaths } from '../../config/route-paths';
 import { MatDialog } from '@angular/material/dialog';
@@ -322,7 +322,7 @@ export class PlaylistsComponent implements OnInit, OnDestroy {
 
   loadUserName(userId: number): void {
     if (!userId || userId <= 0) return; 
-    this.userService.getById(userId).subscribe((user: User | null) => {
+    this.userService.getById(userId).subscribe((user: UserReadDTO | null) => {
       if (user != null) {
         this.userNames[userId] = `${user.firstName} ${user.lastName}`;
       } else {

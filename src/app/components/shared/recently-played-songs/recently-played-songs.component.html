@@ -1,0 +1,83 @@
+<section class="recently-played-section">
+  <div class="recently-played-header">
+    <h2>Recently Played</h2>
+  </div>
+
+  <div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
+
+  <div class="carousel-container" *ngIf="recentlyPlayedSongs.length; else noRecentlyPlayed">
+    <button 
+      class="nav-button prev" 
+      (click)="scrollPrev()" 
+      [disabled]="currentIndex === 0"
+      *ngIf="showNavButtons">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+
+    <div class="carousel-wrapper" [class.mobile-scroll]="isMobileOrTablet">
+      <div class="carousel" 
+        [style.transform]="!isMobileOrTablet ? 'translateX(-' + (currentIndex * cardWidthWithGap) + 'px)' : 'none'"
+        [class.mobile-carousel]="isMobileOrTablet">
+        <div 
+          *ngFor="let song of recentlyPlayedSongs; let i = index" 
+          class="song-card"
+          (mouseenter)="hoveredSongId = song.id"
+          (mouseleave)="hoveredSongId = null">
+          
+          <div class="song-image-container" (click)="viewDetails(song.id)">
+            <img 
+              [src]="getPhotoUrl(song.id)" 
+              [alt]="song.title"
+              class="song-image"
+              (error)="onImageError($event)">
+            <div *ngIf="!song.imageUrl" class="placeholder-artwork"></div>
+            
+            <div class="play-overlay" [class.visible]="hoveredSongId === song.id">
+              <button 
+                class="play-button" 
+                (click)="playSong(song, $event)"
+                [class.play-button-hover]="playButtonHovered === song.id"
+                (mouseenter)="playButtonHovered = song.id"
+                (mouseleave)="playButtonHovered = null">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="song-info">
+            <h3 class="song-title" (click)="viewDetails(song.id)">{{ song.title }}</h3>
+            <p class="song-artist" *ngIf="song.artistName">
+              {{ song.artistName }}
+            </p>
+            <p class="song-artist" *ngIf="!song.artistName">
+              Unknown Artist
+            </p>
+            <p class="song-meta">
+              <span class="last-played">{{ formatLastPlayed(song.lastPlayedAt) }}</span>
+              <span class="separator">•</span>
+              <span class="play-count">{{ song.timesPlayedByUser }} play{{ song.timesPlayedByUser !== 1 ? 's' : '' }}</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button 
+      class="nav-button next" 
+      (click)="scrollNext()" 
+      [disabled]="currentIndex >= maxIndex"
+      *ngIf="showNavButtons">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M9 18L15 12L9 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <ng-template #noRecentlyPlayed>
+    <p class="no-songs">No recently played songs yet. Start listening to see your history!</p>
+  </ng-template>
+</section>

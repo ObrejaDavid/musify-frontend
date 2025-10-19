@@ -7,7 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import {MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ArtistsService } from '../../../services/artist.service';
-import { Artist, ArtistDetails } from '../../../models/artist.model';
+import { ArtistDTO, ArtistDetails } from '../../../models/artist.model';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -44,16 +44,16 @@ import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dial
   styleUrl: './admin-artists.component.scss'
 })
 export class AdminArtistsComponent {
-  artists: Artist[] = [];
-  bands: Artist[] = [];
-  persons: Artist[] = [];
+  artists: ArtistDTO[] = [];
+  bands: ArtistDTO[] = [];
+  persons: ArtistDTO[] = [];
 
   searchName: string = '';
   selectedBandId?: number;
   selectedMemberId?: number;
   selectedArtistId: number = 0;
 
-  selectedArtist: ArtistDetails = new ArtistDetails();
+  selectedArtist: ArtistDetails | null = null;
   showArtists: boolean = true;
   showArtistForm = false;
   newArtist: any = {
@@ -67,12 +67,12 @@ export class AdminArtistsComponent {
     activeEnd: '',
     birthday: ''
   };
-  editingArtist: Artist | null = null;
+  editingArtist: ArtistDTO | null = null;
 
-  dataSource = new MatTableDataSource<Artist>([]);
+  dataSource = new MatTableDataSource<ArtistDTO>([]);
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
-  editArtistData: Artist = {
+  editArtistData: ArtistDTO = {
     id: 0,
     stageName: '',
     firstName: '',
@@ -81,7 +81,6 @@ export class AdminArtistsComponent {
     location: '',
     activeStart: '',
     activeEnd: '',
-    type: 'person',
   };
 
   constructor(
@@ -116,13 +115,13 @@ export class AdminArtistsComponent {
   }
 
   loadBands() {
-    this.artistService.getAll('band').subscribe({
+    this.artistService.getAll().subscribe({
       next: data => this.bands = data,
     });
   }
 
   loadPersons() {
-    this.artistService.getAll('person').subscribe({
+    this.artistService.getAll().subscribe({
       next: data => this.persons = data,
     });
   }
@@ -136,18 +135,11 @@ export class AdminArtistsComponent {
       memberId: this.selectedMemberId
     };
 
-    this.artistService.addBandMember(dto).subscribe({
-      next: () => {
-        this.notificationService.error(NotificationMessages.artist.addMemberSuccess)
-        this.selectedBandId = undefined;
-        this.selectedMemberId = undefined;
-      },
-      error: err => {
-        this.notificationService.error(NotificationMessages.artist.addMemberError)
-        this.selectedBandId = undefined;
-        this.selectedMemberId = undefined;
-      }
-    });
+    // Note: addBandMember is not available in the backend API
+    // This functionality needs to be implemented or removed
+    this.notificationService.error('Band member management not yet implemented');
+    this.selectedBandId = undefined;
+    this.selectedMemberId = undefined;
   }
 
   removeMember() {
@@ -159,18 +151,11 @@ export class AdminArtistsComponent {
       memberId: this.selectedMemberId
     };
 
-    this.artistService.removeBandMember(dto).subscribe({
-      next: () => {
-        this.notificationService.error(NotificationMessages.artist.removeMemberSuccess)
-        this.selectedBandId = undefined;
-        this.selectedMemberId = undefined;
-      },
-      error: err => {
-        this.notificationService.error(NotificationMessages.artist.removeMemberError)
-        this.selectedBandId = undefined;
-        this.selectedMemberId = undefined;
-      }
-    });
+    // Note: removeBandMember is not available in the backend API
+    // This functionality needs to be implemented or removed
+    this.notificationService.error('Band member management not yet implemented');
+    this.selectedBandId = undefined;
+    this.selectedMemberId = undefined;
   }
 
   createArtist(): void {
@@ -206,7 +191,7 @@ export class AdminArtistsComponent {
   }
 
 
-  editArtist(artist: Artist): void {
+  editArtist(artist: ArtistDTO): void {
     const dialogRef = this.dialog.open(EditArtistDialogComponent, {
       width: '600px',
       data: artist,
@@ -216,7 +201,7 @@ export class AdminArtistsComponent {
       restoreFocus: true
     });
 
-    dialogRef.afterClosed().subscribe((result: Artist | undefined) => {
+    dialogRef.afterClosed().subscribe((result: ArtistDTO | undefined) => {
       if (result) {
         this.artistService.update(result).subscribe({
           next: () => {
@@ -235,7 +220,7 @@ export class AdminArtistsComponent {
   submitArtistEdit(): void {
     if (!this.editingArtist) return;
 
-    const updatedArtist: Artist = {
+    const updatedArtist: ArtistDTO = {
       ...this.editArtistData,
       id: this.editingArtist.id
     };
@@ -264,7 +249,7 @@ export class AdminArtistsComponent {
   }
 
   search() {
-    this.selectedArtist = new ArtistDetails();
+    this.selectedArtist = null;
 
     if (!this.searchName.trim()){
       this.loadData();

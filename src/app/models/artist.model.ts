@@ -1,44 +1,95 @@
 import { Album } from "./albums.model";
-import { BriefSongDTO } from "./song.model"
+import { SongDTO } from "./song.model"
 
-export class Artist {
-  id?: number;
+export interface Artist {
+  id: number;
   stageName?: string;
   bandName?: string;
+  birthday?: string;
+  location?: string;
+  activeStart?: string;
+  activeEnd?: string;
+  type: string; 
+  firstName?: string; 
+  lastName?: string;  
+  imageUrl?: string;
+}
+
+export interface ArtistDTO {
+  id: number;
+  stageName?: string;
+  bandName?: string;
+  type?: string;
   location?: string;
   birthday?: string;
   activeStart?: string;
   activeEnd?: string;
   firstName?: string;
   lastName?: string;
+  imageUrl?: string;
+}
+
+export interface ArtistCreateDTO {
+  stageName?: string;
+  bandName?: string;
   type?: string;
-
-  constructor(init?: Partial<Artist>){
-    Object.assign(this, init);
-  }
+  location?: string;
+  activeStart?: string;
+  activeEnd?: string;
+  birthday?: string;
+  firstName?: string;
+  lastName?: string;
+  imageUrl?: string;
 }
 
-export interface SongArtistDTO {
-  song: BriefSongDTO;
-  artistId?: number;
+export interface ArtistUpdateDTO {
+  id: number;
+  stageName?: string;
+  bandName?: string;
+  type?: string;
+  location?: string;
+  activeStart?: string;
+  activeEnd?: string;
+  imageUrl?: string;
 }
 
+export interface ArtistDeleteDTO {
+  id: number;
+}
 
-export class ArtistDetails extends Artist {
+export interface BandDTO {
+  id?: number;
+  bandName?: string;
+  location?: string;
+  activeStart?: string;
+  activeEnd?: string;
+  imageUrl?: string;
+}
+
+export interface BandCreateDTO {
+  bandName?: string;
+  location?: string;
+  activeStart?: string;
+  activeEnd?: string;
+  imageUrl?: string;
+}
+
+export interface BandUpdateDTO {
+  id: number;
+  bandName?: string;
+  location?: string;
+  activeStart?: string;
+  activeEnd?: string;
+  imageUrl?: string;
+}
+
+export interface BandDeleteDTO {
+  bandId: number;
+}
+
+export interface ArtistDetails extends Artist {
   members?: Artist[];
   bands?: Artist[];
   albums?: Album[];
-  songArtists?: SongArtistDTO[];
-
-  constructor(init?: Partial<ArtistDetails>) {
-    super(init);
-    this.members = init?.members ?? [];
-    this.bands = init?.bands ?? [];
-    this.albums = init?.albums ?? [];
-    this.songArtists = init?.songArtists ?? [];
-  }
-
-  get songs(): BriefSongDTO[] {
-    return this.songArtists?.map(sa => sa.song) ?? [];
-  }
+  songs?: SongDTO[];
 }

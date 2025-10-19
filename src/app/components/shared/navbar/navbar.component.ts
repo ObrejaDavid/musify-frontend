@@ -9,7 +9,7 @@ import { MatIconModule }     from '@angular/material/icon';
 import { MatButtonModule }   from '@angular/material/button';
 import { UserProfileComponent }   from '../user-profile/user-profile.component';
 import { RoutePaths }             from '../../../config/route-paths';
-import { User }                   from '../../../models/user.model';
+import { UserReadDTO }            from '../../../models/user.model';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 
 @Component({
@@ -41,7 +41,7 @@ import { trigger, state, style, transition, animate } from '@angular/animations'
   ]
 })
 export class NavbarComponent {
-  @Input() user: User | null = null;
+  @Input() user: UserReadDTO | null = null;
   @Output() search = new EventEmitter<string>();
   @ViewChild('searchInput') searchInput!: ElementRef<HTMLInputElement>;
 
@@ -72,7 +72,7 @@ export class NavbarComponent {
   }
 
   onSearchBlur(): void {
-    // Close search if empty after a delay
+
     setTimeout(() => {
       if (!this.searchQuery && this.isSearchExpanded) {
         this.closeSearch();

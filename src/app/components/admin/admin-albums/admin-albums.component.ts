@@ -10,9 +10,9 @@ import { MatInputModule } from '@angular/material/input';
 import { MatOption, MatSelectModule } from '@angular/material/select';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { Album } from '../../../models/albums.model';
-import { BriefSongDTO } from '../../../models/song.model';
-import { Artist } from '../../../models/artist.model';
+import { AlbumResponseDTO, AlbumRequestDTO, AlbumDTO } from '../../../models/albums.model';
+import { BriefSongDTO, SongDTO } from '../../../models/song.model';
+import { ArtistDTO } from '../../../models/artist.model';
 import { SongService } from '../../../services/song.service';
 import { ArtistsService } from '../../../services/artist.service';
 import { AlbumsService } from '../../../services/albums.service';
@@ -56,13 +56,13 @@ import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
   styleUrl: './admin-albums.component.scss'
 })
 export class AdminAlbumsComponent implements OnInit {
-  albums: Album[] = [];
-  filteredAlbums: Album[] = [];
-  paginatedAlbums: Album[] = [];
-  artists: Artist[] = [];
+  albums: AlbumResponseDTO[] = [];
+  filteredAlbums: AlbumResponseDTO[] = [];
+  paginatedAlbums: AlbumResponseDTO[] = [];
+  artists: ArtistDTO[] = [];
   artistNames: Record<number, string> = {};
-  songs: BriefSongDTO[] = [];
-  dataSource = new MatTableDataSource<Album>([]);
+  songs: SongDTO[] = [];
+  dataSource = new MatTableDataSource<AlbumResponseDTO>([]);
   
   selectedArtistId: number = 0;
 
@@ -74,8 +74,15 @@ export class AdminAlbumsComponent implements OnInit {
   newAlbum = { title: '', genre: '', artistId: 0, releaseDate: new Date(), label: '', description: '' };
   editingField: { [albumId: number]: 'artist' | 'releaseDate' | null } = {};
 
-  editingAlbum: Album | null = null;
-  editAlbumData: Album = new Album();
+  editingAlbum: AlbumResponseDTO | null = null;
+  editAlbumData: AlbumRequestDTO = {
+    title: '',
+    artistId: 0,
+    releaseDate: '',
+    genre: '',
+    label: '',
+    description: ''
+  };
 
   genreFilter: string = '';
   titleFilter: string = '';
@@ -123,7 +130,7 @@ export class AdminAlbumsComponent implements OnInit {
     this.artistService.getAll().subscribe(data => {
       this.artists = data;
       this.artists.forEach(artist => {
-        this.artistNames[artist.id!] = artist.type === 'band' ? artist.bandName! : artist.stageName!;
+        this.artistNames[artist.id!] = artist.bandName || artist.stageName || `${artist.firstName} ${artist.lastName}` || 'Unknown';
       });
     });
     
@@ -144,13 +151,13 @@ export class AdminAlbumsComponent implements OnInit {
     this.currentEditingAlbumId = albumId;
   }
 
-  editAlbum(album: Album): void {
+  editAlbum(album: AlbumResponseDTO): void {
     const dialogRef = this.dialog.open(AlbumEditDialogComponent, {
       width: '400px',
       data: { ...album } 
     });
 
-    dialogRef.afterClosed().subscribe((result: Album | undefined) => {
+    dialogRef.afterClosed().subscribe((result: AlbumDTO | undefined) => {
       if (result) {
         this.albumService.updateAlbum(result).subscribe({
           next: () => {
@@ -165,13 +172,13 @@ export class AdminAlbumsComponent implements OnInit {
     });
   }
 
-  editAlbumSongs(album: Album): void {
+  editAlbumSongs(album: AlbumResponseDTO): void {
     const dialogRef = this.dialog.open(AlbumSongEditDialogComponent, {
       width: '600px',
       data: album
     });
 
-    dialogRef.afterClosed().subscribe((result: Album | undefined) => {
+    dialogRef.afterClosed().subscribe((result: AlbumResponseDTO | undefined) => {
       if (result) {
         this.notificationService.success(NotificationMessages.album.updateSuccess);
         this.loadData();
@@ -194,8 +201,8 @@ export class AdminAlbumsComponent implements OnInit {
           return of([]);
         })
       ).subscribe({
-        next: (data: any[]) => {
-          this.dataSource.data = data.map(item => new Album(item));
+        next: (data: AlbumResponseDTO[]) => {
+          this.dataSource.data = data;
         }
       });
     }
@@ -209,8 +216,8 @@ export class AdminAlbumsComponent implements OnInit {
           return of([]);
         })
       ).subscribe({
-        next: (data: any[]) => {
-          this.dataSource.data = data.map(item => new Album(item));
+        next: (data: AlbumResponseDTO[]) => {
+          this.dataSource.data = data;
         }
       });
     }
@@ -219,8 +226,15 @@ export class AdminAlbumsComponent implements OnInit {
   createAlbum(): void {
     if (!this.newAlbum.title || !this.newAlbum.artistId || !this.newAlbum.label || !this.newAlbum.genre || !this.newAlbum.releaseDate) return;
     
-    const album = new Album(this.newAlbum);
-    this.albumService.createAlbum(album).subscribe({
+    const albumRequest: AlbumRequestDTO = {
+      title: this.newAlbum.title,
+      artistId: this.newAlbum.artistId,
+      releaseDate: this.newAlbum.releaseDate.toISOString(),
+      genre: this.newAlbum.genre,
+      label: this.newAlbum.label,
+      description: this.newAlbum.description
+    };
+    this.albumService.createAlbum(albumRequest).subscribe({
       next: () => {
         this.notificationService.success(NotificationMessages.album.createSuccess);
         this.loadData();
@@ -233,14 +247,18 @@ export class AdminAlbumsComponent implements OnInit {
     });
   }
 
-  editPartialAlbum(album: Album): void {
-    if (album.releaseDate) {
-      const date = new Date(album.releaseDate);
-      date.setHours(12, 0, 0, 0);
-      album.releaseDate = date;
-    }
+  editPartialAlbum(album: AlbumResponseDTO): void {
+    const albumUpdate: AlbumDTO = {
+      id: album.id,
+      title: album.title,
+      artistId: album.artistId,
+      releaseDate: album.releaseDate,
+      genre: album.genre,
+      label: album.label,
+      description: album.description
+    };
     
-    this.albumService.updateAlbum(album).subscribe({
+    this.albumService.updateAlbum(albumUpdate).subscribe({
       next: () => {
         this.notificationService.success(NotificationMessages.album.updateSuccess);
         this.loadData();
@@ -255,10 +273,10 @@ export class AdminAlbumsComponent implements OnInit {
   submitAlbumEdit(): void {
     if (!this.editingAlbum) return;
 
-    const updatedAlbum: Album = new Album({
+    const updatedAlbum: AlbumDTO = {
       ...this.editAlbumData,
       id: this.editingAlbum.id
-    });
+    };
 
     this.albumService.updateAlbum(updatedAlbum).subscribe({
       next: () => {

@@ -7,13 +7,13 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatDividerModule } from '@angular/material/divider';
-import { Album } from '../../../models/albums.model';
+import { AlbumResponseDTO } from '../../../models/albums.model';
 import { AlbumsService } from '../../../services/albums.service';
 import { RoutePaths } from '../../../config/route-paths';
 import { ArtistsService } from '../../../services/artist.service';
 import { switchMap } from 'rxjs';
 import { NotificationService } from '../../../services/notification.service';
-import { BriefSongDTO } from '../../../models/song.model';
+import { BriefSongDTO, SongDTO } from '../../../models/song.model';
 import { MatTableModule } from '@angular/material/table';
 import { NotificationMessages } from '../../../constants/notification-messages';
 
@@ -34,12 +34,12 @@ import { NotificationMessages } from '../../../constants/notification-messages';
   styleUrls: ['./album-detail.component.scss']
 })
 export class AlbumDetailComponent implements OnInit {
-  album: Album | null = null;
+  album: AlbumResponseDTO | null = null;
   albumId: string | null = null;
   isLoading = false;
   isDeleting = false;
   artist: string | null = null;
-  albumSongs: BriefSongDTO[] = [];
+  albumSongs: SongDTO[] = [];
   displayedColumns: string[] = ['position', 'title', 'duration'];
 
   constructor(
@@ -88,7 +88,7 @@ export class AlbumDetailComponent implements OnInit {
   getArtistName(artistId: number): void {
         this.artistService.getById(artistId).subscribe({
           next: (artist) => {
-            this.artist = artist.type === 'band' ? artist.bandName! : artist.stageName!;
+            this.artist = artist.stageName || 'Unknown';
           },
           error: (err) => {
             this.notificationService.error(NotificationMessages.album.artistLoadError);
@@ -102,16 +102,16 @@ export class AlbumDetailComponent implements OnInit {
 
     this.isLoading = true;
     this.albumService.getById(Number(this.albumId)).pipe(
-    switchMap((data: any) => {
-      this.album = new Album(data);
-      if (!this.album.artistId) {
+    switchMap((data: AlbumResponseDTO) => {
+      this.album = data;
+      if (!this.album?.artistId) {
         throw new Error('Album has no artist ID');
       }
       return this.artistService.getById(this.album.artistId);
     })
   ).subscribe({
     next: (artist) => {
-      this.artist = artist.type === 'band' ? artist.bandName! : artist.stageName!;
+      this.artist = artist.stageName || 'Unknown';
       this.isLoading = false;
     },
     error: (error) => {

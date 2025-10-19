@@ -117,6 +117,16 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     max-width: 100%;
+
+    .artist-link {
+      cursor: pointer;
+      transition: color 0.2s ease;
+
+      &:hover {
+        color: var(--main-accent) !important;
+        text-decoration: underline;
+      }
+    }
   }
 }
 

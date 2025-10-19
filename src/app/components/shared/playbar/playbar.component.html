@@ -10,7 +10,12 @@
     </div>
     <div class="song-details" (click)="viewSongDetails()">
       <div class="song-title">{{ currentSong.title }}</div>
-      <div class="song-artist">{{ getArtistsDisplay(currentSong.artistsStageName) }}</div>
+      <div class="song-artist">
+        <span *ngFor="let artist of currentSong.artistsStageName; let i = index">
+          <span class="artist-link" (click)="viewArtist(currentSong.artistIds![i], $event)">{{ artist }}</span>
+          <span *ngIf="i < currentSong.artistsStageName!.length - 1">, </span>
+        </span>
+      </div>
     </div>
   </div>
 

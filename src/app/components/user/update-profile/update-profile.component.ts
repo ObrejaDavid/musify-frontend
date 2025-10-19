@@ -7,7 +7,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { UserService } from '../../../services/user.service';
-import { User } from '../../../models/user.model';
+import { UserReadDTO, UserUpdateDTO } from '../../../models/user.model';
 import { UserRole } from '../../../models/user-role.enum';
 import { Router, RouterModule } from '@angular/router';
 import { RoutePaths } from '../../../config/route-paths';
@@ -33,31 +33,31 @@ import { MatIcon, MatIconModule, MatIconRegistry } from '@angular/material/icon'
   styleUrls: ['./update-profile.component.scss']
 })
 export class UpdateProfileComponent implements OnInit {
-  @Input() currentUser: User | null = null; 
+  @Input() currentUser: UserReadDTO | null = null; 
   @Output() dialogOpen = new EventEmitter<void>();
   @Output() dialogClose = new EventEmitter<void>();
-  @Output() profileUpdated = new EventEmitter<{updatedUser: User, changedFields: Partial<User>}>(); 
+  @Output() profileUpdated = new EventEmitter<{updatedUser: UserReadDTO, changedFields: Partial<UserReadDTO>}>(); 
   routePaths = RoutePaths;
   showUpdateDialogFlag = false;
 
-  originalUser: User = {
+  originalUser: UserReadDTO = {
     id: 0,
     firstName: '',
     lastName: '',
     email: '',
     country: '',
-    role: UserRole.User,
+    role: 'User',
     isActive: true,
     isDeleted: false
   };
 
-  user: User = {
+  user: UserReadDTO = {
     id: 0,
     firstName: '',
     lastName: '',
     email: '',
     country: '',
-    role: UserRole.User,
+    role: 'User',
     isActive: true,
     isDeleted: false
   };
@@ -78,7 +78,7 @@ export class UpdateProfileComponent implements OnInit {
   }
 
   updateProfile(): void {
-    const changedFields: Partial<User> = {};
+    const changedFields: Partial<UserReadDTO> = {};
     
     if (this.user.firstName !== this.originalUser.firstName) {
       changedFields.firstName = this.user.firstName;
@@ -93,10 +93,26 @@ export class UpdateProfileComponent implements OnInit {
       changedFields.country = this.user.country;
     }
 
-    this.userService.updateProfile(this.user.id, this.user).subscribe({
-      next: (updatedUser) => {
-        this.originalUser = updatedUser;
-        this.profileUpdated.emit({ updatedUser, changedFields });
+    const updateDto: UserUpdateDTO = {
+      id: this.user.id,
+      firstName: this.user.firstName,
+      lastName: this.user.lastName,
+      email: this.user.email,
+      country: this.user.country,
+      role: this.user.role,
+      isActive: this.user.isActive,
+      isDeleted: this.user.isDeleted
+    };
+
+    this.userService.update(updateDto).subscribe({
+      next: () => {
+        // Refresh user data
+        this.userService.getById(this.user.id).subscribe(updatedUser => {
+          if (updatedUser) {
+            this.originalUser = updatedUser;
+            this.profileUpdated.emit({ updatedUser, changedFields });
+          }
+        });
         this.notification.success(NotificationMessages.user.updateSuccess);
         this.showUpdateDialogFlag = false;
         this.dialogClose.emit();

@@ -1,3 +1,16 @@
+export interface GoogleLoginRequest {
+  token: string;
+}
+
+export interface GoogleUserInfo {
+  sub: string;
+  email: string;
+  name: string;
+  givenName: string;
+  familyName: string;
+  picture: string;
+}
+
 export interface GoogleAuthConfig {
   client_id: string;
   callback: (response: any) => void;

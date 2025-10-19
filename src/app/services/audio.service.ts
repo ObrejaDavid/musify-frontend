@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { BriefSongDTO } from '../models/song.model';
+import { SongService } from './song.service';
+import { CookieService } from 'ngx-cookie-service';
 
 export interface PlayerState {
   currentSong: BriefSongDTO | null;
@@ -33,8 +35,11 @@ export class AudioService {
   private songEndedSubject = new Subject<void>();
   public songEnded$ = this.songEndedSubject.asObservable();
 
-  constructor() {
-    // Restore volume from localStorage
+  constructor(
+    private songService: SongService,
+    private cookieService: CookieService
+  ) {
+
     const savedVolume = localStorage.getItem('playerVolume');
     if (savedVolume) {
       const state = this.playerStateSubject.value;
@@ -44,8 +49,7 @@ export class AudioService {
 
   playSong(song: BriefSongDTO): void {
     const currentState = this.playerStateSubject.value;
-    
-    // If same song, toggle play/pause
+
     if (currentState.currentSong?.id === song.id && this.audio) {
       if (this.audio.paused) {
         this.resume();
@@ -55,12 +59,11 @@ export class AudioService {
       return;
     }
 
-    // Load new song
     this.loadSong(song);
   }
 
   private loadSong(song: BriefSongDTO): void {
-    // Clean up previous audio
+
     if (this.audio) {
       this.audio.pause();
       this.removeAudioListeners();
@@ -68,13 +71,19 @@ export class AudioService {
 
     this.updateState({ isLoading: true, currentSong: song });
 
-    // Create new audio element
+    // Record play if user is authenticated
+    if (this.cookieService.check('token')) {
+      this.songService.recordPlay(song.id).subscribe({
+        next: () => console.log('Play recorded for song:', song.id),
+        error: (err) => console.error('Failed to record play:', err)
+      });
+    }
+
     this.audio = new Audio(song.mp3Url);
     this.audio.volume = this.playerStateSubject.value.volume;
     
     this.setupAudioListeners();
 
-    // Start playing
     this.audio.play().catch(err => {
       console.error('Audio play error:', err);
       this.updateState({ isLoading: false, isPlaying: false });
@@ -115,7 +124,7 @@ export class AudioService {
   }
 
   private removeAudioListeners(): void {
-    // The audio element will be garbage collected, so we don't need to remove listeners manually
+
   }
 
   play(): void {
@@ -166,11 +175,11 @@ export class AudioService {
     const currentState = this.playerStateSubject.value;
     
     if (currentState.isMuted) {
-      // Unmute - restore previous volume or default to 1
+
       const volumeToRestore = currentState.volume > 0 ? currentState.volume : 1;
       this.setVolume(volumeToRestore);
     } else {
-      // Mute
+
       if (this.audio) {
         this.audio.volume = 0;
       }

@@ -86,11 +86,20 @@
         &:hover {
           color: var(--primary-text);
         }
+
+        .artist-link {
+          cursor: pointer;
+          transition: color 0.2s ease;
+
+          &:hover {
+            color: var(--main-accent);
+            text-decoration: underline;
+          }
+        }
       }
     }
   }
 
-  // Center Section - Player Controls
   .playbar-center {
     display: flex;
     flex-direction: column;

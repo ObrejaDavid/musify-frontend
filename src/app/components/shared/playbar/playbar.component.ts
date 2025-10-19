@@ -27,7 +27,7 @@ export class PlaybarComponent implements OnInit, OnDestroy {
     private audioService: AudioService,
     private router: Router
   ) {
-    // Check initial route
+
     this.checkAuthPage(this.router.url);
   }
 
@@ -38,7 +38,6 @@ export class PlaybarComponent implements OnInit, OnDestroy {
       })
     );
 
-    // Listen to route changes to hide playbar on auth pages
     this.subscription.add(
       this.router.events.pipe(
         filter(event => event instanceof NavigationEnd)
@@ -212,5 +211,10 @@ export class PlaybarComponent implements OnInit, OnDestroy {
     if (this.currentSong) {
       this.router.navigate(['/home/songs', this.currentSong.id]);
     }
+  }
+
+  viewArtist(artistId: number, event: Event): void {
+    event.stopPropagation(); // Prevent triggering the song detail navigation
+    this.router.navigate(['/home/artists', artistId]);
   }
 }

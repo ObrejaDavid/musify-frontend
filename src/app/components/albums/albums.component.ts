@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Album } from '../../models/albums.model';
+import { AlbumResponseDTO } from '../../models/albums.model';
 import { FormsModule } from '@angular/forms';
 import { AlbumsService } from '../../services/albums.service';
 import { CommonModule } from '@angular/common';
@@ -33,10 +33,10 @@ import { Paginator } from '../search/paginator';import { NotificationMessages } 
   styleUrls: ['./albums.component.scss'],
 })
 export class AlbumsComponent {
-    albums: Album[] = [];
-    filteredAlbums = new Paginator<Album>([],5);
-    selectedAlbum: Album | null = null;
-    paginatedAlbums: Album[] = [];
+    albums: AlbumResponseDTO[] = [];
+    filteredAlbums = new Paginator<AlbumResponseDTO>([],5);
+    selectedAlbum: AlbumResponseDTO | null = null;
+    paginatedAlbums: AlbumResponseDTO[] = [];
     artists: Record<number, string> = {};
 
     currentPage = 0;
@@ -56,7 +56,7 @@ export class AlbumsComponent {
     getArtistName(artistId: number): void {
         this.artistService.getById(artistId).subscribe({
           next: (artist) => {
-            this.artists[artistId] = artist.type === 'band' ? artist.bandName! : artist.stageName!;
+            this.artists[artistId] = artist.stageName || 'Unknown';
           },
           error: (err) => {
             this.notificationService.error(NotificationMessages.album.artistLoadError);
@@ -69,10 +69,10 @@ export class AlbumsComponent {
       this.isLoading = true;
 
       this.albumService.getAll().subscribe({
-        next: (data: any[]) => {
-          this.albums = data.map(item => new Album(item));
+        next: (data: AlbumResponseDTO[]) => {
+          this.albums = data;
 
-          this.filteredAlbums.items = data.map(item => new Album(item));
+          this.filteredAlbums.items = data;
 
           const uniqueArtistIds = new Set(this.albums.map(artist => artist.artistId).filter((id): id is number => id !== undefined));
           uniqueArtistIds.forEach(id => this.getArtistName(id));
@@ -100,8 +100,8 @@ export class AlbumsComponent {
         this.notificationService.error('Failed to search albums by genre');
         this.filteredAlbums.items = [];
         return of([]);
-      })).subscribe((data: any[]) => {
-          this.filteredAlbums.items = data.map(item => new Album(item));
+      })).subscribe((data: AlbumResponseDTO[]) => {
+          this.filteredAlbums.items = data;
           this.currentPage = 0;
           this.isLoading = false;
         }, error => {
@@ -118,8 +118,8 @@ export class AlbumsComponent {
         this.filteredAlbums.items = [];
         return of([]);
       })
-    ).subscribe((data: any[]) => {
-          this.filteredAlbums.items = data.map(item => new Album(item));
+    ).subscribe((data: AlbumResponseDTO[]) => {
+          this.filteredAlbums.items = data;
           this.currentPage = 0;
           this.isLoading = false;
         }, error => {
@@ -129,7 +129,7 @@ export class AlbumsComponent {
       }
     }
 
-    selectAlbum(album: Album) {
+    selectAlbum(album: AlbumResponseDTO) {
       this.router.navigate([`/${RoutePaths.home}/${RoutePaths.albums}`, album.id]);
     }
 }

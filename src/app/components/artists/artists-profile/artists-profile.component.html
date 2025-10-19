@@ -1,67 +1,167 @@
-<div *ngIf="isLoading" class="loading">
-  <mat-spinner diameter="40"></mat-spinner>
-  <p>Loading...</p>
-</div>
+<div class="artist-profile-page">
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-state">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>Loading artist profile...</p>
+  </div>
 
-<ng-container *ngIf="selectedArtist && !isLoading">
-  <mat-card class="artist-header-box">
-    <div class="song-header">
-      <mat-card class="song-cover placeholder-cover" appearance="outlined">
-        <div class="icon-container emoji-icon">
-          {{ selectedArtist.members?.length ? '👥' : '👤' }}
+  <!-- Error State -->
+  <div *ngIf="errorMessage && !isLoading" class="error-state">
+    <mat-icon>error_outline</mat-icon>
+    <h2>{{ errorMessage }}</h2>
+    <button mat-raised-button (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon>
+      Back to Artists
+    </button>
+  </div>
+
+  <!-- Artist Profile Content -->
+  <ng-container *ngIf="artist && !isLoading">
+    <!-- Hero Section -->
+    <div class="hero-section">
+   <div class="hero-background" 
+     [style.background-image]="artist.imageUrl ? 'linear-gradient(180deg, transparent 0, rgba(0,0,0,.6) 100%), url(' + getFullImageUrl(artist.imageUrl) + ')' : 'linear-gradient(135deg, var(--main-accent) 0%, var(--secondary-accent) 100%)'">
+      </div>
+
+      <div class="hero-content">
+        <!-- Artist Photo -->
+        <div class="artist-photo">
+    <img *ngIf="artist.imageUrl" 
+      [src]="getFullImageUrl(artist.imageUrl)" 
+      [alt]="getArtistDisplayName()"
+      (error)="onImageError($event)">
+          <div *ngIf="!artist.imageUrl" class="placeholder-photo">
+            <mat-icon>{{ isBand() ? 'groups' : 'person' }}</mat-icon>
+          </div>
         </div>
-      </mat-card>
-      <div class="song-info">
-        <p class="mat-caption">Artist</p>
-        <h1 class="mat-display-1 artist-name">
-          {{ selectedArtist.stageName || selectedArtist.bandName || (selectedArtist.firstName + ' ' + selectedArtist.lastName) }}
-        </h1>
-        <p class="mat-subheading-2" *ngIf="selectedArtist.location">
-          <mat-icon>place</mat-icon> {{ selectedArtist.location }}
-        </p>
-        <p class="mat-subheading-2" *ngIf="selectedArtist.activeStart">
-          <mat-icon>schedule</mat-icon> {{ selectedArtist.activeStart }} - {{ selectedArtist.activeEnd || 'Prezent' }}
-        </p>
-        <p class="mat-subheading-2" *ngIf="selectedArtist.birthday">
-          <mat-icon>cake</mat-icon> {{ selectedArtist.birthday }}
-        </p>
+
+        <!-- Artist Info -->
+        <div class="artist-info">
+          <div class="artist-type">{{ getArtistType() }}</div>
+          <h1 class="artist-name">{{ getArtistDisplayName() }}</h1>
+          
+          <!-- Artist Metadata -->
+          <div class="artist-metadata">
+            <span *ngIf="artist.location" class="metadata-item">
+              <mat-icon>place</mat-icon>
+              {{ artist.location }}
+            </span>
+            
+            <span *ngIf="artist.birthday && !isBand()" class="metadata-item">
+              <mat-icon>cake</mat-icon>
+              {{ formatDate(artist.birthday) }}
+            </span>
+            
+            <span *ngIf="artist.activeStart" class="metadata-item">
+              <mat-icon>schedule</mat-icon>
+              {{ formatDate(artist.activeStart) }}
+              <span *ngIf="artist.activeEnd"> - {{ formatDate(artist.activeEnd) }}</span>
+              <span *ngIf="!artist.activeEnd"> - Present</span>
+            </span>
+
+            <span class="metadata-item">
+              <mat-icon>library_music</mat-icon>
+              {{ songs.length }} {{ songs.length === 1 ? 'song' : 'songs' }}
+            </span>
+
+            <span *ngIf="albums.length > 0" class="metadata-item">
+              <mat-icon>album</mat-icon>
+              {{ albums.length }} {{ albums.length === 1 ? 'album' : 'albums' }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Back Button -->
+      <button class="back-button" mat-icon-button (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+    </div>
+
+    <!-- Content Section -->
+    <div class="content-section">
+      <!-- Popular Songs -->
+      <div class="section popular-songs" *ngIf="songs.length > 0">
+        <div class="section-header">
+          <h2>
+            <mat-icon>trending_up</mat-icon>
+            Popular Songs
+          </h2>
+        </div>
+
+        <div class="songs-grid">
+          <div class="song-card" 
+               *ngFor="let song of songs.slice(0, 10); let i = index"
+               (click)="viewSongDetails(song.id)">
+            <div class="song-number">{{ i + 1 }}</div>
+            
+            <div class="song-artwork">
+              <img *ngIf="song.imageUrl" [src]="getFullImageUrl(song.imageUrl)" [alt]="song.title" (error)="onImageError($event)">
+              <div *ngIf="!song.imageUrl" class="placeholder-artwork">
+                <mat-icon>music_note</mat-icon>
+              </div>
+              <button class="play-overlay" 
+                      (click)="playSong(song); $event.stopPropagation()"
+                      mat-icon-button>
+                <mat-icon>play_arrow</mat-icon>
+              </button>
+            </div>
+
+            <div class="song-details">
+              <div class="song-title">{{ song.title }}</div>
+              <div class="song-meta">
+                <span *ngIf="song.duration">{{ formatDuration(song.duration) }}</span>
+                <span *ngIf="song.creationDate" class="separator">•</span>
+                <span *ngIf="song.creationDate">{{ song.creationDate | date: 'yyyy' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <mat-divider *ngIf="songs.length > 0 && albums.length > 0"></mat-divider>
+
+      <!-- Albums -->
+      <div class="section albums-section" *ngIf="albums.length > 0">
+        <div class="section-header">
+          <h2>
+            <mat-icon>album</mat-icon>
+            Albums
+          </h2>
+        </div>
+
+        <div class="albums-grid">
+          <div class="album-card" 
+               *ngFor="let album of albums"
+               (click)="viewAlbumDetails(album.id)">
+            <div class="album-artwork">
+              <img *ngIf="album.imageUrl" [src]="getFullImageUrl(album.imageUrl)" [alt]="album.title" (error)="onImageError($event)">
+              <div *ngIf="!album.imageUrl" class="placeholder-artwork">
+                <mat-icon>album</mat-icon>
+              </div>
+              <div class="album-overlay">
+                <mat-icon>play_circle_filled</mat-icon>
+              </div>
+            </div>
+            
+            <div class="album-info">
+              <div class="album-title">{{ album.title }}</div>
+              <div class="album-meta">
+                <span *ngIf="album.releaseDate">{{ album.releaseDate | date: 'yyyy' }}</span>
+                <span *ngIf="album.genre" class="separator">•</span>
+                <span *ngIf="album.genre">{{ album.genre }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- No Content State -->
+      <div class="no-content" *ngIf="songs.length === 0 && albums.length === 0">
+        <mat-icon>music_off</mat-icon>
+        <h3>No music available</h3>
+        <p>This artist hasn't released any songs or albums yet.</p>
       </div>
     </div>
-  </mat-card>
-
-  <div class="artist-section" *ngIf="selectedArtist.members?.length">
-    <h3><mat-icon>group</mat-icon>Members</h3>
-    <div class="card-grid">
-      <mat-card class="mini-card" *ngFor="let member of selectedArtist.members" (click)="viewArtist(member.id!)">
-        {{ member.stageName || (member.firstName + ' ' + member.lastName) }}
-      </mat-card>
-    </div>
-  </div>
-
-  <div class="artist-section" *ngIf="selectedArtist.bands?.length">
-    <h3><mat-icon>group</mat-icon>Bands</h3>
-    <div class="card-grid">
-      <mat-card class="mini-card" *ngFor="let band of selectedArtist.bands" (click)="viewArtist(band.id!)">
-        {{ band.bandName || band.stageName }}
-      </mat-card>
-    </div>
-  </div>
-
-  <div class="artist-section" *ngIf="selectedArtist.albums?.length">
-    <h3><mat-icon>album</mat-icon>Albums</h3>
-    <div class="card-grid">
-      <mat-card class="mini-card" *ngFor="let album of selectedArtist.albums" (click)="viewAlbum(album.id!)">
-        {{ album.title }}
-      </mat-card>
-    </div>
-  </div>
-
-  <div class="artist-section" *ngIf="selectedArtist.songs?.length">
-    <h3><mat-icon>music_note</mat-icon>Songs</h3>
-    <div class="card-grid">
-      <mat-card class="mini-card" *ngFor="let song of selectedArtist.songs" (click)="viewSong(song.id!)">
-        {{ song.title }}
-      </mat-card>
-    </div>
-  </div>
-</ng-container>
+  </ng-container>
+</div>

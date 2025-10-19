@@ -1,14 +1,11 @@
 <div class="auth-container">
   <div class="auth-card">
-    <!-- Header -->
     <div class="auth-header">
       <h1 class="auth-title">Welcome Back</h1>
       <p class="auth-subtitle">Log in to your Musify account</p>
     </div>
 
-    <!-- Form -->
     <form class="auth-form" (ngSubmit)="onSubmit()">
-      <!-- Email Field -->
       <div class="form-group">
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Email Address</mat-label>
@@ -25,7 +22,6 @@
         </mat-form-field>
       </div>
 
-      <!-- Password Field -->
       <div class="form-group">
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Password</mat-label>
@@ -49,20 +45,17 @@
         </mat-form-field>
       </div>
 
-      <!-- Forgot Password Link -->
       <div class="forgot-password-link">
         <a [routerLink]="['/' + routePaths.forgotPassword]" class="link-text">
           Forgot your password?
         </a>
       </div>
 
-      <!-- Error Message -->
       <div *ngIf="error" class="error-message">
         <mat-icon>error_outline</mat-icon>
         <span>{{ error }}</span>
       </div>
 
-      <!-- Login Button -->
       <button 
         mat-raised-button 
         class="submit-btn" 
@@ -72,12 +65,10 @@
         <mat-spinner *ngIf="authLoading$ | async" diameter="24"></mat-spinner>
       </button>
 
-      <!-- Divider -->
       <div class="divider">
         <span class="divider-text">OR</span>
       </div>
 
-      <!-- Google Sign-In -->
       <div class="google-signin-wrapper">
         <div id="google-signin-button" class="google-button-container"></div>
         <div *ngIf="googleLoading$ | async" class="google-loading-overlay">
@@ -85,7 +76,6 @@
         </div>
       </div>
 
-      <!-- Register Link -->
       <div class="bottom-link">
         <span class="link-label">Don't have an account?</span>
         <a [routerLink]="['/' + routePaths.register]" class="link-text link-primary">

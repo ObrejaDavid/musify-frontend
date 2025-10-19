@@ -11,7 +11,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { BriefSongCreationDTO } from '../../../models/song.model';
 import { SongService } from '../../../services/song.service';
 import { ArtistsService } from '../../../services/artist.service';
-import { Artist } from '../../../models/artist.model';
+import { ArtistDTO } from '../../../models/artist.model';
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
 
@@ -34,14 +34,16 @@ import { of } from 'rxjs';
 export class SongCreateComponent implements OnInit {
   newSong: BriefSongCreationDTO = {
     title: '',
-    artistIds: []
+    artistIds: [],
+    creationDate: new Date().toISOString(),
+    duration: 0
   };
 
   successMessage = '';
   errorMessage = '';
 
-  allArtists: Artist[] = [];
-  filteredArtists: Artist[] = [];
+  allArtists: ArtistDTO[] = [];
+  filteredArtists: ArtistDTO[] = [];
   currentArtist: string = '';
 
   constructor(private songService: SongService, private artistsService: ArtistsService) {}
@@ -53,12 +55,14 @@ export class SongCreateComponent implements OnInit {
     });
   }
 
-  getDisplayName(artist?: Artist): string {
+  getDisplayName(artist?: ArtistDTO): string {
     if (!artist) return '(unknown)';
-    return artist.stageName || artist.bandName || `${artist.firstName ?? ''} ${artist.lastName ?? ''}`.trim();
+    if (artist.bandName) return artist.bandName;
+    if (artist.stageName) return artist.stageName;
+    return `${artist.firstName ?? ''} ${artist.lastName ?? ''}`.trim() || 'Unknown Artist';
   }
 
-  getArtistById(id: number): Artist | undefined {
+  getArtistById(id: number): ArtistDTO | undefined {
     return this.allArtists.find(a => a.id === id);
   }
 
@@ -75,7 +79,7 @@ export class SongCreateComponent implements OnInit {
     );
   }
 
-  addArtist(artist: Artist) {
+  addArtist(artist: ArtistDTO) {
     if (!this.newSong.artistIds) {
       this.newSong.artistIds = [];
     }
@@ -106,7 +110,12 @@ export class SongCreateComponent implements OnInit {
       if (result) {
         this.successMessage = `The song "${result.title}" was successfully created!`;
         this.errorMessage = '';
-        this.newSong = { title: '', artistIds: [] };
+        this.newSong = { 
+          title: '', 
+          artistIds: [],
+          creationDate: new Date().toISOString(),
+          duration: 0
+        };
       }
     });
   }

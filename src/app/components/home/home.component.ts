@@ -14,13 +14,13 @@ import { CookieService } from 'ngx-cookie-service';
 
 import { NavbarComponent }        from '../shared/navbar/navbar.component';
 import { TrendingSongsComponent } from '../shared/trending-songs/trending-songs.component';
+import { RecentlyPlayedSongsComponent } from '../shared/recently-played-songs/recently-played-songs.component';
 import { UserService }            from '../../services/user.service';
 import { NotificationService } from '../../services/notification.service';
-import { User }                   from '../../models/user.model';
+import { UserReadDTO }            from '../../models/user.model';
 import { Router } from '@angular/router';
 import { RoutePaths } from '../../config/route-paths';
 import { NotificationMessages } from '../../constants/notification-messages';
-import { ArtistsComponent } from '../artists/artists.component'
 import { NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
 
@@ -42,13 +42,14 @@ import { filter } from 'rxjs/operators';
 
     NavbarComponent,
     TrendingSongsComponent,
+    RecentlyPlayedSongsComponent,
   ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss']
 })
 export class HomeComponent implements OnInit {
   @ViewChild('sidenav') sidenav!: MatSidenav;
-  user: User | null = null;
+  user: UserReadDTO | null = null;
   searchQuery = '';
   showExtras = true;
 

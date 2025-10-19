@@ -13,7 +13,7 @@ import { trigger, state, style, transition, animate } from '@angular/animations'
 
 import { BriefSongDTO } from '../../../models/song.model';
 import { SongService } from '../../../services/song.service';
-import { Artist } from '../../../models/artist.model';
+import { ArtistDTO } from '../../../models/artist.model';
 import { ArtistsService } from '../../../services/artist.service';
 import { PlaylistDto } from '../../../models/playlists.model';
 import { PlaylistService } from '../../../services/playlists.service';
@@ -59,7 +59,7 @@ import { environment } from '../../../../environments/environment';
 })
 export class SongDetailComponent implements OnInit, OnDestroy {
   song: BriefSongDTO | null = null;
-  artistDetails: Artist[] = [];
+  artistDetails: ArtistDTO[] = [];
   playlists: PlaylistDto[] = [];
   selectedPlaylistId: number | null = null;
   showPlaylistDropdown = false;
@@ -85,7 +85,6 @@ export class SongDetailComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
 
-    // Subscribe to player state
     this.playerStateSubscription = this.audioService.playerState$.subscribe(state => {
       this.isPlaying = state.isPlaying && state.currentSong?.id === this.song?.id;
     });
@@ -161,18 +160,30 @@ export class SongDetailComponent implements OnInit, OnDestroy {
   playSong(): void {
     if (!this.song) return;
 
-    // Create a complete song object with full URLs
     const fullMp3Url = this.song.mp3Url?.startsWith('http') 
       ? this.song.mp3Url 
       : `${this.baseUrl}${this.song.mp3Url?.startsWith('/') ? this.song.mp3Url.substring(1) : this.song.mp3Url}`;
     
+    // Ensure artistsStageName is populated from artistDetails
+    // Use bandName for bands, stageName for artists, or fallback to firstName + lastName
+    const artistsStageName = this.artistDetails.length > 0 
+      ? this.artistDetails.map(artist => {
+          if (artist.bandName) return artist.bandName;
+          if (artist.stageName) return artist.stageName;
+          if (artist.firstName && artist.lastName) return `${artist.firstName} ${artist.lastName}`;
+          if (artist.firstName) return artist.firstName;
+          if (artist.lastName) return artist.lastName;
+          return 'Unknown Artist';
+        }).filter((name): name is string => !!name)
+      : this.song.artistsStageName || [];
+    
     const songToPlay: BriefSongDTO = {
       ...this.song,
+      artistsStageName,
       mp3Url: fullMp3Url,
       imageUrl: this.song.imageUrl ? this.getFullImageUrl(this.song.imageUrl) : undefined
     };
 
-    // Play through audio service
     this.audioService.playSong(songToPlay);
   }
 
@@ -183,18 +194,15 @@ export class SongDetailComponent implements OnInit, OnDestroy {
 
   getFullImageUrl(imageUrl?: string): string {
     if (!imageUrl) return '';
-    
-    // If it's already a full URL, return it
+
     if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
       return imageUrl;
     }
-    
-    // If it starts with /, prepend baseUrl (without trailing slash)
+
     if (imageUrl.startsWith('/')) {
       return `${this.baseUrl.replace(/\/$/, '')}${imageUrl}`;
     }
-    
-    // Otherwise, treat it as a relative path
+
     return `${this.baseUrl}${imageUrl}`;
   }
 
@@ -209,8 +217,7 @@ export class SongDetailComponent implements OnInit, OnDestroy {
     const hours = Math.floor(duration / 3600);
     const minutes = Math.floor((duration % 3600) / 60);
     const seconds = Math.floor(duration % 60);
-    
-    // If song is longer than an hour, include hours
+
     if (hours > 0) {
       return `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
     }
@@ -226,5 +233,9 @@ export class SongDetailComponent implements OnInit, OnDestroy {
     if (id) {
       this.router.navigate([RoutePaths.home, RoutePaths.artists, id]);
     }
+  }
+
+  viewArtist(artistId: number): void {
+    this.router.navigate([RoutePaths.home, RoutePaths.artists, artistId]);
   }
 }

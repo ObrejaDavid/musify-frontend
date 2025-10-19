@@ -13,7 +13,7 @@
 .admin-albums-container {
   margin: 0;
   padding: 20px;
-  padding-top: 0; // Remove top padding since it's in :host
+  padding-top: 0; 
   background: var(--section-bg);
   min-height: 100vh;
   position: relative;
@@ -46,7 +46,7 @@
   border-radius: 16px;
   padding: 24px;
   margin-bottom: 24px;
-  margin-top: 20px; // Add consistent top margin to match admin-artists
+  margin-top: 20px; 
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
@@ -75,7 +75,6 @@
     flex-basis: 100%;
   }
 
-  // Match admin-artists mat-form-field styling
   mat-form-field {
     flex: 1 1 200px;
     min-width: 200px; 
@@ -105,7 +104,6 @@
   }
 }
 
-// Update form field styling to match admin-artists pattern
 :host ::ng-deep .mat-mdc-form-field {
   width: 100%;
   
@@ -174,7 +172,6 @@
   }
 }
 
-// Update select styling to match admin-artists
 :host ::ng-deep .mat-mdc-select {
   .mat-mdc-select-trigger {
     background: transparent !important;
@@ -199,7 +196,6 @@
   }
 }
 
-// Global select panel styling
 ::ng-deep .cdk-overlay-connected-position-bounding-box {
   z-index: 100000 !important;
   
@@ -226,7 +222,6 @@
   }
 }
 
-// Button styling to match admin-artists and admin-songs
 button[mat-raised-button] {
   background: var(--main-accent) !important;
   color: var(--primary-text) !important;
@@ -287,15 +282,13 @@ button[mat-raised-button] {
   }
 }
 
-// Update search field styling to match admin-artists pattern
 .search-field-inline {
   width: 100% !important;
   background: var(--card-bg) !important;
 }
 
-// Update form field styling specifically for inline search fields
 :host ::ng-deep {
-  // Inline search field specific styling to match admin-artists
+
   .search-field-inline .mat-mdc-form-field {
     width: 100% !important;
     
@@ -351,7 +344,6 @@ button[mat-raised-button] {
       display: none !important;
     }
 
-    // Hide Material outline since we're using custom borders
     .mdc-notched-outline__leading,
     .mdc-notched-outline__notch,
     .mdc-notched-outline__trailing {
@@ -364,7 +356,6 @@ button[mat-raised-button] {
       background: transparent !important;
     }
 
-    // Style the suffix icon (search icon)
     .mat-mdc-form-field-icon-suffix {
       color: var(--secondary-accent) !important;
       
@@ -374,7 +365,6 @@ button[mat-raised-button] {
     }
   }
 
-  // Override fill styling for inline search fields
   .search-field-inline.mat-form-field-appearance-fill {
     .mat-mdc-text-field-wrapper {
       background: var(--card-bg) !important;
@@ -407,7 +397,6 @@ button[mat-raised-button] {
   border: none !important;
 }
 
-// Enhanced Paginator styling with select dropdown fix
 .mat-mdc-paginator {
   background: var(--card-bg) !important;
   color: var(--primary-text) !important;
@@ -430,7 +419,6 @@ button[mat-raised-button] {
     }
   }
 
-  // Fix for page size select dropdown
   .mat-mdc-form-field {
     .mat-mdc-text-field-wrapper {
       background: var(--card-bg) !important;
@@ -456,9 +444,8 @@ button[mat-raised-button] {
   }
 }
 
-// Add specific styling for paginator select panel
 :host ::ng-deep {
-  // Paginator select panel styling
+
   .mat-mdc-paginator {
     .mat-mdc-select {
       .mat-mdc-select-value {
@@ -490,8 +477,7 @@ button[mat-raised-button] {
       }
     }
   }
-  
-  // Style the dropdown panel when it opens
+
   .mat-mdc-select-panel {
     background: var(--card-bg) !important;
     border: 1px solid var(--secondary-accent) !important;
@@ -517,7 +503,6 @@ button[mat-raised-button] {
   }
 }
 
-// Form field specific overrides for this component
 :host ::ng-deep .mat-mdc-form-field {
   .mat-mdc-text-field-wrapper {
     background: var(--card-bg) !important;
@@ -538,7 +523,6 @@ button[mat-raised-button] {
   }
 }
 
-// Select dropdown styling
 :host ::ng-deep .mat-mdc-select {
   .mat-mdc-select-value {
     color: var(--primary-text) !important;
@@ -608,7 +592,6 @@ button[mat-raised-button] {
   }
 }
 
-// Action buttons in table - match user table styling exactly
 button[mat-icon-button] {
   background: transparent !important;
   border: 1px solid var(--secondary-accent) !important;
@@ -673,7 +656,6 @@ button[mat-icon-button] {
     }
   }
 
-  // Override Material ripple effects
   .mat-mdc-button-persistent-ripple,
   .mdc-icon-button__ripple,
   .mat-focus-indicator,

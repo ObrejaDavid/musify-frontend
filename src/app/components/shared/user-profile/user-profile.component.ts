@@ -6,7 +6,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { RouterModule, Router } from '@angular/router';
 import { MatDividerModule } from '@angular/material/divider';
 import { RoutePaths } from '../../../config/route-paths';
-import { User } from '../../../models/user.model';
+import { UserReadDTO } from '../../../models/user.model';
 import { UserRole } from '../../../models/user-role.enum';
 import { CookieService } from 'ngx-cookie-service';
 import { AuthService } from '../../../services/auth.service';
@@ -26,7 +26,7 @@ import { AuthService } from '../../../services/auth.service';
   styleUrls: ['./user-profile.component.scss']
 })
 export class UserProfileComponent {
-  @Input() user: User | null = null;
+  @Input() user: UserReadDTO | null = null;
   routePaths = RoutePaths;
   userRole = UserRole;
 
@@ -37,7 +37,7 @@ export class UserProfileComponent {
   ) {}
 
   logout() {
-    // Use auth service logout to stop music and clear authentication
+
     this.authService.logout();
     localStorage.clear();
     this.router.navigate([this.routePaths.login]);

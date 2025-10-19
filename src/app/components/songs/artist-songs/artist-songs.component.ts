@@ -9,7 +9,7 @@ import { MatListModule } from '@angular/material/list';
 
 import { ArtistsService } from '../../../services/artist.service';
 import { SongService } from '../../../services/song.service';
-import { Artist } from '../../../models/artist.model';
+import { ArtistDTO } from '../../../models/artist.model';
 import { BriefSongDTO } from '../../../models/song.model';
 import { Router } from '@angular/router';
 
@@ -29,7 +29,7 @@ import { Router } from '@angular/router';
   styleUrls: ['./artist-songs.component.scss']
 })
 export class ArtistSongsComponent implements OnInit {
-  artists: Artist[] = [];
+  artists: ArtistDTO[] = [];
   selectedArtistId: number | null = null;
   artistSongs: BriefSongDTO[] = [];
 

@@ -77,7 +77,6 @@ button[mat-raised-button] {
   margin-bottom: 12px;
 }
 
-// Users section specific styling
 mat-card:has(mat-card-title:contains("Users" or "Artists" or "Albums")) {
   background: var(--card-bg) !important;
   border: 2px solid var(--secondary-accent) !important;
@@ -116,16 +115,15 @@ mat-card:has(mat-card-title:contains("Users" or "Artists" or "Albums")) {
   }
 }
 
-// Users section styling
 .users-section {
   background: var(--section-bg) !important;
-  border: 2px solid var(--secondary-accent) !important; // Add purple border
-  border-radius: 12px !important; // Rounded corners
+  border: 2px solid var(--secondary-accent) !important; 
+  border-radius: 12px !important; 
   mat-card-title {
-    background: var(--secondary-accent) !important; // Purple background
+    background: var(--secondary-accent) !important; 
     color: var(--primary-text) !important;
     padding: 16px 24px !important;
-    margin: -24px -24px 16px -24px !important; // Extend to card edges
+    margin: -24px -24px 16px -24px !important; 
     border-radius: 8px 8px 0 0 !important;
     font-weight: 600;
 
@@ -187,13 +185,13 @@ mat-card:has(mat-card-title:contains("Users" or "Artists" or "Albums")) {
 
 .artists-section {
   background: var(--section-bg) !important;
-  border: 2px solid var(--secondary-accent) !important; // Add purple border
-  border-radius: 12px !important; // Rounded corners
+  border: 2px solid var(--secondary-accent) !important; 
+  border-radius: 12px !important; 
   mat-card-title {
-    background: var(--secondary-accent) !important; // Purple background
+    background: var(--secondary-accent) !important; 
     color: var(--primary-text) !important;
     padding: 16px 24px !important;
-    margin: -24px -24px 16px -24px !important; // Extend to card edges
+    margin: -24px -24px 16px -24px !important; 
     border-radius: 8px 8px 0 0 !important;
     font-weight: 600;
 
@@ -221,13 +219,13 @@ mat-card:has(mat-card-title:contains("Users" or "Artists" or "Albums")) {
 
 .songs-section {
   background: var(--section-bg) !important;
-  border: 2px solid var(--secondary-accent) !important; // Add purple border
-  border-radius: 12px !important; // Rounded corners
+  border: 2px solid var(--secondary-accent) !important; 
+  border-radius: 12px !important; 
   mat-card-title {
-    background: var(--secondary-accent) !important; // Purple background
+    background: var(--secondary-accent) !important;
     color: var(--primary-text) !important;
     padding: 16px 24px !important;
-    margin: -24px -24px 16px -24px !important; // Extend to card edges
+    margin: -24px -24px 16px -24px !important;
     border-radius: 8px 8px 0 0 !important;
     font-weight: 600;
 
