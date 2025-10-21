@@ -1,93 +1,153 @@
-<div class="release-details-container">
-  <div class="release-header">
-    <div class="release-artwork">
-      <span class="release-artwork-icon">🎵</span>
-    </div>
-    <div class="release-header-info">
-      <h1 class="release-title">{{ playlistName }}</h1>
-      <div class="release-meta">
-        <span class="release-artist"><mat-icon>person</mat-icon> {{ creatorName }}</span>
-        <span class="release-genre">• {{ genre }}</span>
-        <span class="release-count">• {{ songs.length }} songs</span>
-      </div>
-      <div class="release-description">{{ description }}</div>
-    </div>
-    <div class="release-header-actions" *ngIf="isOwner()" style="display: flex; flex-direction: column; align-items: flex-end; gap: 0;">
-      <button mat-icon-button class="details-action-btn" [matMenuTriggerFor]="addMenu" aria-label="Add">
-        <mat-icon>add</mat-icon>
-      </button>
-      <mat-menu #addMenu="matMenu">
-        <button mat-menu-item (click)="openAddSongDialog()"><mat-icon>library_music</mat-icon> Add Song</button>
-        <button mat-menu-item (click)="openAddAlbumDialog()"><mat-icon>album</mat-icon> Add Album</button>
-      </mat-menu>
-      <button mat-stroked-button color="accent" (click)="toggleAlbumsView()" class="albums-toggle-btn" style="margin-top: 4px;">
-        <mat-icon style="margin-right: 6px;">album</mat-icon>
-        {{ showAlbumsView ? 'Songs in playlist' : 'Albums in playlist' }}
-      </button>
-    </div>
+<div class="playlist-detail-page">
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-state">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>Loading playlist...</p>
   </div>
-  <div class="release-table" *ngIf="!showAlbumsView">
-    <div class="release-table-header">
-      <span>#</span>
-      <span>Songs</span>
-      <span></span>
-      <span></span>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage && !isLoading" class="error-state">
+    <mat-icon>error_outline</mat-icon>
+    <h2>{{ errorMessage }}</h2>
+    <button mat-raised-button (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon>
+      Back to Playlists
+    </button>
+  </div>
+
+  <!-- Playlist Detail Content -->
+  <ng-container *ngIf="playlist && !isLoading">
+    <!-- Hero Section -->
+    <div class="hero-section">
+      <div class="hero-background" 
+        [style.background]="'linear-gradient(135deg, var(--main-accent) 0%, var(--secondary-accent) 100%)'">
+      </div>
+
+      <div class="hero-content">
+        <!-- Playlist Cover -->
+        <div class="playlist-cover">
+          <div class="playlist-cover-placeholder">
+            <mat-icon>library_music</mat-icon>
+          </div>
+        </div>
+
+        <!-- Playlist Info -->
+        <div class="playlist-info">
+          <span class="playlist-type-badge">
+            <mat-icon>{{ playlist.type === 'private' ? 'lock' : 'public' }}</mat-icon>
+            {{ playlist.type }}
+          </span>
+          <h1 class="playlist-title">{{ playlist.name }}</h1>
+          <div class="playlist-meta">
+            <span class="meta-item">By {{ getOwnerName() }}</span>
+            <span class="meta-separator">•</span>
+            <span class="meta-item">{{ playlistSongs.length }} songs</span>
+            <span class="meta-separator" *ngIf="playlistSongs.length > 0">•</span>
+            <span class="meta-item" *ngIf="playlistSongs.length > 0">{{ getTotalDuration() }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Back Button -->
+      <button class="back-button" mat-icon-button (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
     </div>
-    <div *ngIf="isOwner(); else staticSongList">
-      <div cdkDropList (cdkDropListDropped)="onDropSong($event)">
-        <div *ngFor="let song of songs; let i = index" class="release-table-row" cdkDrag (click)="onSongClick(song)" style="cursor: pointer;">
-          <span cdkDragHandle style="cursor: grab;">{{ i + 1 }}</span>
-          <span>
-            <span class="song-title">{{ song.title }}</span>
-            <div class="song-artists">{{ song.artistName }}</div>
+
+    <!-- Controls Section -->
+    <div class="controls-section" *ngIf="playlistSongs.length > 0">
+      <button class="play-button" (click)="playPlaylist()">
+        <mat-icon>play_circle_filled</mat-icon>
+        <span>Play</span>
+      </button>
+    </div>
+
+    <!-- Songs Section -->
+    <div class="content-section">
+      <div class="songs-list" *ngIf="playlistSongs.length > 0">
+        <div class="songs-header">
+          <span class="header-number">#</span>
+          <span class="header-title">Title</span>
+          <span class="header-album">Album</span>
+          <span class="header-date">Date Added</span>
+          <span class="header-duration">
+            <mat-icon>schedule</mat-icon>
           </span>
+          <span class="header-actions" *ngIf="isOwner()"></span>
+        </div>
+
+        <div 
+          *ngFor="let song of playlistSongs; let i = index" 
+          class="song-row"
+          (click)="viewSongDetails(song.songId)">
+          
+          <span class="song-number">
+            <span class="number-text">{{ i + 1 }}</span>
+            <button 
+              mat-icon-button 
+              class="play-icon-button"
+              (click)="playSong(song, $event)">
+              <mat-icon>play_arrow</mat-icon>
+            </button>
+          </span>
+
+          <span class="song-title-cell">
+            <div class="song-artwork" *ngIf="song.imageUrl">
+              <img 
+                [src]="getFullImageUrlSong(song)" 
+                [alt]="song.title"
+                (error)="onImageError($event)">
+            </div>
+            <div class="song-artwork-placeholder" *ngIf="!song.imageUrl">
+              <mat-icon>music_note</mat-icon>
+            </div>
+            <div class="song-info">
+              <div class="song-name">{{ song.title }}</div>
+              <div class="song-artists">
+                <ng-container *ngFor="let artistName of song.artistNames; let first = first; let last = last">
+                  <span class="artist-link">{{ artistName }}</span>
+                  <span *ngIf="!last" class="artist-separator">, </span>
+                </ng-container>
+              </div>
+            </div>
+          </span>
+
+          <span class="song-album">
+            <span 
+              *ngIf="song.albumTitle" 
+              class="album-link"
+              (click)="viewAlbumDetails(song.albumId!, $event)">
+              {{ song.albumTitle }}
+            </span>
+            <span *ngIf="!song.albumTitle" class="no-album">—</span>
+          </span>
+
+          <span class="song-date">
+            {{ formatDate(song.releaseDate) }}
+          </span>
+
           <span class="song-duration">
-            {{ song.duration }}
-            <span *ngIf="song.albumTitle">&nbsp;from {{ song.albumTitle }}</span>
+            {{ formatDuration(song.duration) }}
           </span>
-          <span *ngIf="isOwner()">
-            <button mat-icon-button class="details-action-btn" color="warn" aria-label="Remove Song" (click)="removeSong(song); $event.stopPropagation()">
+
+          <span class="song-actions" *ngIf="isOwner()">
+            <button 
+              mat-icon-button 
+              color="warn"
+              (click)="removeSong(song, $event)"
+              matTooltip="Remove from playlist">
               <mat-icon>delete</mat-icon>
             </button>
           </span>
         </div>
       </div>
-    </div>
-    <ng-template #staticSongList>
-      <div>
-        <div *ngFor="let song of songs; let i = index" class="release-table-row" (click)="onSongClick(song)" style="cursor: pointer;">
-          <span>{{ i + 1 }}</span>
-          <span>
-            <span class="song-title">{{ song.title }}</span>
-            <div class="song-artists">{{ song.artistName }}</div>
-          </span>
-          <span class="song-duration">
-            {{ song.duration }}
-            <span *ngIf="song.albumTitle">&nbsp;from {{ song.albumTitle }}</span>
-          </span>
-        </div>
+
+      <!-- No Songs State -->
+      <div class="no-songs" *ngIf="playlistSongs.length === 0">
+        <mat-icon>queue_music</mat-icon>
+        <h2>No songs in this playlist</h2>
+        <p>Add songs to get started</p>
       </div>
-    </ng-template>
-  </div>
-  <div class="release-table" *ngIf="showAlbumsView">
-    <div class="release-table-header">
-      <span>#</span>
-      <span>Album</span>
-      <span>Artist</span>
-      <span></span>
     </div>
-    <div *ngFor="let album of albumsDetailed; let i = index" class="release-table-row" (click)="onAlbumClick(album)" style="cursor: pointer;">
-      <span>{{ i + 1 }}</span>
-      <span class="song-title">{{ album.albumTitle }}</span>
-      <span class="song-artists">{{ album.artistName }}</span>
-      <span *ngIf="isOwner()">
-        <button mat-icon-button class="details-action-btn" color="warn" aria-label="Remove Album" (click)="removeAlbumFromPlaylist(album); $event.stopPropagation()">
-          <mat-icon>delete</mat-icon>
-        </button>
-      </span>
-    </div>
-  </div>
-  <div class="release-footer">
-    <span>{{ releaseDate | date:'mediumDate' }}</span>
-  </div>
+  </ng-container>
 </div>

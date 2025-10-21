@@ -20,14 +20,14 @@
     <!-- Hero Section -->
     <div class="hero-section">
    <div class="hero-background" 
-     [style.background-image]="artist.imageUrl ? 'linear-gradient(180deg, transparent 0, rgba(0,0,0,.6) 100%), url(' + getFullImageUrl(artist.imageUrl) + ')' : 'linear-gradient(135deg, var(--main-accent) 0%, var(--secondary-accent) 100%)'">
+     [style.background-image]="artist.imageUrl ? 'linear-gradient(180deg, transparent 0, rgba(0,0,0,.6) 100%), url(' + getFullImageUrlArtist(artist.id) + ')' : 'linear-gradient(135deg, var(--main-accent) 0%, var(--secondary-accent) 100%)'">
       </div>
 
       <div class="hero-content">
         <!-- Artist Photo -->
         <div class="artist-photo">
     <img *ngIf="artist.imageUrl" 
-      [src]="getFullImageUrl(artist.imageUrl)" 
+      [src]="getFullImageUrlArtist(artist.id)" 
       [alt]="getArtistDisplayName()"
       (error)="onImageError($event)">
           <div *ngIf="!artist.imageUrl" class="placeholder-photo">
@@ -96,7 +96,7 @@
             <div class="song-number">{{ i + 1 }}</div>
             
             <div class="song-artwork">
-              <img *ngIf="song.imageUrl" [src]="getFullImageUrl(song.imageUrl)" [alt]="song.title" (error)="onImageError($event)">
+              <img *ngIf="song.imageUrl" [src]="getFullImageUrlSong(song.id)" [alt]="song.title" (error)="onImageError($event)">
               <div *ngIf="!song.imageUrl" class="placeholder-artwork">
                 <mat-icon>music_note</mat-icon>
               </div>
@@ -135,7 +135,7 @@
                *ngFor="let album of albums"
                (click)="viewAlbumDetails(album.id)">
             <div class="album-artwork">
-              <img *ngIf="album.imageUrl" [src]="getFullImageUrl(album.imageUrl)" [alt]="album.title" (error)="onImageError($event)">
+              <img *ngIf="album.imageUrl" [src]="getFullImageUrlAlbum(album.id)" [alt]="album.title" (error)="onImageError($event)">
               <div *ngIf="!album.imageUrl" class="placeholder-artwork">
                 <mat-icon>album</mat-icon>
               </div>

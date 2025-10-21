@@ -1,304 +1,348 @@
-import { Component, OnInit, Input, ChangeDetectorRef } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
-import { MatListModule } from '@angular/material/list';
+import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatMenuModule } from '@angular/material/menu';
-import { PlaylistService, PlaylistSongInPlaylist, PlaylistAlbumInPlaylist } from '../../../../services/playlists.service';
-import { PlaylistDto } from '../../../../models/playlists.model';
-import { AlbumsService } from '../../../../services/albums.service';
-import { Album } from '../../../../models/albums.model';
-import { SongService } from '../../../../services/song.service';
-import { BriefSongDTO } from '../../../../models/song.model';
-import { UserService } from '../../../../services/user.service';
-import { UserReadDTO } from '../../../../models/user.model';
+import { MatDividerModule } from '@angular/material/divider';
 import { MatDialog } from '@angular/material/dialog';
-import { PlaylistDetailsAddSongDialogComponent } from '../playlist-details-add-song-dialog/playlist-details-add-song-dialog.component';
-import { PlaylistDetailsAddAlbumDialogComponent } from '../playlist-details-add-album-dialog/playlist-details-add-album-dialog.component';
-import { Router } from '@angular/router';
-import { RoutePaths } from '../../../../config/route-paths';
+import { Subject, takeUntil, forkJoin } from 'rxjs';
+import { PlaylistService, PlaylistSongInPlaylist } from '../../../../services/playlists.service';
+import { SongService } from '../../../../services/song.service';
+import { AlbumsService } from '../../../../services/albums.service';
+import { UserService } from '../../../../services/user.service';
 import { ArtistsService } from '../../../../services/artist.service';
-import { forkJoin } from 'rxjs';
-import { DragDropModule } from '@angular/cdk/drag-drop';
-import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
+import { AudioService } from '../../../../services/audio.service';
+import { NotificationService } from '../../../../services/notification.service';
+import { NotificationMessages } from '../../../../constants/notification-messages';
+import { PlaylistDto } from '../../../../models/playlists.model';
+import { SongDTO } from '../../../../models/song.model';
+import { AlbumResponseDTO } from '../../../../models/albums.model';
+import { ArtistDTO } from '../../../../models/artist.model';
+import { UserReadDTO } from '../../../../models/user.model';
+import { RoutePaths, ApiRoutes } from '../../../../config/route-paths';
 import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-dialog.component';
+import { environment } from '../../../../../environments/environment';
+
+interface PlaylistSongDisplay {
+  songId: number;
+  title: string;
+  artistNames: string[];
+  artistIds: number[];
+  albumTitle?: string;
+  albumId?: number;
+  duration?: number;
+  playCount?: number;
+  releaseDate?: string;
+  imageUrl?: string;
+  position: number;
+}
 
 @Component({
   selector: 'app-playlist-details',
   standalone: true,
   imports: [
     CommonModule,
-    MatIconModule,
     MatCardModule,
-    MatListModule,
+    MatButtonModule,
+    MatIconModule,
+    MatProgressSpinnerModule,
     MatMenuModule,
-    DragDropModule
+    MatDividerModule
   ],
   templateUrl: './playlist-details.component.html',
   styleUrls: ['./playlist-details.component.scss']
 })
-export class PlaylistDetailsComponent implements OnInit {
-  playlistName: string = '';
-  creatorName: string = '';
-  genre: string = 'Pop';
-  description: string = 'Second release';
-  releaseDate: Date = new Date();
-  copyright: string = 'ElectroBeat';
-  createdAt: Date = new Date();
-  updatedAt: Date = new Date();
-  songs: Array<{
-    songId: number;
-    title: string;
-    albumTitle?: string;
-    artistName?: string;
-    duration?: string;
-  }> = [];
-  today = new Date();
-  albumSongMap: { [songId: number]: string } = {};
-  artistMap: { [songId: number]: string } = {};
-  playlistSongs: PlaylistSongInPlaylist[] = [];
-  durationMap: { [songId: number]: string } = {};
-  albums: any[] = [];
-  albumsDetailed: Array<{ albumId: number, albumTitle: string, artistName: string }> = [];
-  playlistOwnerId: number | null = null;
-  currentUserId: number | null = null;
-  showAlbumsView: boolean = false;
+export class PlaylistDetailsComponent implements OnInit, OnDestroy {
+  private destroy$ = new Subject<void>();
+  
+  playlist: PlaylistDto | null = null;
+  playlistSongs: PlaylistSongDisplay[] = [];
+  isLoading = true;
+  errorMessage = '';
+  currentUser: UserReadDTO | null = null;
+  playlistOwner: UserReadDTO | null = null;
+  routePaths = RoutePaths;
 
   constructor(
     private route: ActivatedRoute,
-    private playlistService: PlaylistService,
-    private albumsService: AlbumsService,
-    private songService: SongService,
-    private userService: UserService,
-    private dialog: MatDialog,
     private router: Router,
+    private playlistService: PlaylistService,
+    private songService: SongService,
+    private albumsService: AlbumsService,
+    private userService: UserService,
     private artistsService: ArtistsService,
-    private cdr: ChangeDetectorRef
+    private audioService: AudioService,
+    private notification: NotificationService,
+    private dialog: MatDialog
   ) {}
 
-  formatDuration(duration?: any): string {
-    if (!duration) return 'Unknown';
-    if (typeof duration === 'string') return duration;
-    const minutes = duration.minutes || 0;
-    const seconds = duration.seconds || 0;
-    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+  ngOnInit(): void {
+    this.route.params
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(params => {
+        const id = +params['id'];
+        if (id) {
+          this.loadPlaylistDetails(id);
+        }
+      });
+
+    this.userService.getProfile()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (user) => {
+          this.currentUser = user;
+        },
+        error: () => {
+          this.notification.error(NotificationMessages.user.notFound);
+        }
+      });
   }
 
-  updateSongsDisplay() {
-    this.songs = this.playlistSongs.map(s => ({
-      songId: s.songId,
-      title: s.songTitle || 'Unknown Title',
-      albumTitle: this.albumSongMap[s.songId] || '',
-      artistName: this.artistMap[s.songId] || 'Unknown Artist',
-      duration: this.durationMap[s.songId] || 'Unknown'
-    }));
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
-  openAddSongDialog() {
-    const playlistId = Number(this.route.snapshot.paramMap.get('id'));
-    const dialogRef = this.dialog.open(PlaylistDetailsAddSongDialogComponent, {
-      width: '400px',
-      panelClass: 'dark-dialog',
-    });
-    dialogRef.afterClosed().subscribe((selectedSong) => {
-      if (selectedSong && selectedSong.id) {
-        this.playlistService.addSongToPlaylist(playlistId, selectedSong.id).subscribe(() => {
-          this.playlistSongs.push({
-            songId: selectedSong.id,
-            position: this.playlistSongs.length + 1,
-            songTitle: selectedSong.title
-          });
-          this.songService.getById(selectedSong.id).subscribe((songDetails: BriefSongDTO) => {
-            this.artistMap[selectedSong.id] = songDetails.artistsStageName?.join(', ') || 'Unknown Artist';
-            this.durationMap[selectedSong.id] = this.formatDuration(songDetails.duration);
-            this.updateSongsDisplay();
-          });
-        });
-      }
-    });
+  private loadPlaylistDetails(playlistId: number): void {
+    this.isLoading = true;
+    this.errorMessage = '';
+
+    this.playlistService.getPlaylistById(playlistId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (playlist) => {
+          this.playlist = playlist;
+          if (playlist.userId) {
+            this.loadPlaylistOwner(playlist.userId);
+          }
+          this.loadPlaylistSongs(playlistId);
+        },
+        error: () => {
+          this.isLoading = false;
+          this.errorMessage = 'Failed to load playlist';
+          this.notification.error(NotificationMessages.playlist.publicLoadError);
+        }
+      });
   }
 
-  openAddAlbumDialog() {
-    const playlistId = Number(this.route.snapshot.paramMap.get('id'));
-    const dialogRef = this.dialog.open(PlaylistDetailsAddAlbumDialogComponent, {
-      width: '400px',
-      panelClass: 'dark-dialog',
-    });
-    dialogRef.afterClosed().subscribe((selectedAlbum) => {
-      if (selectedAlbum && selectedAlbum.id) {
-        this.playlistService.addAlbumToPlaylist(playlistId, selectedAlbum.id).subscribe(() => {
-          this.playlistService.getSongsInPlaylist(playlistId).subscribe((songs: PlaylistSongInPlaylist[]) => {
-            this.playlistSongs = songs;
-            songs.forEach((song: PlaylistSongInPlaylist) => {
-              this.songService.getById(song.songId).subscribe((songDetails: BriefSongDTO) => {
-                this.artistMap[song.songId] = songDetails.artistsStageName?.join(', ') || 'Unknown Artist';
-                this.durationMap[song.songId] = this.formatDuration(songDetails.duration);
-                this.updateSongsDisplay();
-              });
+  private loadPlaylistOwner(userId: number): void {
+    this.userService.getById(userId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (user) => {
+          this.playlistOwner = user;
+        }
+      });
+  }
+
+  private loadPlaylistSongs(playlistId: number): void {
+    this.playlistService.getSongsInPlaylist(playlistId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (songs) => {
+          if (songs.length === 0) {
+            this.playlistSongs = [];
+            this.isLoading = false;
+            return;
+          }
+
+          const songObservables = songs.map(s => this.songService.getById(s.songId));
+          
+          forkJoin(songObservables)
+            .pipe(takeUntil(this.destroy$))
+            .subscribe({
+              next: (fullSongs) => {
+                this.processSongs(fullSongs, songs);
+              },
+              error: () => {
+                this.isLoading = false;
+                this.errorMessage = 'Failed to load song details';
+              }
             });
-          });
-          this.fetchAlbumsDetailed(playlistId); 
-        });
-      }
-    });
+        },
+        error: () => {
+          this.isLoading = false;
+          this.errorMessage = 'Failed to load playlist songs';
+        }
+      });
   }
 
-  removeSong(song: any) {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
-      width: '350px',
-      data: { message: 'Are you sure you want to remove this song from the playlist?' }
-    });
+  private processSongs(songs: SongDTO[], playlistSongs: PlaylistSongInPlaylist[]): void {
+    const displaySongs: PlaylistSongDisplay[] = [];
+    const albumObservables: any[] = [];
 
-    dialogRef.afterClosed().subscribe(result => {
-      if (result === true) {
-        const playlistId = Number(this.route.snapshot.paramMap.get('id'));
-        if (!song || !song.songId) return;
-        this.playlistService.removeSongFromPlaylist(playlistId, song.songId).subscribe(() => {
-          this.playlistService.getSongsInPlaylist(playlistId).subscribe((songs: PlaylistSongInPlaylist[]) => {
-            this.playlistSongs = songs;
-            this.updateSongsDisplay();
-            setTimeout(() => {
-              this.fetchAlbumsDetailed(playlistId);
-            }, 0);
-          });
-        });
+    songs.forEach((song, index) => {
+      const playlistSong = playlistSongs.find(ps => ps.songId === song.id);
+      const display: PlaylistSongDisplay = {
+        songId: song.id,
+        title: song.title,
+        artistNames: song.artistsStageName || [],
+        artistIds: song.artistIds || [],
+        duration: song.duration,
+        releaseDate: song.creationDate,
+        imageUrl: song.imageUrl,
+        position: playlistSong?.position || index
+      };
+
+      displaySongs.push(display);
+
+      if (song.albumId) {
+        albumObservables.push(
+          this.albumsService.getById(song.albumId)
+            .pipe(takeUntil(this.destroy$))
+        );
+      } else {
+        albumObservables.push(null);
       }
     });
-  }
 
-  removeAlbum(album: any) {
+    if (albumObservables.some(obs => obs !== null)) {
+      forkJoin(albumObservables.map(obs => obs || Promise.resolve(null)))
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: (albums) => {
+            displaySongs.forEach((song, index) => {
+              const album = albums[index] as AlbumResponseDTO | null;
+              if (album) {
+                song.albumTitle = album.title;
+                song.albumId = album.id;
+              }
+            });
+
+            this.playlistSongs = displaySongs.sort((a, b) => a.position - b.position);
+            this.isLoading = false;
+          },
+          error: () => {
+            this.playlistSongs = displaySongs.sort((a, b) => a.position - b.position);
+            this.isLoading = false;
+          }
+        });
+    } else {
+      this.playlistSongs = displaySongs.sort((a, b) => a.position - b.position);
+      this.isLoading = false;
+    }
   }
 
   isOwner(): boolean {
-    return this.currentUserId !== null && this.playlistOwnerId !== null && this.currentUserId === this.playlistOwnerId;
+    return this.currentUser !== null && 
+           this.playlist !== null && 
+           this.currentUser.id === this.playlist.userId;
   }
 
-  onSongClick(song: any) {
-    if (song && song.songId) {
-      this.router.navigate([`/${RoutePaths.home}/${RoutePaths.songs}/${song.songId}`]);
-    }
+  getOwnerName(): string {
+    if (!this.playlistOwner) return 'Unknown';
+    return `${this.playlistOwner.firstName} ${this.playlistOwner.lastName}`;
   }
 
-  onAlbumClick(album: any) {
-    if (album && album.albumId) {
-      this.router.navigate([`/${RoutePaths.home}/${RoutePaths.albums}/${album.albumId}`]);
-    }
-  }
-
-  toggleAlbumsView() {
-    this.showAlbumsView = !this.showAlbumsView;
-  }
-
-  fetchAlbumsDetailed(playlistId: number) {
-    this.playlistService.getAlbumsInPlaylist(playlistId).subscribe((albums: PlaylistAlbumInPlaylist[]) => {
-      this.albums = albums;
-      if (!albums || albums.length === 0) {
-        this.albumsDetailed = [];
-        return;
-      }
-      const playlistSongIds = new Set(this.playlistSongs.map(s => s.songId));
-      const albumSongChecks = albums
-        .filter((album: PlaylistAlbumInPlaylist) => album.id)
-        .map((album: PlaylistAlbumInPlaylist) =>
-          this.albumsService.getAlbumSongs(album.id!).toPromise().then(albumSongs => {
-            if (!albumSongs) return null;
-            const albumSongIds = albumSongs.map(song => song.id);
-            const allSongsInPlaylist = albumSongIds.length > 0 && albumSongIds.every(id => playlistSongIds.has(id));
-            return allSongsInPlaylist ? album : null;
-          })
-        );
-      Promise.all(albumSongChecks).then(albumsWithAllSongs => {
-        const filteredAlbums = albumsWithAllSongs.filter((a): a is PlaylistAlbumInPlaylist => !!a);
-        const albumDetailObservables = filteredAlbums
-          .map(album => this.albumsService.getById(album.id!));
-        forkJoin(albumDetailObservables).subscribe(albumDetailsArr => {
-          const artistObservables = albumDetailsArr.map(albumDetails =>
-            this.artistsService.getById(albumDetails.artistId!)
-          );
-          forkJoin(artistObservables).subscribe(artistDetailsArr => {
-            this.albumsDetailed = albumDetailsArr.map((albumDetails, idx) => {
-              const artistDetails = artistDetailsArr[idx];
-              const artistName = artistDetails.stageName || (artistDetails.firstName + ' ' + artistDetails.lastName) || 'Unknown Artist';
-              return {
-                id: albumDetails.id,
-                title: albumDetails.title,
-                artistId: albumDetails.artistId,
-                albumId: albumDetails.id,
-                albumTitle: albumDetails.title,
-                artistName
-              };
-            });
-            this.cdr.detectChanges(); 
-          });
-        });
-      });
+  formatDate(dateString?: string): string {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', { 
+      year: 'numeric', 
+      month: 'short', 
+      day: 'numeric' 
     });
   }
 
-  removeAlbumFromPlaylist(album: any) {
+  formatDuration(seconds?: number): string {
+    if (!seconds) return '0:00';
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  }
+
+  getTotalDuration(): string {
+    const total = this.playlistSongs.reduce((sum, song) => sum + (song.duration || 0), 0);
+    const hours = Math.floor(total / 3600);
+    const mins = Math.floor((total % 3600) / 60);
+    if (hours > 0) {
+      return `${hours} hr ${mins} min`;
+    }
+    return `${mins} min`;
+  }
+
+  getFullImageUrlSong(song: PlaylistSongDisplay): string {
+    if (!song.imageUrl) return '';
+    return `${environment.apiUrl}/${ApiRoutes.song}/photo/${song.songId}`;
+  }
+
+  getArtistsDisplay(artistNames: string[]): string {
+    if (!artistNames || artistNames.length === 0) return 'Unknown Artist';
+    if (artistNames.length === 1) return artistNames[0];
+    if (artistNames.length === 2) return artistNames.join(' & ');
+    return `${artistNames[0]} & ${artistNames.length - 1} more`;
+  }
+
+  playSong(song: PlaylistSongDisplay, event?: Event): void {
+    if (event) event.stopPropagation();
+    
+    const briefSong = {
+      id: song.songId,
+      title: song.title,
+      artistsStageName: song.artistNames,
+      duration: song.duration,
+      imageUrl: song.imageUrl
+    };
+    
+    this.audioService.playSong(briefSong);
+  }
+
+  playPlaylist(): void {
+    if (this.playlistSongs.length === 0) return;
+    this.playSong(this.playlistSongs[0]);
+  }
+
+  removeSong(song: PlaylistSongDisplay, event: Event): void {
+    event.stopPropagation();
+
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       width: '350px',
-      data: { message: 'Are you sure you want to remove this album from the playlist?' }
+      data: { message: `Remove "${song.title}" from this playlist?` }
     });
 
-    dialogRef.afterClosed().subscribe(result => {
-      if (result === true) {
-        const playlistId = Number(this.route.snapshot.paramMap.get('id'));
-        this.playlistService.removeAlbumFromPlaylist(playlistId, album.albumId).subscribe(() => {
-          this.fetchAlbumsDetailed(playlistId);
-          this.playlistService.getSongsInPlaylist(playlistId).subscribe((songs: PlaylistSongInPlaylist[]) => {
-            this.playlistSongs = songs;
-            this.updateSongsDisplay();
-          });
-        });
-      }
-    });
-  }
-
-  onDropSong(event: CdkDragDrop<any[]>) {
-    moveItemInArray(this.songs, event.previousIndex, event.currentIndex);
-    this.updateSongOrderOnBackend();
-  }
-
-  updateSongOrderOnBackend() {
-    const playlistId = Number(this.route.snapshot.paramMap.get('id'));
-    const songIdsInOrder = this.songs.map(s => s.songId);
-    this.playlistService.updatePlaylistSongsOrder(playlistId, songIdsInOrder).subscribe({
-      next: () => {},
-      error: () => {}
-    });
-  }
-
-  ngOnInit() {
-    const playlistId = Number(this.route.snapshot.paramMap.get('id'));
-    this.userService.getProfile().subscribe(profile => {
-      this.currentUserId = profile.id;
-    });
-    this.playlistService.getPlaylistById(playlistId).subscribe((playlist: PlaylistDto) => {
-      this.playlistName = playlist.name;
-      this.createdAt = new Date(playlist.createdAt);
-      this.updatedAt = new Date(playlist.updatedAt);
-      this.playlistOwnerId = playlist.userId;
-      this.userService.getById(playlist.userId).subscribe((user: UserReadDTO | null) => {
-        if (user != null) {
-          this.creatorName = `${user.firstName} ${user.lastName}`;
-        } else {
-          this.creatorName = 'Unknown';
+    dialogRef.afterClosed()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(result => {
+        if (result === true && this.playlist) {
+          this.playlistService.removeSongFromPlaylist(this.playlist.id, song.songId)
+            .pipe(takeUntil(this.destroy$))
+            .subscribe({
+              next: () => {
+                this.playlistSongs = this.playlistSongs.filter(s => s.songId !== song.songId);
+                this.notification.success('Song removed from playlist');
+              },
+              error: () => {
+                this.notification.error(NotificationMessages.playlist.songRemoved);
+              }
+            });
         }
       });
-    });
-    this.playlistService.getSongsInPlaylist(playlistId).subscribe((songs: PlaylistSongInPlaylist[]) => {
-      this.playlistSongs = songs;
-      this.updateSongsDisplay();
-      songs.forEach((song: PlaylistSongInPlaylist) => {
-        this.songService.getById(song.songId).subscribe((songDetails: BriefSongDTO) => {
-          this.artistMap[song.songId] = songDetails.artistsStageName?.join(', ') || 'Unknown Artist';
-          this.durationMap[song.songId] = this.formatDuration(songDetails.duration);
-          this.updateSongsDisplay();
-        });
-      });
-    });
-    this.fetchAlbumsDetailed(playlistId);
+  }
+
+  viewSongDetails(songId: number, event?: Event): void {
+    if (event) event.stopPropagation();
+    this.router.navigate([`/${RoutePaths.home}/${RoutePaths.songs}/${songId}`]);
+  }
+
+  viewAlbumDetails(albumId: number, event?: Event): void {
+    if (event) event.stopPropagation();
+    this.router.navigate([`/${RoutePaths.home}/${RoutePaths.albums}/${albumId}`]);
+  }
+
+  viewArtistProfile(artistId: number, event?: Event): void {
+    if (event) event.stopPropagation();
+    this.router.navigate([`/${RoutePaths.home}/${RoutePaths.artists}/${artistId}`]);
+  }
+
+  goBack(): void {
+    this.router.navigate([`/${RoutePaths.home}/${RoutePaths.playlists}`]);
+  }
+
+  onImageError(event: Event): void {
+    const target = event.target as HTMLImageElement;
+    target.style.display = 'none';
   }
 }

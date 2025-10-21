@@ -1,41 +1,144 @@
-<div *ngIf="!loading; else loadingTpl" class="playlists">
-  <div class="playlists-pink">
-    <div class="playlists-header-row">
-      <app-playlists-categories
-        [filteredPlaylists]="filteredPlaylists"
-        [playlistFilter]="playlistFilter"
-        [followedPlaylists]="followedPlaylists"
-        [getFollowColor]="getFollowColor.bind(this)"
-        [getFollowIcon]="getFollowIcon.bind(this)"
-        [followUserId]="followUserId"
-        [userNames]="userNames"
-        [searchName]="searchName"
-        [searchResults]="searchResults"
-        [loading]="loading"
-        (searchNameChange)="onSearchNameChange($event)"
-        (filterChange)="setPlaylistFilter($event)"
-        (edit)="openEditPlaylistDialog($event)"
-        (delete)="deletePlaylist($event)"
-        (toggleFollow)="toggleFollowPlaylist($event)"
-        (viewPlaylist)="onViewPlaylist($event)"
-        (createPlaylist)="openCreatePlaylistDialog()"
-      ></app-playlists-categories>
+<div class="playlists-page">
+  <div *ngIf="!isLoading; else loadingTpl" class="playlists">
+    <!-- Playlists Content -->
+    <div *ngIf="!errorMessage" class="playlists-content">
+      <!-- Header -->
+      <div class="playlists-header">
+        <h1>Playlists</h1>
+        <button mat-raised-button color="primary" (click)="openCreatePlaylistDialog()">
+          <mat-icon>add</mat-icon>
+          Create Playlist
+        </button>
+      </div>
+
+      <!-- My Playlists Section -->
+      <div class="playlist-section" *ngIf="myPlaylists.length > 0">
+        <h2 class="section-title">My Playlists</h2>
+        <div class="playlist-grid">
+          <mat-card 
+            *ngFor="let playlist of myPlaylists" 
+            class="playlist-card"
+            (click)="viewPlaylist(playlist.id)">
+            
+            <div class="playlist-image-container">
+              <div class="playlist-image-placeholder">
+                <mat-icon>library_music</mat-icon>
+              </div>
+              <div class="playlist-overlay">
+                <button mat-icon-button class="play-button">
+                  <mat-icon>play_circle_filled</mat-icon>
+                </button>
+              </div>
+            </div>
+
+            <mat-card-content class="playlist-info">
+              <h3 class="playlist-name">{{ playlist.name }}</h3>
+              <div class="playlist-meta">
+                <span class="playlist-type">
+                  <mat-icon>{{ playlist.type === 'private' ? 'lock' : 'public' }}</mat-icon>
+                  {{ playlist.type }}
+                </span>
+                <span class="playlist-date">{{ formatDate(playlist.createdAt) }}</span>
+              </div>
+            </mat-card-content>
+
+            <mat-card-actions class="playlist-actions">
+              <button 
+                mat-icon-button 
+                (click)="openEditPlaylistDialog(playlist); $event.stopPropagation()">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button 
+                mat-icon-button 
+                color="warn"
+                (click)="deletePlaylist(playlist, $event)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </mat-card-actions>
+          </mat-card>
+        </div>
+      </div>
+
+      <!-- Public Playlists Section -->
+      <div class="playlist-section" *ngIf="publicPlaylists.length > 0">
+        <h2 class="section-title">Public Playlists</h2>
+        <div class="playlist-grid">
+          <mat-card 
+            *ngFor="let playlist of publicPlaylists" 
+            class="playlist-card"
+            (click)="viewPlaylist(playlist.id)">
+            
+            <div class="playlist-image-container">
+              <div class="playlist-image-placeholder">
+                <mat-icon>library_music</mat-icon>
+              </div>
+              <div class="playlist-overlay">
+                <button mat-icon-button class="play-button">
+                  <mat-icon>play_circle_filled</mat-icon>
+                </button>
+              </div>
+            </div>
+
+            <mat-card-content class="playlist-info">
+              <h3 class="playlist-name">{{ playlist.name }}</h3>
+              <div class="playlist-meta">
+                <span class="playlist-creator">By {{ getUserName(playlist.userId) }}</span>
+                <span class="playlist-date">{{ formatDate(playlist.createdAt) }}</span>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </div>
+
+      <!-- Followed Playlists Section -->
+      <div class="playlist-section" *ngIf="followedPlaylists.length > 0">
+        <h2 class="section-title">Followed Playlists</h2>
+        <div class="playlist-grid">
+          <mat-card 
+            *ngFor="let playlist of followedPlaylists" 
+            class="playlist-card"
+            (click)="viewPlaylist(playlist.id)">
+            
+            <div class="playlist-image-container">
+              <div class="playlist-image-placeholder">
+                <mat-icon>library_music</mat-icon>
+              </div>
+              <div class="playlist-overlay">
+                <button mat-icon-button class="play-button">
+                  <mat-icon>play_circle_filled</mat-icon>
+                </button>
+              </div>
+            </div>
+
+            <mat-card-content class="playlist-info">
+              <h3 class="playlist-name">{{ playlist.name }}</h3>
+              <div class="playlist-meta">
+                <span class="playlist-creator">By {{ getUserName(playlist.userId) }}</span>
+                <span class="playlist-date">{{ formatDate(playlist.createdAt) }}</span>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="myPlaylists.length === 0 && publicPlaylists.length === 0 && followedPlaylists.length === 0" class="empty-state">
+        <mat-icon>queue_music</mat-icon>
+        <h2>No playlists yet</h2>
+        <p>Create your first playlist to get started</p>
+        <button mat-raised-button color="primary" (click)="openCreatePlaylistDialog()">
+          <mat-icon>add</mat-icon>
+          Create Playlist
+        </button>
+      </div>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="errorMessage && !isLoading" class="error-state">
+      <mat-icon>error_outline</mat-icon>
+      <h2>{{ errorMessage }}</h2>
     </div>
   </div>
-  <app-playlists-my-playlists
-    [followUserId]="followUserId"
-    [myPlaylistsView]="myPlaylistsView"
-    [followedPlaylists]="followedPlaylists"
-    [createdPlaylists]="createdPlaylists"
-    [loading]="loading"
-    [userNames]="userNames"
-    (viewChange)="onMyPlaylistsViewChange($event)"
-    (edit)="openEditPlaylistDialog($event)"
-    (delete)="deletePlaylist($event)"
-    (toggleFollow)="toggleFollowPlaylist($event)"
-    (viewPlaylist)="onViewPlaylist($event)"
-  ></app-playlists-my-playlists>
-
 </div>
 
 <ng-template #loadingTpl>

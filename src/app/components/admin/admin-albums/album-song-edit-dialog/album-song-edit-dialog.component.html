@@ -13,7 +13,7 @@
 
       <div *ngIf="songsInAlbum.length > 0" class="songs-list">
         <mat-card 
-          *ngFor="let song of songsInAlbum; let i = index" 
+          *ngFor="let songInAlbum of songsInAlbum; let i = index" 
           class="song-card"
           appearance="outlined">
 
@@ -21,14 +21,14 @@
             <mat-icon class="song-icon">music_note</mat-icon>
             <div class="song-content">
               <div class="song-info">
-                <p class="song-title">{{ song.title }}</p>
-                <p class="song-artist">{{ song.artistsStageName?.join(', ') || 'Unknown Artist' }}</p>
+                <p class="song-title">{{ songInAlbum.song.title }}</p>
+                <p class="song-artist">{{ songInAlbum.song.artistsStageName?.join(', ') || 'Unknown Artist' }}</p>
               </div>
               <div class="song-actions">
                 <button 
                   mat-icon-button 
                   color="warn" 
-                  (click)="deleteSongFromAlbum(song.id)"
+                  (click)="deleteSongFromAlbum(songInAlbum.song.id)"
                   matTooltip="Remove from album">
                   <mat-icon>delete</mat-icon>
                 </button>

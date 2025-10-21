@@ -15,7 +15,6 @@ import { ApiRoutes } from '../config/route-paths';
 import { NotificationService } from './notification.service';
 import { NotificationMessages } from '../constants/notification-messages';
 
-// Exported interfaces for playlist details
 export interface PlaylistSongInPlaylist {
   songId: number;
   position: number;
@@ -95,7 +94,6 @@ export class PlaylistService {
     );
   }
 
-  // POST /api/Playlist/unfollow
   unfollowPlaylist(playlistId: number, userId: number): Observable<void> {
     const dto: PlaylistUserDTO = { playlistId, userId };
     return this.apiConnection.post<void>(`${ApiRoutes.playlists}/unfollow`, dto, true).pipe(

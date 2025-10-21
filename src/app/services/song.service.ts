@@ -66,12 +66,23 @@ export class SongService {
     return this.api.put<void>(`${ApiRoutes.song}/${id}/titles-alternative`, dto, true);
   }
 
-  getStreamingUrl(id: number): string {
-    return `${environment.apiUrl}${ApiRoutes.song}/streaming/${id}`;
+  getStreamingUrl(id: number, playedAtUtc?: string, timezone?: string): string {
+    const base = `${environment.apiUrl}/${ApiRoutes.song}/streaming/${id}`;
+    try {
+      const u = new URL(base, window.location.origin);
+      if (playedAtUtc) u.searchParams.set('playedAtUtc', playedAtUtc);
+      if (timezone) u.searchParams.set('timezone', timezone);
+      return u.toString();
+    } catch (err) {
+      const params: string[] = [];
+      if (playedAtUtc) params.push(`playedAtUtc=${encodeURIComponent(playedAtUtc)}`);
+      if (timezone) params.push(`timezone=${encodeURIComponent(timezone)}`);
+      return params.length ? `${base}?${params.join('&')}` : base;
+    }
   }
 
-  getPhotoUrl(id: number): string {
-    return `${environment.apiUrl}${ApiRoutes.song}/photo/${id}`;
+  getSongPhotoUrl(id: number): string {
+    return `${environment.apiUrl}/${ApiRoutes.song}/photo/${id}`;
   }
 }
 

@@ -1,69 +1,51 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatListModule } from '@angular/material/list';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { PlaylistService } from '../../services/playlists.service';
-import { PlaylistDto, CreatePlaylistDto } from '../../models/playlists.model';
-import { Subject, takeUntil } from 'rxjs';
-
-import { CookieService } from 'ngx-cookie-service';
 import { UserService } from '../../services/user.service';
 import { NotificationService } from '../../services/notification.service';
 import { NotificationMessages } from '../../constants/notification-messages';
+import { PlaylistDto } from '../../models/playlists.model';
 import { UserReadDTO } from '../../models/user.model';
-import { Router } from '@angular/router';
 import { RoutePaths } from '../../config/route-paths';
-import { MatDialog } from '@angular/material/dialog';
-import { PlaylistsCategoriesComponent } from './playlists-categories/playlists-categories.component';
-import { PlaylistsMyPlaylistsComponent } from './playlists-my-playlists/playlists-my-playlists.component';
+import { Subject, takeUntil, forkJoin } from 'rxjs';
+import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 import { PlaylistCreateDialogComponent } from './playlist-management/playlist-create-dialog/playlist-create-dialog.component';
 import { PlaylistEditDialogComponent } from './playlist-management/playlist-edit-dialog/playlist-edit-dialog.component';
-import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'app-playlists',
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule,
     MatCardModule,
-    MatFormFieldModule,
-    MatInputModule,
     MatButtonModule,
     MatIconModule,
-    MatTooltipModule,
     MatProgressSpinnerModule,
-    MatListModule,
-    PlaylistsMyPlaylistsComponent,
-    PlaylistsCategoriesComponent
+    MatDialogModule
   ],
   templateUrl: './playlists.component.html',
   styleUrls: ['./playlists.component.scss']
 })
 export class PlaylistsComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
-
-  playlists: PlaylistDto[] = [];
+  
+  myPlaylists: PlaylistDto[] = [];
+  publicPlaylists: PlaylistDto[] = [];
   followedPlaylists: PlaylistDto[] = [];
-  selectedPlaylist: PlaylistDto | null = null;
-  searchResults: PlaylistDto[] = [];
-  loading = false;
-  playlistFilter: 'public' | 'private' | 'followed' | '' = '';
-  followUserId: number | null = null;
-  myPlaylistsView: 'followed' | 'created' = 'followed';
-  searchName = '';
-  userNames: { [userId: number]: string } = {};
+  isLoading = true;
+  errorMessage = '';
+  currentUser: UserReadDTO | null = null;
+  routePaths = RoutePaths;
+  userNames: Map<number, string> = new Map();
 
   constructor(
     private playlistService: PlaylistService,
-    private cookieService: CookieService,
     private userService: UserService,
     private notification: NotificationService,
     private router: Router,
@@ -71,17 +53,7 @@ export class PlaylistsComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.userService.getProfile().subscribe({
-      next: (user) => {
-        this.followUserId = user.id;
-        this.loadAllData();
-      },
-      error: () => {
-        this.notification.error(NotificationMessages.auth.forgotPasswordError);
-      }
-    });
-
-    console.log(this.followUserId);
+    this.loadPlaylists();
   }
 
   ngOnDestroy(): void {
@@ -89,294 +61,162 @@ export class PlaylistsComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  private loadAllData(): void {
-    this.getAllPlaylists();
-    if (this.followUserId) {
-      this.getFollowedPlaylists();
-    }
+  private loadPlaylists(): void {
+    this.isLoading = true;
+    this.errorMessage = '';
+
+    this.userService.getProfile()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (user) => {
+          this.currentUser = user;
+          this.loadAllPlaylistData();
+        },
+        error: () => {
+          this.isLoading = false;
+          this.errorMessage = 'Failed to load user profile';
+          this.notification.error(NotificationMessages.user.notFound);
+        }
+      });
   }
 
-  getAllPlaylists(): void {
-    this.loading = true;
-    this.playlistService.getAllPlaylists()
+  private loadAllPlaylistData(): void {
+    if (!this.currentUser) return;
+
+    forkJoin({
+      private: this.playlistService.getPrivatePlaylists(),
+      public: this.playlistService.getPublicPlaylists(),
+      followed: this.playlistService.getFollowedPlaylists(this.currentUser.id)
+    })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (data) => {
-          this.playlists = data;
-          this.loading = false;
-        
-          data.forEach(p => {
-            if (p.userId && p.userId > 0 && this.userNames[p.userId] !== 'Deleted User') {
-              this.loadUserName(p.userId);
+          this.myPlaylists = data.private;
+          this.publicPlaylists = data.public.filter(p => p.userId !== this.currentUser!.id);
+          this.followedPlaylists = data.followed;
+          
+          const userIds = new Set<number>();
+          [...this.myPlaylists, ...this.publicPlaylists, ...this.followedPlaylists].forEach(p => {
+            if (p.userId) userIds.add(p.userId);
+          });
+          
+          this.loadUserNames(Array.from(userIds));
+          this.isLoading = false;
+        },
+        error: () => {
+          this.isLoading = false;
+          this.errorMessage = 'Failed to load playlists';
+          this.notification.error(NotificationMessages.playlist.publicLoadError);
+        }
+      });
+  }
+
+  private loadUserNames(userIds: number[]): void {
+    userIds.forEach(userId => {
+      this.userService.getById(userId)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: (user) => {
+            if (user) {
+              this.userNames.set(userId, `${user.firstName} ${user.lastName}`);
+            } else {
+              this.userNames.set(userId, 'Deleted User');
             }
-          });
-        },
-        error: () => {
-          this.loading = false;
-          if (this.playlistFilter === 'public') {
-            this.notification.error(NotificationMessages.playlist.publicLoadError);
-          } else if (this.playlistFilter === 'private') {
-            this.notification.error(NotificationMessages.playlist.privateLoadError);
-          } else {
-            this.notification.error(NotificationMessages.playlist.publicLoadError);
+          },
+          error: () => {
+            this.userNames.set(userId, 'Unknown User');
           }
+        });
+    });
+  }
+
+  getUserName(userId?: number): string {
+    if (!userId) return 'Unknown User';
+    return this.userNames.get(userId) || 'Loading...';
+  }
+
+  openCreatePlaylistDialog(): void {
+    if (!this.currentUser) return;
+
+    const dialogRef = this.dialog.open(PlaylistCreateDialogComponent, {
+      width: '400px',
+      data: { userId: this.currentUser.id }
+    });
+
+    dialogRef.afterClosed()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(result => {
+        if (result) {
+          this.loadAllPlaylistData();
+          this.notification.success(NotificationMessages.playlist.createSuccess);
         }
       });
   }
 
-  getFollowedPlaylists(): void {
-    if (!this.followUserId) return;
-    this.loading = true;
-    this.playlistService.getFollowedPlaylists(this.followUserId)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (data) => {
-          this.followedPlaylists = data;
-          this.loading = false;
-        },
-        error: () => {
-          this.loading = false;
-          this.notification.error(NotificationMessages.playlist.privateLoadError);
-        }
-      });
-  }
+  openEditPlaylistDialog(playlist: PlaylistDto): void {
+    const dialogRef = this.dialog.open(PlaylistEditDialogComponent, {
+      width: '400px',
+      data: { playlist }
+    });
 
-  onCreatePlaylist(event: { name: string; type: string }) {
-    this.loading = true;
-    const dto: CreatePlaylistDto = {
-      name: event.name,
-      userId: this.followUserId!,
-      type: event.type
-    };
-    this.playlistService.createPlaylist(dto)
+    dialogRef.afterClosed()
       .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (created) => {
-          setTimeout(() => {
-            this.loadAllData();
-            this.loading = false;
-            this.notification.success(NotificationMessages.playlist.createSuccess);
-          });
-        },
-        error: () => {
-          this.loading = false;
-          this.notification.error(NotificationMessages.playlist.createError);
-        }
-      });
-  }
-
-  onUpdatePlaylistName(newName: string) {
-    if (!this.selectedPlaylist) return;
-    this.loading = true;
-    this.playlistService.updatePlaylistName(this.selectedPlaylist.id, newName)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: () => {
-          this.selectedPlaylist = null;
-          this.loadAllData();
-          this.loading = false;
+      .subscribe(result => {
+        if (result) {
+          this.loadAllPlaylistData();
           this.notification.success(NotificationMessages.playlist.updateNameSuccess);
-        },
-        error: () => {
-          this.loading = false;
-          this.notification.error(NotificationMessages.playlist.updateNameError);
         }
       });
   }
 
-  onCancelEdit() {
-    this.selectedPlaylist = null;
-  }
+  deletePlaylist(playlist: PlaylistDto, event: Event): void {
+    event.stopPropagation();
 
-  deletePlaylist(id: number): void {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       width: '350px',
-      data: { message: 'Are you sure you want to delete this playlist?' }
+      data: { message: `Are you sure you want to delete "${playlist.name}"?` }
     });
 
-    dialogRef.afterClosed().subscribe(result => {
-      if (result === true) {
-        this.loading = true;
-        this.playlistService.deletePlaylist(id)
-          .pipe(takeUntil(this.destroy$))
-          .subscribe({
-            next: () => {
-              if (this.selectedPlaylist?.id === id) {
-                this.selectedPlaylist = null;
+    dialogRef.afterClosed()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(result => {
+        if (result === true) {
+          this.playlistService.deletePlaylist(playlist.id)
+            .pipe(takeUntil(this.destroy$))
+            .subscribe({
+              next: () => {
+                this.myPlaylists = this.myPlaylists.filter(p => p.id !== playlist.id);
+                this.publicPlaylists = this.publicPlaylists.filter(p => p.id !== playlist.id);
+                this.notification.success(NotificationMessages.playlist.deleteSuccess);
+              },
+              error: () => {
+                this.notification.error(NotificationMessages.playlist.deleteError);
               }
-              this.loadAllData();
-              this.loading = false;
-              this.notification.success(NotificationMessages.playlist.deleteSuccess);
-            },
-            error: () => {
-              this.loading = false;
-              this.notification.error(NotificationMessages.playlist.deleteError);
-            }
-          });
-      }
-    });
-  }
-
-  selectPlaylist(playlist: PlaylistDto): void {
-    this.selectedPlaylist = playlist;
-  }
-
-  setPlaylistFilter(type: 'public' | 'private' | 'followed' | ''): void {
-    this.playlistFilter = type;
-  }
-
-  get filteredPlaylists(): PlaylistDto[] {
-    if (!this.followUserId) return [];
-    let list: PlaylistDto[] = [];
-    if (this.playlistFilter === 'public') {
-      list = this.playlists.filter(p => p.type === 'public');
-    } else if (this.playlistFilter === 'private') {
-      list = this.playlists.filter(p => p.type === 'private' && p.userId === this.followUserId);
-    } else if (this.playlistFilter === 'followed') {
-      list = this.playlists.filter(p => this.followedPlaylists.some(f => f.id === p.id));
-    } else {
-      list = this.playlists.filter(p => p.type === 'public' || (p.type === 'private' && p.userId === this.followUserId));
-    }
-    if (this.searchName && this.searchName.trim().length > 0) {
-      list = list.filter(p => p.name.toLowerCase().includes(this.searchName.trim().toLowerCase()));
-    }
-    return list;
-  }
-
-  getFollowColor(playlist: PlaylistDto): 'warn' | null {
-    return this.followedPlaylists.some(f => f.id === playlist.id) ? 'warn' : null;
-  }
-
-  getFollowIcon(playlist: PlaylistDto): string {
-    return this.followedPlaylists.some(f => f.id === playlist.id) ? 'favorite' : 'favorite_border';
-  }
-
-  get createdPlaylists(): PlaylistDto[] {
-    return this.playlists.filter(p => p.userId === this.followUserId);
-  }
-
-  onMyPlaylistsViewChange(view: 'followed' | 'created') {
-    this.myPlaylistsView = view;
-  }
-  onMyPlaylistsUserIdChange(userId: number | null) {
-    this.followUserId = userId;
-  }
-
-  toggleFollowPlaylist(playlist: PlaylistDto): void {
-    if (!this.followUserId) return;
-
-    const isFollowed = this.followedPlaylists.some(f => f.id === playlist.id);
-
-    if (isFollowed) {
-      this.followedPlaylists = this.followedPlaylists.filter(f => f.id !== playlist.id);
-      this.unfollowPlaylist(playlist.id);
-    } else {
-      this.followedPlaylists = [...this.followedPlaylists, playlist];
-      this.followPlaylist(playlist.id);
-    }
-  }
-
-  private followPlaylist(playlistId: number): void {
-    if (!this.followUserId) return;
-
-    this.playlistService.followPlaylist(playlistId, this.followUserId)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: () => {
-          this.notification.success(NotificationMessages.playlist.followSuccess);
-        },
-        error: (err) => {
-          if (err?.error && typeof err.error === 'string' && err.error.toLowerCase().includes('already')) {
-            this.notification.success(NotificationMessages.playlist.alreadyFollowing);
-          } else {
-            this.followedPlaylists = this.followedPlaylists.filter(f => f.id !== playlistId);
-            this.notification.error(NotificationMessages.playlist.followError);
-          }
+            });
         }
       });
   }
 
-  private unfollowPlaylist(playlistId: number): void {
-    if (!this.followUserId) return;
-
-    this.playlistService.unfollowPlaylist(playlistId, this.followUserId)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: () => {
-          this.notification.success(NotificationMessages.playlist.unfollowSuccess);
-        },
-        error: () => {
-          const playlist = this.playlists.find(p => p.id === playlistId);
-          if (playlist) {
-            this.followedPlaylists = [...this.followedPlaylists, playlist];
-          }
-          this.notification.error(NotificationMessages.playlist.unfollowError);
-        }
-      });
+  viewPlaylist(playlistId: number): void {
+    this.router.navigate([`/${RoutePaths.home}/${RoutePaths.playlists}/${playlistId}`]);
   }
 
-  onSearchNameChange(value: string) {
-    this.searchName = value;
-   
-  }
-
-  loadUserName(userId: number): void {
-    if (!userId || userId <= 0) return; 
-    this.userService.getById(userId).subscribe((user: UserReadDTO | null) => {
-      if (user != null) {
-        this.userNames[userId] = `${user.firstName} ${user.lastName}`;
-      } else {
-        this.userNames[userId] = 'Unknown';
-      }
-    }, () => {
-      this.userNames[userId] = 'Unknown';
+  formatDate(dateString?: string): string {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', { 
+      year: 'numeric', 
+      month: 'short', 
+      day: 'numeric' 
     });
   }
 
-
-  onViewPlaylist(playlist: PlaylistDto): void {
-    this.router.navigate([RoutePaths.home, RoutePaths.playlists, playlist.id]);
+  isMyPlaylist(playlist: PlaylistDto): boolean {
+    return playlist.userId === this.currentUser?.id;
   }
 
-  openCreatePlaylistDialog() {
-    const dialogRef = this.dialog.open(PlaylistCreateDialogComponent, {
-      width: '350px',
-      panelClass: ['dark-dialog', 'playlist-create-dialog-panel'],
-    });
-    dialogRef.afterClosed().subscribe(result => {
-      if (result && result.name && result.type) {
-        this.onCreatePlaylist(result);
-      }
-    });
-  }
-
-  openEditPlaylistDialog(playlist: PlaylistDto) {
-    const dialogRef = this.dialog.open(PlaylistEditDialogComponent, {
-      width: '350px',
-      panelClass: 'dark-dialog',
-      data: { name: playlist.name }
-    });
-    dialogRef.afterClosed().subscribe(result => {
-      if (result && result.name && result.name !== playlist.name) {
-        this.onUpdatePlaylistNameForDialog(playlist, result.name);
-      }
-    });
-  }
-
-  onUpdatePlaylistNameForDialog(playlist: PlaylistDto, newName: string) {
-    this.loading = true;
-    this.playlistService.updatePlaylistName(playlist.id, newName)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: () => {
-          playlist.name = newName;
-          this.loading = false;
-          this.notification.success(NotificationMessages.playlist.updateNameSuccess);
-        },
-        error: () => {
-          this.loading = false;
-          this.notification.error(NotificationMessages.playlist.updateNameError);
-        }
-      });
+  onImageError(event: Event): void {
+    const target = event.target as HTMLImageElement;
+    target.style.display = 'none';
   }
 }

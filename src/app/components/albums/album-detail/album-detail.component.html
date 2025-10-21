@@ -1,85 +1,174 @@
-<div class="album-detail">
-  <div *ngIf="isLoading">
-    <mat-spinner></mat-spinner>
+<div class="album-detail-page">
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-state">
+    <mat-spinner diameter="40"></mat-spinner>
     <p>Loading album details...</p>
   </div>
 
-  <mat-card *ngIf="!isLoading && album" appearance="outlined">
-    <mat-card-header>
-      <mat-card-title>
-        <button mat-icon-button (click)="onBackToAlbums()">
-          <mat-icon>arrow_back</mat-icon>
-        </button>
-      </mat-card-title>
-    </mat-card-header>
+  <!-- Error State -->
+  <div *ngIf="errorMessage && !isLoading" class="error-state">
+    <mat-icon>error_outline</mat-icon>
+    <h2>{{ errorMessage }}</h2>
+    <button mat-raised-button (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon>
+      Back to Albums
+    </button>
+  </div>
 
-    <mat-card-content class="album-info">
-          <div class="album-header">
-            <div class="album-image"></div>
-            <div class="album-meta">
-              <h1 class="album-title">{{ album.title }}</h1>
-              <div class="album-subtitle">
-                <mat-icon>person</mat-icon>
-                <span>{{ artist }} • {{ album.genre }} • {{ albumSongs.length }} songs</span>
+  <!-- Album Detail Content -->
+  <ng-container *ngIf="album && !isLoading">
+    <!-- Hero Section -->
+    <div class="hero-section">
+      <div class="hero-background" 
+        [style.background-image]="album.imageUrl ? 'linear-gradient(180deg, transparent 0, rgba(0,0,0,.6) 100%), url(' + getFullImageUrlAlbum(album.id) + ')' : 'linear-gradient(135deg, var(--main-accent) 0%, var(--secondary-accent) 100%)'">
+      </div>
+
+      <div class="hero-content">
+        <!-- Album Cover -->
+        <div class="album-cover">
+          <img *ngIf="album.imageUrl" 
+            [src]="getFullImageUrlAlbum(album.id)" 
+            [alt]="album.title"
+            (error)="onImageError($event)">
+          <div class="placeholder-cover" [style.display]="album.imageUrl ? 'none' : 'flex'">
+            <mat-icon>album</mat-icon>
+          </div>
+        </div>
+
+        <!-- Album Info -->
+        <div class="album-info">
+          <div class="album-type">ALBUM</div>
+          <h1 class="album-title">{{ album.title }}</h1>
+          
+          <div class="album-metadata">
+            <div class="artist-name" (click)="viewArtistProfile(album.artistId, $event)">
+              <span class="artist-link">{{ getArtistDisplayName() }}</span>
+            </div>
+            <span class="separator">•</span>
+            <span>{{ formatDate(album.releaseDate) }}</span>
+            <span class="separator">•</span>
+            <span>{{ albumSongs.length }} songs</span>
+            <span class="separator">•</span>
+            <span>{{ getTotalDuration() }}</span>
+          </div>
+
+          <div class="album-stats" *ngIf="getTotalStreams() > 0">
+            <span>{{ getTotalStreams().toLocaleString() }} streams</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Back Button -->
+      <button class="back-button" mat-icon-button (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+    </div>
+
+    <!-- Controls Section -->
+    <div class="controls-section">
+      <button class="play-button" (click)="playAlbum()" *ngIf="albumSongs.length > 0">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+          <path d="M8 5v14l11-7z" fill="currentColor"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Songs Section -->
+    <div class="content-section">
+      <div class="songs-list" *ngIf="albumSongs.length > 0">
+        <div class="songs-header">
+          <div class="header-number">#</div>
+          <div class="header-title">Title</div>
+          <div class="header-streams">
+            Streams
+          </div>
+          <div class="header-date">Date Added</div>
+          <div class="header-duration">
+            <mat-icon>schedule</mat-icon>
+          </div>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <div *ngFor="let songAlbum of albumSongs; let i = index" 
+          class="song-row"
+          (click)="viewSongDetails(songAlbum.song.id, $event)">
+          
+          <div class="song-number">
+            <span class="number">{{ songAlbum.trackNumber || (i + 1) }}</span>
+            <button class="play-icon" (click)="playSong(songAlbum, $event)">
+              <mat-icon>play_arrow</mat-icon>
+            </button>
+          </div>
+
+          <div class="song-details">
+            <div class="song-image">
+              <img [src]="getFullImageUrlSong(songAlbum)" 
+                [alt]="songAlbum.song.title"
+                (error)="onImageError($event)">
+              <div class="placeholder-image" style="display: none;">
+                <mat-icon>music_note</mat-icon>
               </div>
-
-              <div *ngIf="album.description">
-                <p>{{ album.description }}</p>
+            </div>
+            <div class="song-info">
+              <div class="song-title">{{ songAlbum.song.title }}</div>
+              <div class="song-artists" *ngIf="songAlbum.song.artistsStageName && songAlbum.song.artistIds && songAlbum.song.artistsStageName.length > 0">
+                <span *ngFor="let artistName of songAlbum.song.artistsStageName; let i = index">
+                  <span class="artist-link" (click)="viewArtistProfileFromSong(songAlbum.song.artistIds![i], $event)">
+                    {{ artistName }}
+                  </span>
+                  <span *ngIf="i < songAlbum.song.artistsStageName!.length - 1">, </span>
+                </span>
               </div>
             </div>
           </div>
 
-        <mat-divider></mat-divider>
+          <div class="song-streams">
+            {{ (songAlbum.playCount || 0).toLocaleString() }}
+          </div>
 
-        <table mat-table [dataSource]="albumSongs" class="songs-table">
-            <ng-container matColumnDef="position">
-              <th mat-header-cell *matHeaderCellDef> # </th>
-              <td mat-cell *matCellDef="let element; let i = index"> {{ i + 1 }} </td>
-            </ng-container>
+          <div class="song-date">
+            {{ formatDate(songAlbum.song.creationDate) }}
+          </div>
 
-            <ng-container matColumnDef="title">
-              <th mat-header-cell *matHeaderCellDef> Title </th>
-              <td mat-cell *matCellDef="let element">
-                <div>{{ element.title }}</div>
-                <small class="text-muted">{{ getArtistsDisplay(element.artistsStageName) }}</small>
-              </td>
-            </ng-container>
-
-            <ng-container matColumnDef="duration">
-              <th mat-header-cell *matHeaderCellDef> <mat-icon>access_time</mat-icon> </th>
-              <td mat-cell *matCellDef="let element"> {{element.duration}} </td>
-            </ng-container>
-
-            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: displayedColumns;" (click)="viewSong(row.id)" class="clickable-row"></tr>
-        </table>
-
-        <mat-divider></mat-divider>
-
-        <div class="additional-info">
-            <div *ngIf="album.releaseDate">
-              <span>{{ album.releaseDate | date }}</span>
-            </div>
-
-            <div *ngIf="album.label">
-                <div *ngIf="album.label">
-                  <span>© {{ album.label }}</span>
-                </div>
-            </div>
+          <div class="song-duration">
+            {{ formatDuration(songAlbum.song.duration) }}
+          </div>
         </div>
-    </mat-card-content>
+      </div>
 
-  </mat-card>
+      <!-- No Songs State -->
+      <div class="no-songs" *ngIf="albumSongs.length === 0">
+        <mat-icon>music_off</mat-icon>
+        <p>No songs in this album yet.</p>
+      </div>
 
-  <mat-card *ngIf="!isLoading && !album" appearance="outlined">
-    <mat-card-content>
-      <mat-icon>error</mat-icon>
-      <h3>Album Not Found</h3>
-      <p>The requested album could not be found.</p>
-      <button mat-raised-button color="primary" (click)="onBackToAlbums()">
-        <mat-icon>arrow_back</mat-icon>
-        Back to Albums
-      </button>
-    </mat-card-content>
-  </mat-card>
+      <!-- Album Details Section -->
+      <mat-divider *ngIf="album.description || album.label || album.genre"></mat-divider>
+
+      <div class="details-section" *ngIf="album.description || album.label || album.genre">
+        <h2 class="section-title">Album Details</h2>
+        
+        <div class="detail-row" *ngIf="album.description">
+          <span class="detail-label">Description</span>
+          <span class="detail-value">{{ album.description }}</span>
+        </div>
+        
+        <div class="detail-row" *ngIf="album.genre">
+          <span class="detail-label">Genre</span>
+          <span class="detail-value">{{ album.genre }}</span>
+        </div>
+        
+        <div class="detail-row" *ngIf="album.label">
+          <span class="detail-label">Label</span>
+          <span class="detail-value">{{ album.label }}</span>
+        </div>
+        
+        <div class="detail-row" *ngIf="album.releaseDate">
+          <span class="detail-label">Release Date</span>
+          <span class="detail-value">{{ formatDate(album.releaseDate) }}</span>
+        </div>
+      </div>
+    </div>
+  </ng-container>
 </div>

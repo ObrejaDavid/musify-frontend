@@ -19,7 +19,7 @@ export interface SongDTO {
   duration?: number;
   creationDate?: string;
   artistIds?: number[];
-  albumId: number;
+  albumId?: number;
   mp3Url?: string;
   imageUrl?: string;
 }
@@ -62,15 +62,17 @@ export interface AlternativeTitlesSongDTO {
   language: (string | null)[];
 }
 
-export interface WatchAgainSongDTO {
-  id: number;
-  title: string;
-  duration: number;
-  imageUrl?: string;
+export interface SongAlbumDTO {
+  song: SongDTO;
   playCount: number;
-  lastPlayedAt: string;
-  artistName?: string;
-  albumTitle?: string;
+  albumId?: number;
+  trackNumber?: number;
+}
+
+export interface WatchAgainSongDTO {
+  songDTO: SongDTO;
+  lastPlayedAt: string; 
+  timezone?: string;
   timesPlayedByUser: number;
 }
 

@@ -6,13 +6,12 @@ import {
   AlbumDTO, 
   AlbumRequestDTO, 
   AlbumResponseDTO, 
-  AddSongToAlbumDTO,
-  AlbumSongsDTO 
+  AddSongToAlbumDTO
 } from '../models/albums.model';
 import { Observable } from 'rxjs';
 import { ApiRoutes } from '../config/route-paths';
 import { ApiConnectionService } from './api-connection.service';
-import { SongDTO } from '../models/song.model';
+import { SongAlbumDTO, SongDTO } from '../models/song.model';
 
 @Injectable({
   providedIn: 'root'
@@ -40,8 +39,8 @@ export class AlbumsService {
     return this.apiConnectionService.get<AlbumResponseDTO[]>(`${ApiRoutes.albums}/artist/${artistId}`);
   }
 
-  getAlbumSongs(albumId: number): Observable<SongDTO[]> {
-    return this.apiConnectionService.get<SongDTO[]>(`${ApiRoutes.albums}/${albumId}/songs`);
+  getAlbumSongs(albumId: number): Observable<SongAlbumDTO[]> {
+    return this.apiConnectionService.get<SongAlbumDTO[]>(`${ApiRoutes.albums}/${albumId}/songs`);
   }
 
   createAlbum(album: AlbumRequestDTO): Observable<void> {
@@ -69,6 +68,6 @@ export class AlbumsService {
   }
 
   getAlbumPhotoUrl(id: number): string {
-    return `${environment.apiUrl}${ApiRoutes.albums}/photo/${id}`;
+    return `${environment.apiUrl}/${ApiRoutes.albums}/photo/${id}`;
   }
 }
