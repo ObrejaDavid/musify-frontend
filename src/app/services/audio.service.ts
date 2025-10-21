@@ -2,7 +2,9 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { BriefSongDTO } from '../models/song.model';
 import { SongService } from './song.service';
-import { CookieService } from 'ngx-cookie-service';
+import { ApiConnectionService } from './api-connection.service';
+import { ApiRoutes } from '../config/route-paths';
+import { environment } from '../../environments/environment';
 
 export interface PlayerState {
   currentSong: BriefSongDTO | null;
@@ -37,7 +39,7 @@ export class AudioService {
 
   constructor(
     private songService: SongService,
-    private cookieService: CookieService
+    private apiConnectionService: ApiConnectionService
   ) {
 
     const savedVolume = localStorage.getItem('playerVolume');
@@ -67,27 +69,37 @@ export class AudioService {
     if (this.audio) {
       this.audio.pause();
       this.removeAudioListeners();
+      this.audio = null;
     }
 
     this.updateState({ isLoading: true, currentSong: song });
 
-    // Record play if user is authenticated
-    if (this.cookieService.check('token')) {
-      this.songService.recordPlay(song.id).subscribe({
-        next: () => console.log('Play recorded for song:', song.id),
-        error: (err) => console.error('Failed to record play:', err)
-      });
-    }
-
-    this.audio = new Audio(song.mp3Url);
-    this.audio.volume = this.playerStateSubject.value.volume;
+    const now = new Date();
+    const playedAtUtc = now.toISOString();
+    const timezone = (Intl && (Intl as any).DateTimeFormat)
+      ? (Intl as any).DateTimeFormat().resolvedOptions().timeZone
+      : undefined;
+    const mp3Url = this.songService.getStreamingUrl(song.id, playedAtUtc, timezone) || (song.mp3Url || '');
     
-    this.setupAudioListeners();
+    let endpoint = mp3Url.replace(/^https?:\/\/(localhost:7149|musify-backend.azurewebsites.net)\//, '');
 
-    this.audio.play().catch(err => {
-      console.error('Audio play error:', err);
-      this.updateState({ isLoading: false, isPlaying: false });
-    });
+    this.apiConnectionService.get<Blob>(endpoint, true, undefined, 'blob')
+      .subscribe({
+        next: (blob: Blob) => {
+          const audioUrl = URL.createObjectURL(blob);
+          this.audio = new Audio(audioUrl);
+          this.audio.volume = this.playerStateSubject.value.volume;
+          this.setupAudioListeners();
+          this.audio.play().catch(err => {
+            console.error('Audio play error:', err);
+            this.updateState({ isLoading: false, isPlaying: false });
+          });
+        },
+        error: (err) => {
+          console.error('Failed to load audio:', err);
+          this.updateState({ isLoading: false, isPlaying: false });
+        }
+      });
   }
 
   private setupAudioListeners(): void {

@@ -1,12 +1,12 @@
 <div class="song-detail-page" *ngIf="song">
   <div class="hero-section">
-    <div class="hero-background" [style.background-image]="'linear-gradient(180deg, transparent 0, rgba(0,0,0,.6) 100%), url(' + getFullImageUrl(song.imageUrl) + ')'"></div>
+    <div class="hero-background" [style.background-image]="'linear-gradient(180deg, transparent 0, rgba(0,0,0,.6) 100%), url(' + getFullImageUrlSong(song.id) + ')'"></div>
     
     <div class="hero-content">
       <div class="album-art">
         <img 
           *ngIf="song.imageUrl"
-          [src]="getFullImageUrl(song.imageUrl)" 
+          [src]="getFullImageUrlSong(song.id)" 
           [alt]="song.title"
           (error)="onImageError($event)">
         <div *ngIf="!song.imageUrl" class="placeholder-artwork">
@@ -111,7 +111,13 @@
         class="artist-card"
         (click)="viewProfile(artist.id)">
         <div class="artist-image">
-          <div class="artist-placeholder">
+          <img *ngIf="artist.imageUrl && !failedArtistImageIds.has(artist.id!)"
+               [src]="getFullImageUrlArtist(artist.id)"
+               [alt]="artist.bandName || artist.stageName || (artist.firstName + ' ' + artist.lastName)"
+               [attr.data-artist-id]="artist.id"
+               (error)="onImageError($event)">
+
+          <div *ngIf="!artist.imageUrl || failedArtistImageIds.has(artist.id!)" class="artist-placeholder">
             <svg width="64" height="64" viewBox="0 0 24 24" fill="none">
               <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             </svg>

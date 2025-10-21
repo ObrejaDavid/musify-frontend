@@ -51,10 +51,7 @@ export class NavbarComponent {
   constructor(private router: Router) {}
 
   menuItems = [
-    { label: 'Albums', route: `/${RoutePaths.home}/${RoutePaths.albums}`, icon: 'album' },
-    { label: 'Artists', route: `/${RoutePaths.home}/${RoutePaths.artists}`, icon: 'person' },
     { label: 'Playlists', route: `/${RoutePaths.home}/${RoutePaths.playlists}`, icon: 'queue_music' },
-    { label: 'Songs', route: `/${RoutePaths.home}/${RoutePaths.songs}`, icon: 'music_note' }
   ];
 
   toggleSearch(): void {

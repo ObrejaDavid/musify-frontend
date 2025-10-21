@@ -60,6 +60,7 @@ import { environment } from '../../../../environments/environment';
 export class SongDetailComponent implements OnInit, OnDestroy {
   song: BriefSongDTO | null = null;
   artistDetails: ArtistDTO[] = [];
+  failedArtistImageIds: Set<number> = new Set();
   playlists: PlaylistDto[] = [];
   selectedPlaylistId: number | null = null;
   showPlaylistDropdown = false;
@@ -160,13 +161,9 @@ export class SongDetailComponent implements OnInit, OnDestroy {
   playSong(): void {
     if (!this.song) return;
 
-    const fullMp3Url = this.song.mp3Url?.startsWith('http') 
-      ? this.song.mp3Url 
-      : `${this.baseUrl}${this.song.mp3Url?.startsWith('/') ? this.song.mp3Url.substring(1) : this.song.mp3Url}`;
-    
-    // Ensure artistsStageName is populated from artistDetails
-    // Use bandName for bands, stageName for artists, or fallback to firstName + lastName
-    const artistsStageName = this.artistDetails.length > 0 
+    const fullMp3Url = this.songService.getStreamingUrl(this.song.id);
+
+    const artistsStageName = this.artistDetails.length > 0
       ? this.artistDetails.map(artist => {
           if (artist.bandName) return artist.bandName;
           if (artist.stageName) return artist.stageName;
@@ -181,7 +178,7 @@ export class SongDetailComponent implements OnInit, OnDestroy {
       ...this.song,
       artistsStageName,
       mp3Url: fullMp3Url,
-      imageUrl: this.song.imageUrl ? this.getFullImageUrl(this.song.imageUrl) : undefined
+      imageUrl: this.songService.getSongPhotoUrl(this.song.id)
     };
 
     this.audioService.playSong(songToPlay);
@@ -206,9 +203,26 @@ export class SongDetailComponent implements OnInit, OnDestroy {
     return `${this.baseUrl}${imageUrl}`;
   }
 
+  getFullImageUrlArtist(id?: number): string {
+    if (!id) return '';
+    return this.artistService.getPhotoUrl(id);
+  }
+  
+  getFullImageUrlSong(id?: number): string {
+    if (!id) return '';
+    return this.songService.getSongPhotoUrl(id);
+  }
+
   onImageError(event: Event): void {
     const img = event.target as HTMLImageElement;
-    img.style.display = 'none';
+    if (img) {
+      img.style.display = 'none';
+    }
+    try {
+  const idAttr = img?.dataset ? img.dataset['artistId'] : undefined;
+      const id = idAttr ? Number(idAttr) : undefined;
+      if (id) this.failedArtistImageIds.add(id);
+    } catch {}
   }
 
   formatDuration(duration: number): string {

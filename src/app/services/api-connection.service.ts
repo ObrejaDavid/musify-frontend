@@ -21,7 +21,7 @@ export class ApiConnectionService {
 
 
 
-get<T>(endpoint: string, auth: boolean = false, queryParams?: Record<string, any>): Observable<T> {
+get<T>(endpoint: string, auth: boolean = false, queryParams?: Record<string, any>, responseType: 'json' | 'blob' = 'json'): Observable<T> {
   let params = new HttpParams();
 
   if (queryParams) {
@@ -35,7 +35,8 @@ get<T>(endpoint: string, auth: boolean = false, queryParams?: Record<string, any
 
   return this.http.get<T>(`${this.baseUrl}/${endpoint}`, {
     headers: auth ? this.getAuthHeaders() : undefined,
-    params: queryParams ? params : undefined
+    params: queryParams ? params : undefined,
+    responseType: responseType as any
   });
 }
 

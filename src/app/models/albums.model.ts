@@ -49,12 +49,6 @@ export interface AddSongToAlbumDTO {
   songId: number;
 }
 
-export interface AlbumSongsDTO {
-  albumId: number;
-  songId: number;
-  position: number;
-}
-
 export interface AlbumSongsDeleteDTO {
   songId: number;
   albumId: number;
@@ -80,4 +74,3 @@ export class AlbumClass implements Album {
   }
 }
 
-export type AlbumSong = AlbumSongsDTO;

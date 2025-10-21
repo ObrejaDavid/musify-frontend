@@ -1,6 +1,6 @@
 <section class="recently-played-section">
   <div class="recently-played-header">
-    <h2>Recently Played</h2>
+    <h2>Recently Played Songs</h2>
   </div>
 
   <div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
@@ -21,25 +21,26 @@
         [style.transform]="!isMobileOrTablet ? 'translateX(-' + (currentIndex * cardWidthWithGap) + 'px)' : 'none'"
         [class.mobile-carousel]="isMobileOrTablet">
         <div 
-          *ngFor="let song of recentlyPlayedSongs; let i = index" 
+          *ngFor="let watchAgainSongDTO of recentlyPlayedSongs; let i = index" 
           class="song-card"
-          (mouseenter)="hoveredSongId = song.id"
+          (mouseenter)="hoveredSongId = watchAgainSongDTO.songDTO.id"
           (mouseleave)="hoveredSongId = null">
-          
-          <div class="song-image-container" (click)="viewDetails(song.id)">
+
+          <div class="song-image-container" (click)="viewDetails(watchAgainSongDTO.songDTO.id)">
             <img 
-              [src]="getPhotoUrl(song.id)" 
-              [alt]="song.title"
+              *ngIf="watchAgainSongDTO.songDTO.imageUrl" 
+              [src]="getFullImageUrl(watchAgainSongDTO.songDTO.id)" 
+              [alt]="watchAgainSongDTO.songDTO.title"
               class="song-image"
               (error)="onImageError($event)">
-            <div *ngIf="!song.imageUrl" class="placeholder-artwork"></div>
-            
-            <div class="play-overlay" [class.visible]="hoveredSongId === song.id">
+            <div *ngIf="!watchAgainSongDTO.songDTO.imageUrl" class="placeholder-artwork"></div>
+
+            <div class="play-overlay" [class.visible]="hoveredSongId === watchAgainSongDTO.songDTO.id">
               <button 
                 class="play-button" 
-                (click)="playSong(song, $event)"
-                [class.play-button-hover]="playButtonHovered === song.id"
-                (mouseenter)="playButtonHovered = song.id"
+                (click)="playSong(watchAgainSongDTO, $event)"
+                [class.play-button-hover]="playButtonHovered === watchAgainSongDTO.songDTO.id"
+                (mouseenter)="playButtonHovered = watchAgainSongDTO.songDTO.id"
                 (mouseleave)="playButtonHovered = null">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M8 5v14l11-7z"/>
@@ -49,18 +50,24 @@
           </div>
 
           <div class="song-info">
-            <h3 class="song-title" (click)="viewDetails(song.id)">{{ song.title }}</h3>
-            <p class="song-artist" *ngIf="song.artistName">
-              {{ song.artistName }}
+            <h3 class="song-title" (click)="viewDetails(watchAgainSongDTO.songDTO.id)">{{ watchAgainSongDTO.songDTO.title }}</h3>
+            <p class="song-artist" *ngIf="watchAgainSongDTO.songDTO.artistsStageName && watchAgainSongDTO.songDTO.artistsStageName.length > 0">
+              <span *ngFor="let artist of watchAgainSongDTO.songDTO.artistsStageName; let i = index">
+                <span class="artist-link" (click)="viewArtist(watchAgainSongDTO.songDTO.artistIds![i], $event)">{{ artist }}</span>
+                <span *ngIf="i < watchAgainSongDTO.songDTO.artistsStageName!.length - 1">, </span>
+              </span>
             </p>
-            <p class="song-artist" *ngIf="!song.artistName">
+            <p class="song-artist" *ngIf="!watchAgainSongDTO.songDTO.artistsStageName || watchAgainSongDTO.songDTO.artistsStageName.length === 0">
               Unknown Artist
             </p>
-            <p class="song-meta">
-              <span class="last-played">{{ formatLastPlayed(song.lastPlayedAt) }}</span>
-              <span class="separator">•</span>
-              <span class="play-count">{{ song.timesPlayedByUser }} play{{ song.timesPlayedByUser !== 1 ? 's' : '' }}</span>
-            </p>
+              <div class="song-meta-info">
+                <span *ngIf="watchAgainSongDTO.lastPlayedAt" class="meta-label">
+                  <span class="meta-text">{{ formatLocalDate(watchAgainSongDTO.lastPlayedAt, watchAgainSongDTO.timezone) }}</span>
+                </span>
+                <span *ngIf="watchAgainSongDTO.timesPlayedByUser" class="meta-label">
+                  <span class="meta-text">Played {{ watchAgainSongDTO.timesPlayedByUser }}x</span>
+                </span>
+              </div>
           </div>
         </div>
       </div>
@@ -78,6 +85,6 @@
   </div>
 
   <ng-template #noRecentlyPlayed>
-    <p class="no-songs">No recently played songs yet. Start listening to see your history!</p>
+    <p class="no-songs">No recently played songs available.</p>
   </ng-template>
 </section>

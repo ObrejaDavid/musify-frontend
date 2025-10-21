@@ -60,7 +60,6 @@ export class GoogleAuthService {
   }
 
   private handleGoogleSignIn(response: GoogleCredentialResponse): void {
-    console.log('Google Sign-In Response:', response);
     this.googleCredentialSubject.next(response);
   }
 

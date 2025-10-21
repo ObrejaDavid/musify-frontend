@@ -15,7 +15,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatDividerModule } from '@angular/material/divider';
 import { RoutePaths } from '../../../config/route-paths';
-import { forkJoin } from 'rxjs';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 import { environment } from '../../../../environments/environment';
 
@@ -67,8 +68,18 @@ export class ArtistsProfileComponent implements OnInit {
     console.log('Loading artist profile for ID:', artistId);
     forkJoin({
       artist: this.artistService.getById(artistId),
-      songs: this.songService.getSongsByArtistId(artistId),
-      albums: this.albumsService.getArtistAlbums(artistId)
+      songs: this.songService.getSongsByArtistId(artistId).pipe(
+        catchError(err => {
+          console.warn('No songs for artist or failed to load songs:', err);
+          return of([] as SongDTO[]);
+        })
+      ),
+      albums: this.albumsService.getArtistAlbums(artistId).pipe(
+        catchError(err => {
+          console.warn('No albums for artist or failed to load albums:', err);
+          return of([] as AlbumResponseDTO[]);
+        })
+      )
     }).subscribe({
       next: (data) => {
         this.artist = data.artist;
@@ -100,11 +111,19 @@ export class ArtistsProfileComponent implements OnInit {
   }
 
 
-  getFullImageUrl(imageUrl?: string): string {
-    if (!imageUrl) return '';
-    if (imageUrl.startsWith('http')) return imageUrl;
-    // Use environment.apiUrl for relative paths
-    return `${environment.apiUrl.replace(/\/$/, '')}/${imageUrl.replace(/^\//, '')}`;
+  getFullImageUrlArtist(id?: number): string {
+    if (!id) return '';
+    return this.artistService.getPhotoUrl(id);
+  }
+
+  getFullImageUrlSong(id?: number): string {
+    if (!id) return '';
+    return this.songService.getSongPhotoUrl(id);
+  }
+
+  getFullImageUrlAlbum(id?: number): string {
+    if (!id) return '';
+    return this.albumsService.getAlbumPhotoUrl(id);
   }
 
   formatDate(dateString?: string): string {

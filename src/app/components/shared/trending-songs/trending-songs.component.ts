@@ -102,16 +102,8 @@ export class TrendingSongsComponent implements OnInit {
     }
   }
 
-  getFullImageUrl(imageUrl?: string): string {
-    if (!imageUrl) {
-      return '';
-    }
-    if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
-      return imageUrl;
-    }
-    
-    const cleanUrl = imageUrl.startsWith('/') ? imageUrl.substring(1) : imageUrl;
-    return `${this.baseUrl}${cleanUrl}`;
+  getFullImageUrl(SongId: number): string {
+    return this.songService.getSongPhotoUrl(SongId);
   }
 
   onImageError(event: Event): void {
@@ -127,14 +119,11 @@ export class TrendingSongsComponent implements OnInit {
       console.error('Song has no mp3 URL:', song);
       return;
     }
-    const fullMp3Url = song.mp3Url.startsWith('http') 
-      ? song.mp3Url 
-      : `${this.baseUrl}${song.mp3Url.startsWith('/') ? song.mp3Url.substring(1) : song.mp3Url}`;
-    
+    const fullMp3Url = this.songService.getStreamingUrl(song.id);
     const songToPlay: BriefSongDTO = {
       ...song,
       mp3Url: fullMp3Url,
-      imageUrl: song.imageUrl ? this.getFullImageUrl(song.imageUrl) : undefined
+      imageUrl: song.imageUrl ? this.getFullImageUrl(song.id) : undefined
     };
     
     this.audioService.playSong(songToPlay);
@@ -145,7 +134,7 @@ export class TrendingSongsComponent implements OnInit {
   }
 
   viewArtist(artistId: number, event: Event): void {
-    event.stopPropagation(); // Prevent triggering the song detail navigation
+    event.stopPropagation(); 
     this.router.navigate([`/${RoutePaths.home}/${RoutePaths.artists}`, artistId]);
   }
 

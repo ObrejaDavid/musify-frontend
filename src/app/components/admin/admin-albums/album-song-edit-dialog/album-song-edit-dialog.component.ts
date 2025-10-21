@@ -7,7 +7,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
-import { BriefSongDTO } from '../../../../models/song.model';
+import { BriefSongDTO, SongAlbumDTO, SongDTO } from '../../../../models/song.model';
 import { SongService } from '../../../../services/song.service';
 import { NotificationService } from '../../../../services/notification.service';
 import { ActivatedRoute } from '@angular/router';
@@ -45,10 +45,10 @@ import { NotificationMessages } from '../../../../constants/notification-message
 export class AlbumSongEditDialogComponent {
   albumId!: number;
   albumTitle: string = '';
-  songsInAlbum: BriefSongDTO[] = [];
+  songsInAlbum: SongAlbumDTO[] = [];
   newSongId: number = 0;
   error: string = '';
-  songs: BriefSongDTO[] = [];
+  songs: SongDTO[] = [];
 
   constructor(
       public dialogRef: MatDialogRef<AlbumSongEditDialogComponent>,

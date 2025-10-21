@@ -5,7 +5,6 @@ import { RegisterComponent } from '../components/auth/register/register.componen
 import { SongDetailComponent } from '../components/songs/song-detail/song-detail.component';
 import { RoutePaths } from './route-paths';
 import { ProfileComponent } from '../components/profile/profile.component';
-import { AlbumsComponent } from '../components/albums/albums.component';
 import { AlbumDetailComponent } from '../components/albums/album-detail/album-detail.component';
 import { ArtistsProfileComponent } from '../components/artists/artists-profile/artists-profile.component';
 import { SongManagerComponent } from '../components/songs/song-manager/song-manager.component';
@@ -38,7 +37,6 @@ export const routes: Routes = [
       { path: `${RoutePaths.publicProfile}/:id`, component: PublicProfileComponent },
       { path: `${RoutePaths.artists}/:id`, component: ArtistsProfileComponent },
       { path: RoutePaths.playlists, component: PlaylistsComponent },
-      { path: RoutePaths.albums, component: AlbumsComponent },
       { path: RoutePaths.search, component: SearchComponent },
       { path: `${RoutePaths.songs}/:id`, component: SongDetailComponent },
       { path: `${RoutePaths.playlists}/:id`, component: PlaylistDetailsComponent },

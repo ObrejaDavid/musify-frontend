@@ -29,7 +29,7 @@
           <div class="song-image-container" (click)="viewDetails(song.id)">
             <img 
               *ngIf="song.imageUrl" 
-              [src]="getFullImageUrl(song.imageUrl)" 
+              [src]="getFullImageUrl(song.id)" 
               [alt]="song.title"
               class="song-image"
               (error)="onImageError($event)">

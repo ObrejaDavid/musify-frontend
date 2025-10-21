@@ -1,13 +1,13 @@
-import { Component, OnInit, HostListener, OnDestroy } from '@angular/core';
+import { Component, OnInit, HostListener } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { SongService } from '../../../services/song.service';
 import { AudioService } from '../../../services/audio.service';
-import { WatchAgainSongDTO, BriefSongDTO } from '../../../models/song.model';
+import { BriefSongDTO, WatchAgainSongDTO } from '../../../models/song.model';
 import { RoutePaths } from '../../../config/route-paths';
 import { environment } from '../../../../environments/environment';
-import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-recently-played-songs',
@@ -15,12 +15,13 @@ import { Subscription } from 'rxjs';
   imports: [
     CommonModule,
     RouterModule,
-    MatCardModule
+    MatCardModule,
+    MatIconModule
   ],
   templateUrl: './recently-played-songs.component.html',
   styleUrls: ['./recently-played-songs.component.scss']
 })
-export class RecentlyPlayedSongsComponent implements OnInit, OnDestroy {
+export class RecentlyPlayedSongsComponent implements OnInit {
   recentlyPlayedSongs: WatchAgainSongDTO[] = [];
   errorMessage = '';
 
@@ -36,42 +37,54 @@ export class RecentlyPlayedSongsComponent implements OnInit, OnDestroy {
   hoveredSongId: number | null = null;
   playButtonHovered: number | null = null;
   
-  private baseUrl = environment.apiUrl;
-  private playerStateSubscription?: Subscription;
-  private lastPlayedSongId: number | null = null;
-
   constructor(
     private songService: SongService,
     private audioService: AudioService,
     private router: Router
   ) {}
 
-  ngOnInit(): void {
-    this.loadRecentlyPlayed();
+  formatLocalDate(dateString: string, timezone?: string): string {
+    if (!dateString) return '';
     
-    // Subscribe to player state changes to refresh the list when a song is played
-    this.playerStateSubscription = this.audioService.playerState$.subscribe(state => {
-      // Only refresh if a new song started playing (not the same one)
-      if (state.isPlaying && state.currentSong && state.currentSong.id !== this.lastPlayedSongId) {
-        this.lastPlayedSongId = state.currentSong.id;
-        // Delay refresh to allow backend to process the play record
-        setTimeout(() => {
-          this.loadRecentlyPlayed();
-        }, 2000); // Increased to 2 seconds
-      } else if (!state.isPlaying) {
-        this.lastPlayedSongId = null;
-      }
-    });
-  }
-
-  ngOnDestroy(): void {
-    if (this.playerStateSubscription) {
-      this.playerStateSubscription.unsubscribe();
+    let utcDateString = dateString;
+    if (!dateString.endsWith('Z') && !dateString.includes('+') && !dateString.includes('T')) {
+      utcDateString = dateString + 'Z';
+    } else if (dateString.includes('T') && !dateString.endsWith('Z') && !dateString.includes('+')) {
+      utcDateString = dateString + 'Z';
+    }
+    
+    const date = new Date(utcDateString);
+    
+    try {
+      const options: Intl.DateTimeFormatOptions = {
+        year: 'numeric',
+        month: 'short',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+        timeZone: timezone || undefined 
+      };
+      
+      let formatted = date.toLocaleString('en-US', options);
+      formatted = formatted.replace(/,/g, '');
+      return formatted.trim();
+    } catch {
+      return date.toLocaleString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      });
     }
   }
 
-  private loadRecentlyPlayed(): void {
-    this.songService.getRecentlyPlayed(10).subscribe({
+  ngOnInit(): void {
+    this.songService.getRecentlyPlayed().subscribe({
       next: songs => {
         this.recentlyPlayedSongs = songs;
         this.calculateMaxIndex();
@@ -129,15 +142,8 @@ export class RecentlyPlayedSongsComponent implements OnInit, OnDestroy {
     }
   }
 
-  getFullImageUrl(imageUrl?: string): string {
-    if (!imageUrl) {
-      return '';
-    }
-    return imageUrl;
-  }
-
-  getPhotoUrl(songId: number): string {
-    return this.songService.getPhotoUrl(songId);
+  getFullImageUrl(SongId: number): string {
+    return this.songService.getSongPhotoUrl(SongId);
   }
 
   onImageError(event: Event): void {
@@ -147,18 +153,17 @@ export class RecentlyPlayedSongsComponent implements OnInit, OnDestroy {
     }
   }
 
-  playSong(song: WatchAgainSongDTO, event: Event): void {
+  playSong(watchAgainSongDTO: WatchAgainSongDTO, event: Event): void {
     event.stopPropagation(); 
-    
-    // Convert WatchAgainSongDTO to BriefSongDTO for the audio service
+    if (!watchAgainSongDTO.songDTO.mp3Url) {
+      console.error('Song has no mp3 URL:', watchAgainSongDTO);
+      return;
+    }
+    const fullMp3Url = this.songService.getStreamingUrl(watchAgainSongDTO.songDTO.id);
     const songToPlay: BriefSongDTO = {
-      id: song.id,
-      title: song.title,
-      duration: song.duration,
-      artistsStageName: song.artistName ? [song.artistName] : undefined,
-      mp3Url: this.songService.getStreamingUrl(song.id),
-      imageUrl: this.songService.getPhotoUrl(song.id), // Use photo endpoint
-      albumId: 0 // Not provided in WatchAgainSongDTO
+      ...watchAgainSongDTO.songDTO,
+      mp3Url: fullMp3Url,
+      imageUrl: watchAgainSongDTO.songDTO.imageUrl ? this.getFullImageUrl(watchAgainSongDTO.songDTO.id) : undefined
     };
     
     this.audioService.playSong(songToPlay);
@@ -168,19 +173,24 @@ export class RecentlyPlayedSongsComponent implements OnInit, OnDestroy {
     this.router.navigate([`/${RoutePaths.home}/${RoutePaths.songs}`, id]);
   }
 
-  formatLastPlayed(lastPlayedAt: string): string {
-    const now = new Date();
-    const played = new Date(lastPlayedAt);
-    const diffMs = now.getTime() - played.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-    const diffHours = Math.floor(diffMs / 3600000);
-    const diffDays = Math.floor(diffMs / 86400000);
+  viewArtist(artistId: number, event: Event): void {
+    event.stopPropagation(); 
+    this.router.navigate([`/${RoutePaths.home}/${RoutePaths.artists}`, artistId]);
+  }
 
-    if (diffMins < 1) return 'Just now';
-    if (diffMins < 60) return `${diffMins} min ago`;
-    if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
-    if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+  getArtistsDisplay(artists?: string[]): string {
+    if (!artists || artists.length === 0) {
+      return 'Unknown Artist';
+    }
     
-    return played.toLocaleDateString();
+    if (artists.length === 1) {
+      return artists[0];
+    }
+    
+    if (artists.length === 2) {
+      return `${artists[0]} & ${artists[1]}`;
+    }
+    
+    return `${artists[0]} & ${artists.length - 1} others`;
   }
 }

@@ -65,7 +65,7 @@ export class ArtistsService {
   }
 
   getPhotoUrl(id: number): string {
-    return `${environment.apiUrl}${this.baseUrl}/photo/${id}`;
+    return `${environment.apiUrl}/${this.baseUrl}/photo/${id}`;
   }
 
   private sortArtistsAlphabetically<T extends { stageName?: string; bandName?: string; firstName?: string; lastName?: string }>(artists: T[]): T[] {
