@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -25,7 +25,7 @@ import { AuthService } from '../../../services/auth.service';
   templateUrl: './user-profile.component.html',
   styleUrls: ['./user-profile.component.scss']
 })
-export class UserProfileComponent {
+export class UserProfileComponent implements OnInit {
   @Input() user: UserReadDTO | null = null;
   routePaths = RoutePaths;
   userRole = UserRole;
@@ -36,8 +36,48 @@ export class UserProfileComponent {
     private authService: AuthService
   ) {}
 
-  logout() {
+  ngOnInit(): void {
+    const photoUrl = localStorage.getItem('googlePhotoUrl');
+    if (photoUrl) {
+      console.log('Google photo URL found:', photoUrl);
+    } else {
+      console.log('No Google photo URL in localStorage');
+    }
+  }
 
+  getInitials(): string {
+    if (!this.user) return '';
+    
+    const firstName = this.user.firstName?.charAt(0).toUpperCase() || '';
+    const lastName = this.user.lastName?.charAt(0).toUpperCase() || '';
+    
+    return firstName + lastName;
+  }
+
+  hasGooglePhoto(): boolean {
+    const photoUrl = localStorage.getItem('googlePhotoUrl');
+    return !!photoUrl;
+  }
+
+  getGooglePhotoUrl(): string | null {
+    const photoUrl = localStorage.getItem('googlePhotoUrl');
+    return photoUrl;
+  }
+
+  onPhotoError(): void {
+    console.error('Failed to load Google photo, falling back to initials');
+    localStorage.removeItem('googlePhotoUrl');
+  }
+
+  onPhotoLoad(): void {
+    console.log('Google photo loaded successfully');
+  }
+
+  isAdmin(): boolean {
+    return this.user?.role?.toLowerCase() === 'admin';
+  }
+
+  logout(): void {
     this.authService.logout();
     localStorage.clear();
     this.router.navigate([this.routePaths.login]);

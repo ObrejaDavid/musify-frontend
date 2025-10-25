@@ -1,4 +1,3 @@
-// Song entity (matches backend Domain.Entities.Song)
 export interface Song {
   id: number;
   title: string;
@@ -11,7 +10,6 @@ export interface Song {
   trackNumber?: number;
 }
 
-// Song DTO (matches backend SongDTO)
 export interface SongDTO {
   id: number;
   title: string;

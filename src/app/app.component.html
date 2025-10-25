@@ -1,4 +1,9 @@
 <div class="app-container">
   <router-outlet></router-outlet>
   <app-playbar></app-playbar>
+  
+  <div class="queue-overlay" *ngIf="isQueueOpen" (click)="closeQueue()"></div>
+  <div class="queue-panel-container" [class.open]="isQueueOpen">
+    <app-queue-panel></app-queue-panel>
+  </div>
 </div>

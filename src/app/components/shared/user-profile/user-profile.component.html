@@ -1,34 +1,86 @@
 <ng-container *ngIf="user">
-  <button mat-icon-button [matMenuTriggerFor]="menu">
-    <mat-icon>account_circle</mat-icon>
+  <button 
+    mat-icon-button 
+    [matMenuTriggerFor]="menu" 
+    class="profile-trigger-button"
+    aria-label="User profile menu">
+    <div class="profile-avatar" [class.has-photo]="hasGooglePhoto()">
+      <img 
+        *ngIf="hasGooglePhoto()" 
+        [src]="getGooglePhotoUrl()" 
+        [alt]="user.firstName + ' ' + user.lastName"
+        class="avatar-photo"
+        referrerpolicy="no-referrer"
+        crossorigin="anonymous"
+        (error)="onPhotoError()"
+        (load)="onPhotoLoad()">
+      <span *ngIf="!hasGooglePhoto()" class="avatar-initials">{{ getInitials() }}</span>
+    </div>
   </button>
 
-  <mat-menu #menu="matMenu" panelClass="profile-menu">
-    <div>
-      <p><strong>{{ user.firstName }} {{ user.lastName }}</strong></p>
-      <p>{{ user.email }}</p>
+  <mat-menu #menu="matMenu" class="modern-profile-menu" xPosition="before">
+    <div class="profile-menu-header" (click)="$event.stopPropagation()">
+      <div class="profile-avatar-large" [class.has-photo]="hasGooglePhoto()">
+        <img 
+          *ngIf="hasGooglePhoto()" 
+          [src]="getGooglePhotoUrl()" 
+          [alt]="user.firstName + ' ' + user.lastName"
+          class="avatar-photo-large"
+          referrerpolicy="no-referrer"
+          crossorigin="anonymous"
+          (error)="onPhotoError()"
+          (load)="onPhotoLoad()">
+        <span *ngIf="!hasGooglePhoto()" class="avatar-initials-large">{{ getInitials() }}</span>
+      </div>
+      <div class="user-info">
+        <h3 class="user-name">{{ user.firstName }} {{ user.lastName }}</h3>
+        <p class="user-email">{{ user.email }}</p>
+        <span class="user-role-badge" [class.admin]="isAdmin()">
+          <mat-icon>{{ isAdmin() ? 'admin_panel_settings' : 'person' }}</mat-icon>
+          {{ user.role }}
+        </span>
+      </div>
     </div>
 
     <mat-divider></mat-divider>
 
-    <button mat-menu-item [routerLink]="['/', routePaths.profile]">
-      <mat-icon>person</mat-icon>
-      <span>Profile</span>
-    </button>
+    <div class="menu-items-container">
+      <button mat-menu-item [routerLink]="['/', routePaths.profile]" class="profile-menu-item">
+        <div class="menu-item-content">
+          <mat-icon>person_outline</mat-icon>
+          <span>View Profile</span>
+        </div>
+        <mat-icon class="chevron">chevron_right</mat-icon>
+      </button>
 
-    <button *ngIf="user?.role?.toLowerCase() === 'admin'" mat-menu-item [routerLink]="['/', routePaths.admin]">
-      <mat-icon>admin_panel_settings</mat-icon>
-      <span>Admin</span>
-    </button>
+      <button 
+        *ngIf="isAdmin()" 
+        mat-menu-item 
+        [routerLink]="['/', routePaths.admin]" 
+        class="profile-menu-item admin-item">
+        <div class="menu-item-content">
+          <mat-icon>admin_panel_settings</mat-icon>
+          <span>Admin Dashboard</span>
+        </div>
+        <mat-icon class="chevron">chevron_right</mat-icon>
+      </button>
 
-    <button mat-menu-item [routerLink]="['/', routePaths.changePassword]">
-      <mat-icon>vpn_key</mat-icon>
-      <span>Change Password</span>
-    </button>
+      <button mat-menu-item [routerLink]="['/', routePaths.changePassword]" class="profile-menu-item">
+        <div class="menu-item-content">
+          <mat-icon>lock_outline</mat-icon>
+          <span>Change Password</span>
+        </div>
+        <mat-icon class="chevron">chevron_right</mat-icon>
+      </button>
+    </div>
 
-    <button mat-menu-item (click)="logout()">
-      <mat-icon>logout</mat-icon>
-      <span>Logout</span>
+    <mat-divider></mat-divider>
+
+    <button mat-menu-item (click)="logout()" class="profile-menu-item logout-item">
+      <div class="menu-item-content">
+        <mat-icon>logout</mat-icon>
+        <span>Logout</span>
+      </div>
     </button>
   </mat-menu>
 </ng-container>

@@ -1,0 +1,54 @@
+<div *ngIf="isOpen" class="modal-overlay" (click)="onOverlayClick($event)">
+  <div class="modal-dialog danger" (click)="$event.stopPropagation()">
+    <div class="dialog-header">
+      <div class="warning-icon-wrapper">
+        <mat-icon class="warning-icon">warning</mat-icon>
+      </div>
+      <h2>Delete Your Account?</h2>
+      <p class="subtitle">This action cannot be undone</p>
+    </div>
+
+    <div class="dialog-body">
+      <div class="danger-message">
+        <mat-icon>error</mat-icon>
+        <p>You are about to <strong>permanently delete</strong> your account. This is irreversible!</p>
+      </div>
+
+      <div class="consequences-list">
+        <h3>What will happen:</h3>
+        <div class="consequence-item">
+          <mat-icon>block</mat-icon>
+          <p>Your account will be permanently deactivated</p>
+        </div>
+        <div class="consequence-item">
+          <mat-icon>playlist_remove</mat-icon>
+          <p>All your playlists and saved songs will be deleted</p>
+        </div>
+        <div class="consequence-item">
+          <mat-icon>history</mat-icon>
+          <p>Your listening history will be permanently erased</p>
+        </div>
+        <div class="consequence-item">
+          <mat-icon>person_off</mat-icon>
+          <p>Your profile and personal data will be removed</p>
+        </div>
+      </div>
+
+      <div class="final-warning">
+        <mat-icon>priority_high</mat-icon>
+        <p><strong>Warning:</strong> There is no way to recover your account after deletion. If you're having issues, consider contacting support instead.</p>
+      </div>
+    </div>
+
+    <div class="dialog-actions">
+      <button mat-stroked-button (click)="onCancel()" class="cancel-btn">
+        <mat-icon>close</mat-icon>
+        Cancel, Keep My Account
+      </button>
+      <button mat-raised-button (click)="onConfirmDelete()" class="delete-btn">
+        <mat-icon>delete_forever</mat-icon>
+        Yes, Delete Permanently
+      </button>
+    </div>
+  </div>
+</div>

@@ -125,14 +125,20 @@
         justify-content: center;
         border-radius: 50%;
         transition: all 0.2s ease;
+        position: relative;
 
-        &:hover {
+        &:hover:not(:disabled) {
           color: var(--primary-text);
           transform: scale(1.06);
         }
 
-        &:active {
+        &:active:not(:disabled) {
           transform: scale(0.96);
+        }
+
+        &:disabled {
+          opacity: 0.3;
+          cursor: not-allowed;
         }
 
         svg {
@@ -154,6 +160,57 @@
           svg {
             width: 20px;
             height: 20px;
+          }
+        }
+
+        &.shuffle-btn {
+          &.active {
+            color: var(--main-accent);
+            
+            &::after {
+              content: '';
+              position: absolute;
+              bottom: 2px;
+              left: 50%;
+              transform: translateX(-50%);
+              width: 4px;
+              height: 4px;
+              background: var(--main-accent);
+              border-radius: 50%;
+            }
+          }
+        }
+
+        &.repeat-btn {
+          &.active {
+            color: var(--main-accent);
+            
+            &:not(.repeat-one)::after {
+              content: '';
+              position: absolute;
+              bottom: 2px;
+              left: 50%;
+              transform: translateX(-50%);
+              width: 4px;
+              height: 4px;
+              background: var(--main-accent);
+              border-radius: 50%;
+            }
+          }
+
+          .repeat-one-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 8px;
+            font-weight: 700;
+            color: var(--main-accent);
+            pointer-events: none;
+          }
+
+          &.repeat-one svg {
+            opacity: 0.3;
           }
         }
       }
@@ -304,6 +361,34 @@
           &:hover {
             color: var(--main-accent);
             background: rgba(255, 76, 96, 0.15);
+          }
+        }
+      }
+
+      &.queue-btn {
+        position: relative;
+
+        .queue-count {
+          position: absolute;
+          top: 2px;
+          right: 2px;
+          background: var(--main-accent);
+          color: var(--primary-text);
+          font-size: 9px;
+          font-weight: 700;
+          padding: 2px 4px;
+          border-radius: 8px;
+          min-width: 16px;
+          text-align: center;
+          line-height: 1;
+        }
+
+        &.has-queue {
+          color: var(--main-accent);
+
+          &:hover {
+            color: var(--main-accent);
+            background: rgba(108, 92, 231, 0.15);
           }
         }
       }

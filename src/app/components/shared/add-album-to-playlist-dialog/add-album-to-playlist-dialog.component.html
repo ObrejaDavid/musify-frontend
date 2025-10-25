@@ -1,0 +1,43 @@
+<div class="dialog-container">
+  <div class="dialog-header">
+    <mat-icon class="dialog-icon">playlist_add</mat-icon>
+    <h2 class="dialog-title">Add Album to Playlist</h2>
+  </div>
+
+  <mat-dialog-content class="dialog-content">
+    <div class="album-info">
+      <mat-icon>album</mat-icon>
+      <span>{{ data.albumTitle }}</span>
+    </div>
+
+    <div *ngIf="isLoading" class="loading-state">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>Loading playlists...</p>
+    </div>
+
+    <div *ngIf="errorMessage && !isLoading" class="error-state">
+      <mat-icon>error_outline</mat-icon>
+      <p>{{ errorMessage }}</p>
+    </div>
+
+    <mat-list *ngIf="!isLoading && !errorMessage && playlists.length > 0">
+      <mat-list-item *ngFor="let playlist of playlists" (click)="addToPlaylist(playlist.id)" class="playlist-item">
+        <mat-icon matListItemIcon>queue_music</mat-icon>
+        <div matListItemTitle>{{ playlist.name }}</div>
+        <div matListItemLine>{{ playlist.type }}</div>
+        <button mat-icon-button matListItemMeta (click)="addToPlaylist(playlist.id); $event.stopPropagation()">
+          <mat-icon>add</mat-icon>
+        </button>
+      </mat-list-item>
+    </mat-list>
+
+    <div *ngIf="!isLoading && !errorMessage && playlists.length === 0" class="empty-state">
+      <mat-icon>queue_music</mat-icon>
+      <p>No playlists available. Create a playlist first!</p>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="dialog-actions">
+    <button mat-button class="cancel-btn" (click)="cancel()">Cancel</button>
+  </mat-dialog-actions>
+</div>

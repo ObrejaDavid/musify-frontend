@@ -106,7 +106,6 @@ export class UpdateProfileComponent implements OnInit {
 
     this.userService.update(updateDto).subscribe({
       next: () => {
-        // Refresh user data
         this.userService.getById(this.user.id).subscribe(updatedUser => {
           if (updatedUser) {
             this.originalUser = updatedUser;

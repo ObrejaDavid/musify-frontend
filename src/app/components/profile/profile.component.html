@@ -1,32 +1,110 @@
-<div class="profile-container">
-  <app-back-button [label]="'Back to Homepage'" [route]="['/' + routePaths.home]"></app-back-button>
+<div class="profile-page">
+  <button class="back-button" mat-icon-button routerLink="/home">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
 
-  <mat-card *ngIf="user">
-    <mat-card-header>
-      <mat-icon>account_circle</mat-icon>
-      <div>
-        <mat-card-title>
-          {{ user.firstName }} {{ user.lastName }}
-        </mat-card-title>
-        <mat-card-subtitle>
-          {{ user.email }}
-        </mat-card-subtitle>
+  <div *ngIf="!user" class="loading-state">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>Loading profile...</p>
+  </div>
+
+  <div *ngIf="user" class="profile-content">
+    <div class="profile-header">
+      <div class="profile-avatar">
+        <div class="avatar-circle" [class.has-photo]="hasGooglePhoto()">
+          <img *ngIf="hasGooglePhoto()" [src]="getGooglePhotoUrl()" alt="Profile Photo" class="avatar-image" />
+          <span *ngIf="!hasGooglePhoto()" class="avatar-initials">{{ getInitials() }}</span>
+        </div>
+        <div class="avatar-badge">
+          <mat-icon>verified</mat-icon>
+        </div>
       </div>
-    </mat-card-header>
 
-  <mat-card-content>
-    <p><strong>Role:</strong> {{ getRoleLabel(user.role) }}</p>
-    <p><strong>Country:</strong> {{ user.country }}</p>
-  </mat-card-content>
+      <div class="profile-info">
+        <h1 class="profile-name">{{ user.firstName }} {{ user.lastName }}</h1>
+        <p class="profile-email">{{ user.email }}</p>
+        <div class="profile-badge" [class.admin-badge]="user.role === 'Admin'">
+          <mat-icon>{{ user.role === 'Admin' ? 'admin_panel_settings' : 'person' }}</mat-icon>
+          <span>{{ getRoleLabel(user.role) }}</span>
+        </div>
+      </div>
+    </div>
 
-    <app-update-profile
-      [currentUser]="user"
-      (dialogOpen)="onUpdateDialogOpen()"
-      (dialogClose)="onUpdateDialogClose()"
-      (profileUpdated)="onProfileUpdated($event)"
-    ></app-update-profile>
-    <app-delete-account
-      [disabled]="isUpdateDialogOpen"
-    ></app-delete-account>
-  </mat-card>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <mat-icon>location_on</mat-icon>
+        <div class="stat-info">
+          <span class="stat-label">Country</span>
+          <span class="stat-value">{{ user.country }}</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <mat-icon>{{ user.isActive ? 'check_circle' : 'cancel' }}</mat-icon>
+        <div class="stat-info">
+          <span class="stat-label">Account Status</span>
+          <span class="stat-value" [class.active]="user.isActive" [class.inactive]="!user.isActive">
+            {{ user.isActive ? 'Active' : 'Inactive' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions-section">
+      <h2 class="section-title">Account Settings</h2>
+
+      <div class="action-cards">
+        <div class="action-card" (click)="openEditModal()">
+          <div class="action-icon edit-icon">
+            <mat-icon>edit</mat-icon>
+          </div>
+          <div class="action-content">
+            <h3>Edit Profile</h3>
+            <p>Update your personal information and details</p>
+          </div>
+          <button mat-icon-button class="action-button">
+            <mat-icon>arrow_forward</mat-icon>
+          </button>
+        </div>
+
+        <div class="action-card" (click)="navigateToChangePassword()">
+          <div class="action-icon password-icon">
+            <mat-icon>lock_reset</mat-icon>
+          </div>
+          <div class="action-content">
+            <h3>Change Password</h3>
+            <p>Update your password to keep your account secure</p>
+          </div>
+          <button mat-icon-button class="action-button">
+            <mat-icon>arrow_forward</mat-icon>
+          </button>
+        </div>
+
+        <div class="action-card danger-card" (click)="openDeleteModal()">
+          <div class="action-icon danger-icon">
+            <mat-icon>delete_forever</mat-icon>
+          </div>
+          <div class="action-content">
+            <h3>Delete Account</h3>
+            <p>Permanently delete your account and all data</p>
+          </div>
+          <button mat-icon-button class="action-button">
+            <mat-icon>arrow_forward</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <app-edit-profile-modal
+    [isOpen]="isEditModalOpen"
+    [currentUser]="user"
+    (close)="closeEditModal()"
+    (profileUpdated)="onProfileUpdated($event)">
+  </app-edit-profile-modal>
+
+  <app-delete-account-modal
+    [isOpen]="isDeleteModalOpen"
+    (close)="closeDeleteModal()">
+  </app-delete-account-modal>
 </div>

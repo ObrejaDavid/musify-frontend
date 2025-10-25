@@ -1,0 +1,55 @@
+<div *ngIf="isOpen" class="modal-overlay" (click)="onOverlayClick($event)">
+  <div class="modal-dialog" (click)="$event.stopPropagation()">
+    <div class="dialog-header">
+      <div class="header-icon">
+        <mat-icon>person_outline</mat-icon>
+      </div>
+      <h2>Edit Profile</h2>
+      <p class="subtitle">Update your personal information</p>
+    </div>
+
+    <form (ngSubmit)="onSave()" class="dialog-body">
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>First Name</mat-label>
+          <mat-icon matPrefix class="input-icon">person</mat-icon>
+          <input matInput [(ngModel)]="user.firstName" name="firstName" required />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Last Name</mat-label>
+          <mat-icon matPrefix class="input-icon">person</mat-icon>
+          <input matInput [(ngModel)]="user.lastName" name="lastName" required />
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline" class="form-field full-width">
+        <mat-label>Email Address</mat-label>
+        <mat-icon matPrefix class="input-icon">email</mat-icon>
+        <input matInput type="email" [(ngModel)]="user.email" name="email" required />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="form-field full-width">
+        <mat-label>Country</mat-label>
+        <mat-icon matPrefix class="input-icon">location_on</mat-icon>
+        <input matInput [(ngModel)]="user.country" name="country" />
+      </mat-form-field>
+
+      <div class="info-box">
+        <mat-icon>info</mat-icon>
+        <p>Your changes will be saved immediately and reflected across the application.</p>
+      </div>
+
+      <div class="dialog-actions">
+        <button mat-stroked-button type="button" (click)="onCancel()" class="cancel-btn">
+          <mat-icon>close</mat-icon>
+          Cancel
+        </button>
+        <button mat-raised-button type="submit" class="save-btn">
+          <mat-icon>check</mat-icon>
+          Save Changes
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

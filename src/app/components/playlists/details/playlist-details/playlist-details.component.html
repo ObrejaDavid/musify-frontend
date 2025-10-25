@@ -1,152 +1,109 @@
-<div class="playlist-detail-page">
-  <!-- Loading State -->
+﻿<div class="playlist-detail-page">
   <div *ngIf="isLoading" class="loading-state">
     <mat-spinner diameter="40"></mat-spinner>
-    <p>Loading playlist...</p>
+    <p>Loading playlist details...</p>
   </div>
 
-  <!-- Error State -->
   <div *ngIf="errorMessage && !isLoading" class="error-state">
     <mat-icon>error_outline</mat-icon>
     <h2>{{ errorMessage }}</h2>
-    <button mat-raised-button (click)="goBack()">
-      <mat-icon>arrow_back</mat-icon>
-      Back to Playlists
-    </button>
   </div>
 
-  <!-- Playlist Detail Content -->
   <ng-container *ngIf="playlist && !isLoading">
-    <!-- Hero Section -->
     <div class="hero-section">
-      <div class="hero-background" 
-        [style.background]="'linear-gradient(135deg, var(--main-accent) 0%, var(--secondary-accent) 100%)'">
-      </div>
+      <div class="hero-background"></div>
 
       <div class="hero-content">
-        <!-- Playlist Cover -->
         <div class="playlist-cover">
-          <div class="playlist-cover-placeholder">
-            <mat-icon>library_music</mat-icon>
+          <div class="placeholder-cover">
+            <mat-icon>queue_music</mat-icon>
           </div>
         </div>
 
-        <!-- Playlist Info -->
         <div class="playlist-info">
-          <span class="playlist-type-badge">
-            <mat-icon>{{ playlist.type === 'private' ? 'lock' : 'public' }}</mat-icon>
-            {{ playlist.type }}
-          </span>
+          <div class="playlist-type">PLAYLIST</div>
           <h1 class="playlist-title">{{ playlist.name }}</h1>
-          <div class="playlist-meta">
-            <span class="meta-item">By {{ getOwnerName() }}</span>
-            <span class="meta-separator">•</span>
-            <span class="meta-item">{{ playlistSongs.length }} songs</span>
-            <span class="meta-separator" *ngIf="playlistSongs.length > 0">•</span>
-            <span class="meta-item" *ngIf="playlistSongs.length > 0">{{ getTotalDuration() }}</span>
+          
+          <div class="playlist-metadata">
+            <span class="owner-name">{{ getOwnerName() }}</span>
+            <span class="separator"></span>
+            <span>{{ playlistSongs.length }} songs</span>
+            <span class="separator"></span>
+            <span>{{ getTotalDuration() }}</span>
+          </div>
+
+          <div class="playlist-stats">
+            <span>{{ playlist.type === 'private' ? 'Private' : 'Public' }}</span>
           </div>
         </div>
       </div>
-
-      <!-- Back Button -->
-      <button class="back-button" mat-icon-button (click)="goBack()">
-        <mat-icon>arrow_back</mat-icon>
-      </button>
     </div>
 
-    <!-- Controls Section -->
     <div class="controls-section" *ngIf="playlistSongs.length > 0">
       <button class="play-button" (click)="playPlaylist()">
-        <mat-icon>play_circle_filled</mat-icon>
-        <span>Play</span>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+          <path d="M8 5v14l11-7z" fill="currentColor"/>
+        </svg>
       </button>
     </div>
 
-    <!-- Songs Section -->
     <div class="content-section">
       <div class="songs-list" *ngIf="playlistSongs.length > 0">
         <div class="songs-header">
-          <span class="header-number">#</span>
-          <span class="header-title">Title</span>
-          <span class="header-album">Album</span>
-          <span class="header-date">Date Added</span>
-          <span class="header-duration">
+          <div class="header-number">#</div>
+          <div class="header-title">Title</div>
+          <div class="header-album">Album</div>
+          <div class="header-duration">
             <mat-icon>schedule</mat-icon>
-          </span>
-          <span class="header-actions" *ngIf="isOwner()"></span>
+          </div>
         </div>
 
-        <div 
-          *ngFor="let song of playlistSongs; let i = index" 
+        <mat-divider></mat-divider>
+
+        <div *ngFor="let songData of playlistSongs; let i = index" 
           class="song-row"
-          (click)="viewSongDetails(song.songId)">
+          (click)="viewSongDetails(songData.songDTO.id, $event)">
           
-          <span class="song-number">
-            <span class="number-text">{{ i + 1 }}</span>
-            <button 
-              mat-icon-button 
-              class="play-icon-button"
-              (click)="playSong(song, $event)">
+          <div class="song-number">
+            <span class="number">{{ i + 1 }}</span>
+            <button class="play-icon" (click)="playSong(songData, $event)">
               <mat-icon>play_arrow</mat-icon>
             </button>
-          </span>
+          </div>
 
-          <span class="song-title-cell">
-            <div class="song-artwork" *ngIf="song.imageUrl">
-              <img 
-                [src]="getFullImageUrlSong(song)" 
-                [alt]="song.title"
+          <div class="song-details">
+            <div class="song-image">
+              <img [src]="getFullImageUrl(songData.songDTO.id)" 
+                [alt]="songData.songDTO.title"
                 (error)="onImageError($event)">
-            </div>
-            <div class="song-artwork-placeholder" *ngIf="!song.imageUrl">
-              <mat-icon>music_note</mat-icon>
-            </div>
-            <div class="song-info">
-              <div class="song-name">{{ song.title }}</div>
-              <div class="song-artists">
-                <ng-container *ngFor="let artistName of song.artistNames; let first = first; let last = last">
-                  <span class="artist-link">{{ artistName }}</span>
-                  <span *ngIf="!last" class="artist-separator">, </span>
-                </ng-container>
+              <div class="placeholder-image" style="display: none;">
+                <mat-icon>music_note</mat-icon>
               </div>
             </div>
-          </span>
+            <div class="song-info">
+              <div class="song-title">{{ songData.songDTO.title }}</div>
+              <div class="song-artists" *ngIf="songData.songDTO.artistsStageName && songData.songDTO.artistIds && songData.songDTO.artistsStageName.length > 0">
+                <span *ngFor="let artistName of songData.songDTO.artistsStageName; let j = index">
+                  <span class="artist-link" (click)="viewArtistProfile(songData.songDTO.artistIds![j], $event)">
+                    {{ artistName }}
+                  </span>
+                  <span *ngIf="j < songData.songDTO.artistsStageName!.length - 1">, </span>
+                </span>
+              </div>
+            </div>
+          </div>
 
-          <span class="song-album">
-            <span 
-              *ngIf="song.albumTitle" 
-              class="album-link"
-              (click)="viewAlbumDetails(song.albumId!, $event)">
-              {{ song.albumTitle }}
+          <div class="song-album">
+            <span *ngIf="songData.albumName" class="album-link" (click)="viewAlbumDetails(songData.albumId, $event)">
+              {{ songData.albumName }}
             </span>
-            <span *ngIf="!song.albumTitle" class="no-album">—</span>
-          </span>
+            <span *ngIf="!songData.albumName" class="no-album">-</span>
+          </div>
 
-          <span class="song-date">
-            {{ formatDate(song.releaseDate) }}
-          </span>
-
-          <span class="song-duration">
-            {{ formatDuration(song.duration) }}
-          </span>
-
-          <span class="song-actions" *ngIf="isOwner()">
-            <button 
-              mat-icon-button 
-              color="warn"
-              (click)="removeSong(song, $event)"
-              matTooltip="Remove from playlist">
-              <mat-icon>delete</mat-icon>
-            </button>
-          </span>
+          <div class="song-duration">
+            {{ formatDuration(songData.songDTO.duration) }}
+          </div>
         </div>
-      </div>
-
-      <!-- No Songs State -->
-      <div class="no-songs" *ngIf="playlistSongs.length === 0">
-        <mat-icon>queue_music</mat-icon>
-        <h2>No songs in this playlist</h2>
-        <p>Add songs to get started</p>
       </div>
     </div>
   </ng-container>

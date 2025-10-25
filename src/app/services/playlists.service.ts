@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ApiConnectionService } from '../services/api-connection.service';
-import { Observable, catchError, of } from 'rxjs';
+import { Observable, catchError, of, throwError } from 'rxjs';
 import { 
   PlaylistDTO,
   PlaylistCreateDTO,
@@ -8,23 +8,13 @@ import {
   PlaylistSongDTO,
   PlaylistAlbumDTO,
   PlaylistUserDTO,
-  ReorderSongsDTO
+  ReorderSongsDTO,
+  SongDataForPlaylistDTO
 } from '../models/playlists.model';
 import { environment } from '../../environments/environment';
 import { ApiRoutes } from '../config/route-paths';
 import { NotificationService } from './notification.service';
 import { NotificationMessages } from '../constants/notification-messages';
-
-export interface PlaylistSongInPlaylist {
-  songId: number;
-  position: number;
-  songTitle?: string;
-}
-
-export interface PlaylistAlbumInPlaylist {
-  id: number;
-  title?: string;
-}
 
 @Injectable({
   providedIn: 'root'
@@ -68,15 +58,11 @@ export class PlaylistService {
   }
 
   getPrivatePlaylists(): Observable<PlaylistDTO[]> {
-    return this.apiConnection.get<PlaylistDTO[]>(`${ApiRoutes.playlists}/private`);
+    return this.apiConnection.get<PlaylistDTO[]>(`${ApiRoutes.playlists}/private`, true);
   }
 
   getPublicPlaylists(): Observable<PlaylistDTO[]> {
-    return this.apiConnection.get<PlaylistDTO[]>(`${ApiRoutes.playlists}/public`);
-  }
-
-  getFollowedPlaylists(userId: number): Observable<PlaylistDTO[]> {
-    return this.apiConnection.get<PlaylistDTO[]>(`${ApiRoutes.playlists}/followed/${userId}`);
+    return this.apiConnection.get<PlaylistDTO[]>(`${ApiRoutes.playlists}/public`, true);
   }
 
   updatePlaylistSongsOrder(playlistId: number, songIdsInOrder: number[]): Observable<void> {
@@ -84,58 +70,25 @@ export class PlaylistService {
     return this.apiConnection.put<void>(`${ApiRoutes.playlists}/${playlistId}/songs-order`, dto, true);
   }
 
-  followPlaylist(playlistId: number, userId: number): Observable<void> {
-    const dto: PlaylistUserDTO = { playlistId, userId };
-    return this.apiConnection.post<void>(`${ApiRoutes.playlists}/follow`, dto, true).pipe(
-      catchError((error) => {
-        this.notification.error(NotificationMessages.playlist.followError);
-        return of();
-      })
-    );
-  }
-
-  unfollowPlaylist(playlistId: number, userId: number): Observable<void> {
-    const dto: PlaylistUserDTO = { playlistId, userId };
-    return this.apiConnection.post<void>(`${ApiRoutes.playlists}/unfollow`, dto, true).pipe(
-      catchError((error) => {
-        this.notification.error(NotificationMessages.playlist.unfollowError);
-        return of();
-      })
-    );
-  }
-
   addAlbumToPlaylist(playlistId: number, albumId: number): Observable<void> {
     return this.apiConnection.post<void>(`${ApiRoutes.playlists}/${playlistId}/albums/${albumId}`, {}, true).pipe(
       catchError((error) => {
         if (error.status === 400) {
-          alert(error.error?.error || 'Failed to add album to playlist');
+          this.notification.error(error.error?.error || 'Failed to add album to playlist');
+        } else {
+          this.notification.error('Failed to add album to playlist');
         }
-        return of();
+        return throwError(() => error);
       })
     );
   }
 
-  removeAlbumFromPlaylist(playlistId: number, albumId: number): Observable<void> {
-    return this.apiConnection.delete<void>(`${ApiRoutes.playlists}/${playlistId}/albums/${albumId}`, true).pipe(
-      catchError((error) => {
-        if (error.status === 400) {
-          alert(error.error?.error || 'Failed to remove album from playlist');
-        }
-        return of();
-      })
-    );
+  getSongsInPlaylist(playlistId: number): Observable<SongDataForPlaylistDTO[]> {
+    return this.apiConnection.get<SongDataForPlaylistDTO[]>(`${ApiRoutes.playlists}/${playlistId}/songs`);
   }
 
   searchPlaylistsByName(name: string): Observable<PlaylistDTO[]> {
     return this.apiConnection.get<PlaylistDTO[]>(`${ApiRoutes.playlists}/search`, false, { name });
-  }
-
-  getSongsInPlaylist(playlistId: number): Observable<PlaylistSongInPlaylist[]> {
-    return this.apiConnection.get<PlaylistSongInPlaylist[]>(`${ApiRoutes.playlists}/${playlistId}/songs`, true);
-  }
-
-  getAlbumsInPlaylist(playlistId: number): Observable<PlaylistAlbumInPlaylist[]> {
-    return this.apiConnection.get<PlaylistAlbumInPlaylist[]>(`${ApiRoutes.playlists}/${playlistId}/albums`, true);
   }
 
   updatePlaylistName(id: number, newName: string): Observable<void> {

@@ -65,6 +65,10 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
       next: (response: GoogleCredentialResponse) => {
         const decodedToken = this.googleAuthService.decodeJwtToken(response.credential);
         if (decodedToken) {
+          if (decodedToken.picture) {
+            localStorage.setItem('googlePhotoUrl', decodedToken.picture);
+          }
+          
           this.authService.loginWithGoogle(response.credential).subscribe({
             next: (authResponse: AuthResponse) => {
               this.googleAuthService.setLoading(false);
@@ -117,6 +121,7 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
         this.authService.setLoading(false);
         this.cookieService.set('token', res.token, 7);
         this.error = null;
+        localStorage.removeItem('googlePhotoUrl');
         this.notification.success(NotificationMessages.auth.loginSuccess);
         this.router.navigate([`/${RoutePaths.home}`]);
       },
@@ -132,6 +137,12 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
     console.log('Handling Google Sign-In:', response);
     const userInfo = this.googleAuthService.decodeJwtToken(response.credential);
     console.log('User info from Google:', userInfo);
+    
+    if (userInfo && userInfo.picture) {
+      localStorage.setItem('googlePhotoUrl', userInfo.picture);
+      console.log('Stored Google photo URL:', userInfo.picture);
+    }
+    
     this.loginWithGoogleRetry(response.credential, 1);
   }
 
@@ -158,6 +169,7 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
           }, attempt * 1000);
         } else {
           this.error = err.error?.message || err.error || 'Google Sign-In failed.';
+          localStorage.removeItem('googlePhotoUrl');
           if (attempt >= maxAttempts) {
             this.notification.error(`Google Sign-In failed after ${maxAttempts} attempts. Please try again.`);
           } else {

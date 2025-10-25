@@ -1,114 +1,287 @@
-<div *ngIf="query" class="search-container">
-  <h2>Search Results for "{{ query }}":</h2>
-
-  <ng-container *ngIf="hasResults(); else noResults">
-    <div *ngIf="songs.items.length">
-      <h2 class="section-title">Songs</h2>
-      <div class="carousel">
-        <mat-card class="media-card" *ngFor="let song of songs.paginatedItems" (click)="viewSong(song.id!)">
-          <div class="placeholder-artwork icon-song"></div>
-          <mat-card-content>
-            <mat-card-title>{{ song.title }}</mat-card-title>
-            <mat-card-subtitle>
-              <span *ngFor="let artist of song.artistsStageName; let i = index">
-                <span class="artist-link" (click)="viewArtist(song.artistIds![i], $event)">{{ artist }}</span>
-                <span *ngIf="i < song.artistsStageName!.length - 1">, </span>
-              </span>
-            </mat-card-subtitle>
-          </mat-card-content>
-        </mat-card>
-      </div>
-      <div class="pagination">
-        <button mat-button (click)="songs.prevPage()">←</button>
-          <span>{{ songs.currentPage }}/{{ songs.totalPages }}</span>
-        <button mat-button (click)="songs.nextPage()">→</button>
+<div class="search-page">
+  <div class="search-header" *ngIf="query">
+    <div class="header-content">
+      <mat-icon class="search-icon">search</mat-icon>
+      <div class="header-text">
+        <h1>Search Results</h1>
+        <p class="search-query">for "{{ query }}"</p>
       </div>
     </div>
-
-
-
-    <div *ngIf="albums.items.length">
-      <h2 class="section-title">Albums</h2>
-      <div class="carousel">
-        <mat-card class="media-card" *ngFor="let album of albums.paginatedItems" (click)="viewAlbum(album.id!)">
-          <div class="placeholder-artwork icon-album"></div>
-          <mat-card-content>
-            <mat-card-title>{{ album.title }}</mat-card-title>
-          </mat-card-content>
-        </mat-card>
-      </div>
-      <div class="pagination">
-        <button mat-button (click)="albums.prevPage()">←</button>
-          <span>{{ albums.currentPage }}/{{ albums.totalPages }}</span>
-        <button mat-button (click)="albums.nextPage()">→</button>
-      </div>
+    <div class="results-count" *ngIf="hasResults()">
+      {{ getTotalResults() }} result{{ getTotalResults() !== 1 ? 's' : '' }} found
     </div>
+  </div>
 
+  <div *ngIf="isLoading" class="loading-state">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>Searching...</p>
+  </div>
 
+  <div class="search-content" *ngIf="!isLoading && query">
+    <ng-container *ngIf="hasResults(); else noResults">
+      
+      <section class="results-section" *ngIf="songs.items.length">
+        <div class="section-header">
+          <div class="header-left">
+            <mat-icon>music_note</mat-icon>
+            <h2>Songs</h2>
+            <span class="count">({{ songs.items.length }})</span>
+          </div>
+        </div>
 
-    <div *ngIf="artists.items.length">
-      <h2 class="section-title">Artists</h2>
-      <div class="carousel">
-        <mat-card class="media-card" *ngFor="let artist of artists.paginatedItems" (click)="viewArtist(artist.id!)">
-          <div class="placeholder-artwork icon-artist"></div>
-          <mat-card-content>
-            <mat-card-title>{{ artist.bandName || artist.stageName || (artist.firstName + ' ' + artist.lastName) }}</mat-card-title>
-            <mat-card-subtitle>{{ artist.bandName ? 'Band' : (artist.firstName && artist.lastName ? (artist.firstName + ' ' + artist.lastName) : '') }}</mat-card-subtitle>
-          </mat-card-content>
-        </mat-card>
+        <div class="cards-grid">
+          <mat-card 
+            class="result-card song-card" 
+            *ngFor="let song of songs.paginatedItems"
+            (click)="viewSong(song.id!)">
+            <div class="card-image">
+              <img 
+                [src]="getSongImageUrl(song.id!)" 
+                [alt]="song.title"
+                (error)="onImageError($event)"
+                class="card-img">
+              <div class="image-placeholder" *ngIf="true">
+                <mat-icon>music_note</mat-icon>
+              </div>
+              <div class="overlay">
+                <mat-icon class="play-icon">play_circle_filled</mat-icon>
+              </div>
+            </div>
+            <div class="card-content">
+              <h3 class="card-title" [title]="song.title">{{ song.title }}</h3>
+              <p class="card-subtitle">
+                <span *ngFor="let artist of song.artistsStageName; let i = index">
+                  <span class="artist-link" (click)="viewArtist(song.artistIds![i], $event)">
+                    {{ artist }}
+                  </span>
+                  <span *ngIf="i < song.artistsStageName!.length - 1">, </span>
+                </span>
+              </p>
+              <div class="card-meta" *ngIf="song.duration">
+                <mat-icon>schedule</mat-icon>
+                <span>{{ formatDuration(song.duration) }}</span>
+              </div>
+            </div>
+          </mat-card>
+        </div>
+
+        <div class="pagination" *ngIf="songs.totalPages > 1">
+          <button 
+            mat-icon-button 
+            class="nav-button"
+            (click)="songs.prevPage()" 
+            [disabled]="songs.currentPage === 1">
+            <mat-icon>chevron_left</mat-icon>
+          </button>
+          <div class="page-info">
+            <span class="current-page">{{ songs.currentPage }}</span>
+            <span class="separator">/</span>
+            <span class="total-pages">{{ songs.totalPages }}</span>
+          </div>
+          <button 
+            mat-icon-button 
+            class="nav-button"
+            (click)="songs.nextPage()" 
+            [disabled]="songs.currentPage === songs.totalPages">
+            <mat-icon>chevron_right</mat-icon>
+          </button>
+        </div>
+      </section>
+
+      <section class="results-section" *ngIf="artists.items.length">
+        <div class="section-header">
+          <div class="header-left">
+            <mat-icon>person</mat-icon>
+            <h2>Artists</h2>
+            <span class="count">({{ artists.items.length }})</span>
+          </div>
+        </div>
+
+        <div class="cards-grid">
+          <mat-card 
+            class="result-card artist-card" 
+            *ngFor="let artist of artists.paginatedItems"
+            (click)="viewArtist(artist.id!)">
+            <div class="card-image">
+              <img 
+                [src]="getArtistImageUrl(artist.id!)" 
+                [alt]="getArtistName(artist)"
+                (error)="onImageError($event)"
+                class="card-img circular">
+              <div class="image-placeholder circular" *ngIf="true">
+                <mat-icon>person</mat-icon>
+              </div>
+              <div class="overlay circular">
+                <mat-icon class="view-icon">visibility</mat-icon>
+              </div>
+            </div>
+            <div class="card-content centered">
+              <h3 class="card-title" [title]="getArtistName(artist)">
+                {{ getArtistName(artist) }}
+              </h3>
+              <p class="card-subtitle" *ngIf="getArtistType(artist)">
+                {{ getArtistType(artist) }}
+              </p>
+            </div>
+          </mat-card>
+        </div>
+
+        <div class="pagination" *ngIf="artists.totalPages > 1">
+          <button 
+            mat-icon-button 
+            class="nav-button"
+            (click)="artists.prevPage()" 
+            [disabled]="artists.currentPage === 1">
+            <mat-icon>chevron_left</mat-icon>
+          </button>
+          <div class="page-info">
+            <span class="current-page">{{ artists.currentPage }}</span>
+            <span class="separator">/</span>
+            <span class="total-pages">{{ artists.totalPages }}</span>
+          </div>
+          <button 
+            mat-icon-button 
+            class="nav-button"
+            (click)="artists.nextPage()" 
+            [disabled]="artists.currentPage === artists.totalPages">
+            <mat-icon>chevron_right</mat-icon>
+          </button>
+        </div>
+      </section>
+
+      <section class="results-section" *ngIf="albums.items.length">
+        <div class="section-header">
+          <div class="header-left">
+            <mat-icon>album</mat-icon>
+            <h2>Albums</h2>
+            <span class="count">({{ albums.items.length }})</span>
+          </div>
+        </div>
+
+        <div class="cards-grid">
+          <mat-card 
+            class="result-card album-card" 
+            *ngFor="let album of albums.paginatedItems"
+            (click)="viewAlbum(album.id!)">
+            <div class="card-image">
+              <img 
+                [src]="getAlbumImageUrl(album.id!)" 
+                [alt]="album.title"
+                (error)="onImageError($event)"
+                class="card-img">
+              <div class="image-placeholder" *ngIf="true">
+                <mat-icon>album</mat-icon>
+              </div>
+              <div class="overlay">
+                <mat-icon class="play-icon">play_circle_filled</mat-icon>
+              </div>
+            </div>
+            <div class="card-content">
+              <h3 class="card-title" [title]="album.title">{{ album.title }}</h3>
+              <p class="card-subtitle" *ngIf="album.genre">{{ album.genre }}</p>
+              <div class="card-meta" *ngIf="album.releaseDate">
+                <mat-icon>calendar_today</mat-icon>
+                <span>{{ album.releaseDate | date: 'yyyy' }}</span>
+              </div>
+            </div>
+          </mat-card>
+        </div>
+
+        <div class="pagination" *ngIf="albums.totalPages > 1">
+          <button 
+            mat-icon-button 
+            class="nav-button"
+            (click)="albums.prevPage()" 
+            [disabled]="albums.currentPage === 1">
+            <mat-icon>chevron_left</mat-icon>
+          </button>
+          <div class="page-info">
+            <span class="current-page">{{ albums.currentPage }}</span>
+            <span class="separator">/</span>
+            <span class="total-pages">{{ albums.totalPages }}</span>
+          </div>
+          <button 
+            mat-icon-button 
+            class="nav-button"
+            (click)="albums.nextPage()" 
+            [disabled]="albums.currentPage === albums.totalPages">
+            <mat-icon>chevron_right</mat-icon>
+          </button>
+        </div>
+      </section>
+
+      <section class="results-section" *ngIf="playlists.items.length">
+        <div class="section-header">
+          <div class="header-left">
+            <mat-icon>queue_music</mat-icon>
+            <h2>Playlists</h2>
+            <span class="count">({{ playlists.items.length }})</span>
+          </div>
+        </div>
+
+        <div class="cards-grid">
+          <mat-card 
+            class="result-card playlist-card" 
+            *ngFor="let playlist of playlists.paginatedItems"
+            (click)="viewPlaylist(playlist.id!)">
+            <div class="card-image">
+              <div class="image-placeholder">
+                <mat-icon>queue_music</mat-icon>
+              </div>
+              <div class="overlay">
+                <mat-icon class="play-icon">play_circle_filled</mat-icon>
+              </div>
+            </div>
+            <div class="card-content">
+              <h3 class="card-title" [title]="playlist.name">{{ playlist.name }}</h3>
+              <p class="card-subtitle">
+                <mat-icon class="inline-icon">{{ playlist.type === 'public' ? 'public' : 'lock' }}</mat-icon>
+                {{ playlist.type }}
+              </p>
+            </div>
+          </mat-card>
+        </div>
+
+        <div class="pagination" *ngIf="playlists.totalPages > 1">
+          <button 
+            mat-icon-button 
+            class="nav-button"
+            (click)="playlists.prevPage()" 
+            [disabled]="playlists.currentPage === 1">
+            <mat-icon>chevron_left</mat-icon>
+          </button>
+          <div class="page-info">
+            <span class="current-page">{{ playlists.currentPage }}</span>
+            <span class="separator">/</span>
+            <span class="total-pages">{{ playlists.totalPages }}</span>
+          </div>
+          <button 
+            mat-icon-button 
+            class="nav-button"
+            (click)="playlists.nextPage()" 
+            [disabled]="playlists.currentPage === playlists.totalPages">
+            <mat-icon>chevron_right</mat-icon>
+          </button>
+        </div>
+      </section>
+
+    </ng-container>
+
+    <ng-template #noResults>
+      <div class="no-results">
+        <div class="no-results-icon">
+          <mat-icon>search_off</mat-icon>
+        </div>
+        <h2>No Results Found</h2>
+        <p>We couldn't find anything matching "<strong>{{ query }}</strong>"</p>
+        <p class="suggestion">Try adjusting your search terms or browsing categories</p>
       </div>
-      <div class="pagination">
-        <button mat-button (click)="artists.prevPage()">←</button>
-          <span>{{ artists.currentPage }}/{{ artists.totalPages }}</span>
-        <button mat-button (click)="artists.nextPage()">→</button>
-      </div>
-    </div>
+    </ng-template>
+  </div>
 
-
-    <div *ngIf="playlists.items.length">
-      <h2 class="section-title">Playlists</h2>
-      <div class="carousel">
-        <mat-card class="media-card" *ngFor="let playlist of playlists.paginatedItems" (click)="viewPlaylist(playlist.id!)">
-          <div class="placeholder-artwork icon-playlist"></div>
-          <mat-card-content>
-            <mat-card-title>{{ playlist.name }}</mat-card-title>
-          </mat-card-content>
-        </mat-card>
-      </div>
-      <div class="pagination">
-        <button mat-button (click)="playlists.prevPage()">←</button>
-          <span>{{ playlists.currentPage }}/{{ playlists.totalPages }}</span>
-        <button mat-button (click)="playlists.nextPage()">→</button>
-      </div>
-    </div>
-
-
-
-    <div *ngIf="users.items.length">
-      <h2 class="section-title">Users</h2>
-      <div class="carousel">
-        <mat-card class="media-card" *ngFor="let user of users.paginatedItems" (click)="viewUser(user.id!)">
-          <div class="placeholder-artwork icon-user"></div>
-          <mat-card-content>
-            <mat-card-title>{{ user.firstName }} {{ user.lastName }}</mat-card-title>
-            <mat-card-subtitle>{{ user.email }}</mat-card-subtitle>
-          </mat-card-content>
-        </mat-card>
-      </div>
-      <div class="pagination">
-        <button mat-button (click)="users.prevPage()">←</button>
-          <span>{{ users.currentPage }}/{{ users.totalPages }}</span>
-        <button mat-button (click)="users.nextPage()">→</button>
-      </div>
-    </div>
-
-
-  </ng-container>
-
-  <ng-template #noResults>
-    <div class="no-results">
-      <mat-icon>search_off</mat-icon>
-      <p>No results found for "{{ query }}".</p>
-    </div>
-  </ng-template>
+  <div class="empty-state" *ngIf="!query && !isLoading">
+    <mat-icon>search</mat-icon>
+    <h2>Start Searching</h2>
+    <p>Enter a search term to find songs, albums, artists, and more</p>
+  </div>
 </div>

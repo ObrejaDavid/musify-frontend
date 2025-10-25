@@ -4,7 +4,6 @@
   color: var(--primary-text);
   padding-bottom: 120px;
 
-  // Loading State
   .loading-state {
     display: flex;
     flex-direction: column;
@@ -20,7 +19,6 @@
     }
   }
 
-  // Error State
   .error-state {
     display: flex;
     flex-direction: column;
@@ -53,7 +51,6 @@
     }
   }
 
-  // Hero Section
   .hero-section {
     position: relative;
     padding: 4rem 2rem 2rem;
@@ -183,7 +180,6 @@
     }
   }
 
-  // Content Section
   .content-section {
     max-width: 1200px;
     margin: 0;
@@ -219,7 +215,6 @@
       border-top-color: rgba(255, 255, 255, 0.1);
     }
 
-    // Popular Songs Section
     .popular-songs {
       .songs-grid {
         display: grid;
@@ -333,7 +328,6 @@
       }
     }
 
-    // Albums Section
     .albums-section {
       .albums-grid {
         display: grid;
@@ -435,7 +429,6 @@
       }
     }
 
-    // No Content State
     .no-content {
       display: flex;
       flex-direction: column;
@@ -469,7 +462,6 @@
   }
 }
 
-// Responsive Design
 @media (max-width: 1024px) {
   .artist-profile-page {
     .hero-section {

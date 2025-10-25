@@ -8,10 +8,6 @@ import {
   SongWithAlternativeTitlesDTO, 
   AlternativeTitlesSongDTO,
   WatchAgainSongDTO,
-  // Legacy aliases
-  BriefSongDTO,
-  BriefSongCreationDTO,
-  BriefSongUpdateDTO
 } from '../models/song.model';
 import { ApiRoutes } from '../config/route-paths';
 import { environment } from '../../environments/environment';

@@ -2,14 +2,14 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { UserService } from '../../services/user.service';
 import { UserReadDTO } from '../../models/user.model';
-import { UserRole } from '../../models/user-role.enum';
 import { RoutePaths } from '../../config/route-paths';
 import { Router, RouterModule } from '@angular/router';
-import { UpdateProfileComponent } from '../user/update-profile/update-profile.component';
-import { DeleteAccountComponent } from '../user/delete-account/delete-account.component';
-import { BackButtonComponent } from '../shared/back-button/back-button.component';
+import { EditProfileModalComponent } from '../shared/edit-profile-modal/edit-profile-modal.component';
+import { DeleteAccountModalComponent } from '../shared/delete-account-modal/delete-account-modal.component';
 
 @Component({
   selector: 'app-profile',
@@ -18,10 +18,11 @@ import { BackButtonComponent } from '../shared/back-button/back-button.component
     CommonModule, 
     MatCardModule, 
     MatIconModule,
+    MatButtonModule,
+    MatProgressSpinnerModule,
     RouterModule,
-    UpdateProfileComponent,
-    DeleteAccountComponent,
-    BackButtonComponent
+    EditProfileModalComponent,
+    DeleteAccountModalComponent
   ],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss']
@@ -29,7 +30,8 @@ import { BackButtonComponent } from '../shared/back-button/back-button.component
 export class ProfileComponent implements OnInit {
   routePaths = RoutePaths;
   user: UserReadDTO | null = null;
-  isUpdateDialogOpen = false;
+  isEditModalOpen = false;
+  isDeleteModalOpen = false;
 
   constructor(private userService: UserService, private router: Router) {}
 
@@ -51,29 +53,43 @@ export class ProfileComponent implements OnInit {
     return role;
   }
 
-  onUpdateDialogOpen() {
-    this.isUpdateDialogOpen = true;
+  getInitials(): string {
+    if (!this.user) return '';
+    const firstInitial = this.user.firstName?.charAt(0) || '';
+    const lastInitial = this.user.lastName?.charAt(0) || '';
+    return `${firstInitial}${lastInitial}`.toUpperCase();
   }
 
-  onUpdateDialogClose() {
-    this.isUpdateDialogOpen = false;
+  hasGooglePhoto(): boolean {
+    return !!localStorage.getItem('googlePhotoUrl');
   }
 
-  onProfileUpdated(updateData: {updatedUser: UserReadDTO, changedFields: Partial<UserReadDTO>}) {
-    if (!this.user) return;
+  getGooglePhotoUrl(): string {
+    return localStorage.getItem('googlePhotoUrl') || '';
+  }
 
-    if (updateData.changedFields.firstName !== undefined) {
-      this.user.firstName = updateData.changedFields.firstName;
-    }
-    if (updateData.changedFields.lastName !== undefined) {
-      this.user.lastName = updateData.changedFields.lastName;
-    }
-    if (updateData.changedFields.email !== undefined) {
-      this.user.email = updateData.changedFields.email;
-    }
-    if (updateData.changedFields.country !== undefined) {
-      this.user.country = updateData.changedFields.country;
-    }
-    this.isUpdateDialogOpen = false;
+  navigateToChangePassword(): void {
+    this.router.navigate([`/${this.routePaths.changePassword}`]);
+  }
+
+  openEditModal(): void {
+    this.isEditModalOpen = true;
+  }
+
+  closeEditModal(): void {
+    this.isEditModalOpen = false;
+  }
+
+  openDeleteModal(): void {
+    this.isDeleteModalOpen = true;
+  }
+
+  closeDeleteModal(): void {
+    this.isDeleteModalOpen = false;
+  }
+
+  onProfileUpdated(updatedUser: UserReadDTO): void {
+    this.user = updatedUser;
+    this.closeEditModal();
   }
 }

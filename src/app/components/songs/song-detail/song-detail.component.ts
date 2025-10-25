@@ -181,7 +181,7 @@ export class SongDetailComponent implements OnInit, OnDestroy {
       imageUrl: this.songService.getSongPhotoUrl(this.song.id)
     };
 
-    this.audioService.playSong(songToPlay);
+    this.audioService.playSongWithRecommendations(songToPlay);
   }
 
   isCurrentSongPlaying(): boolean {
