@@ -24,6 +24,7 @@ import { environment } from '../../../../environments/environment';
 export class RecentlyPlayedSongsComponent implements OnInit {
   recentlyPlayedSongs: WatchAgainSongDTO[] = [];
   errorMessage = '';
+  isLoading = true;
 
   currentIndex = 0;
   cardWidth = 200; 
@@ -36,6 +37,7 @@ export class RecentlyPlayedSongsComponent implements OnInit {
 
   hoveredSongId: number | null = null;
   playButtonHovered: number | null = null;
+  placeholderCards = Array(5).fill(0);
   
   constructor(
     private songService: SongService,
@@ -84,13 +86,18 @@ export class RecentlyPlayedSongsComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.isLoading = true;
     this.songService.getRecentlyPlayed().subscribe({
       next: songs => {
         this.recentlyPlayedSongs = songs;
+        this.isLoading = false;
         this.calculateMaxIndex();
         this.updateVisibleCards();
       },
-      error: err => this.errorMessage = err.message
+      error: err => {
+        this.errorMessage = err.message;
+        this.isLoading = false;
+      }
     });
   }
 
@@ -166,7 +173,7 @@ export class RecentlyPlayedSongsComponent implements OnInit {
       imageUrl: watchAgainSongDTO.songDTO.imageUrl ? this.getFullImageUrl(watchAgainSongDTO.songDTO.id) : undefined
     };
     
-    this.audioService.playSong(songToPlay);
+    this.audioService.playSongWithRecommendations(songToPlay);
   }
 
   viewDetails(id: number): void {

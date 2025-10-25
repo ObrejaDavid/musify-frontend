@@ -14,6 +14,5 @@ export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
     });
     return next(authReq);
   }
-
   return next(req);
 };

@@ -1,7 +1,7 @@
 :host {
   display: block;
   height: 100vh;
-  height: 100dvh; // Dynamic viewport height for mobile browsers
+  height: 100dvh; 
 }
 
 .modern-navbar {
@@ -12,18 +12,21 @@
   color: var(--primary-text) !important;
   min-height: 56px;
   height: 56px;
+  max-height: 56px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 16px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   gap: 8px;
+  overflow: hidden;
 }
 
 @media (min-width: 600px) {
   .modern-navbar {
     min-height: 64px;
     height: 64px;
+    max-height: 64px;
     padding: 0 24px;
   }
 }
@@ -33,14 +36,17 @@
   align-items: center;
   gap: 12px;
   flex-shrink: 0;
+  min-width: fit-content;
 }
 
 .navbar-center {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: 1;
-  max-width: 600px;
+  flex: 0 0 auto;
+  max-width: 400px;
+  width: 400px;
+  min-width: 0;
   margin: 0 16px;
   transition: all 0.3s ease;
 }
@@ -50,6 +56,7 @@
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
+  min-width: fit-content;
 }
 
 .brand-link {
@@ -58,13 +65,11 @@
   font-weight: 700;
   text-decoration: none;
   letter-spacing: 1px;
-  transition: all 0.3s ease;
   cursor: pointer;
-
-  &:hover {
-    color: var(--main-accent) !important;
-    transform: scale(1.05);
-  }
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .search-container {
@@ -118,7 +123,12 @@ button[mat-icon-button] {
   color: var(--secondary-accent) !important;
   width: 40px;
   height: 40px;
+  min-width: 40px;
+  min-height: 40px;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   
   mat-icon {
     color: var(--secondary-accent) !important;
@@ -129,6 +139,16 @@ button[mat-icon-button] {
     
     mat-icon {
       color: var(--main-accent) !important;
+    }
+  }
+}
+
+.menu-button {
+  &:hover {
+    background: transparent !important;
+    
+    mat-icon {
+      color: var(--secondary-accent) !important;
     }
   }
 }
@@ -149,7 +169,7 @@ button[mat-icon-button] {
 
 mat-sidenav-container {
   height: calc(100vh - 56px);
-  height: calc(100dvh - 56px); // Dynamic viewport height for mobile
+  height: calc(100dvh - 56px); 
   overflow: hidden;
 }
 
@@ -204,14 +224,12 @@ mat-sidenav-content {
     align-items: center;
     gap: 16px;
     padding: 12px 16px;
-    /* make menu items more visible using global palette */
     color: var(--primary-text) !important;
     text-decoration: none;
     transition: all 0.3s ease;
     border-left: 3px solid transparent;
 
     mat-icon {
-      /* use accent for icons to increase contrast */
       color: var(--secondary-accent);
       font-size: 24px;
       width: 24px;
@@ -221,7 +239,6 @@ mat-sidenav-content {
     .item-text {
       font-size: 1.05rem;
       font-weight: 600;
-      /* Force label to use primary text color (overrides MDC defaults) */
       color: var(--primary-text) !important;
       letter-spacing: 0.2px;
       display: inline-block;
@@ -233,13 +250,11 @@ mat-sidenav-content {
       transition: color 0.18s ease, transform 0.18s ease, text-shadow 0.18s ease;
     }
 
-    /* ensure icons follow the palette and are consistent */
     .item-icon {
       color: var(--secondary-accent) !important;
       transition: color 0.18s ease;
     }
 
-    /* stronger hover/focus visibility for labels */
     &:hover .item-text,
     &:focus .item-text {
       color: var(--primary-text) !important;
@@ -261,7 +276,6 @@ mat-sidenav-content {
         color: var(--secondary-accent);
       }
 
-      /* subtle lift */
       transform: translateX(2px);
       box-shadow: 0 2px 10px rgba(0,0,0,0.12);
     }
@@ -289,8 +303,33 @@ mat-sidenav-content {
 
 @media (max-width: 1024px) {
   .navbar-center {
-    max-width: 450px;
+    max-width: 350px;
+    width: 350px;
     margin: 0 12px;
+  }
+}
+
+@media (max-width: 900px) {
+  .modern-navbar {
+    gap: 6px;
+  }
+
+  .navbar-left {
+    gap: 10px;
+  }
+
+  .navbar-center {
+    max-width: 320px;
+    width: 320px;
+    margin: 0 10px;
+  }
+
+  .navbar-right {
+    gap: 6px;
+  }
+
+  .brand-link {
+    font-size: 1.35rem;
   }
 }
 
@@ -298,11 +337,14 @@ mat-sidenav-content {
   .modern-navbar {
     min-height: 56px;
     height: 56px;
+    max-height: 56px;
     padding: 0 12px;
+    gap: 8px;
   }
 
   .navbar-left {
     gap: 8px;
+    min-width: fit-content;
   }
 
   .brand-link {
@@ -310,8 +352,15 @@ mat-sidenav-content {
   }
 
   .navbar-center {
-    max-width: 350px;
+    max-width: 300px;
+    width: 300px;
+    min-width: 0;
     margin: 0 8px;
+  }
+
+  .navbar-right {
+    gap: 6px;
+    min-width: fit-content;
   }
 
   .search-container {
@@ -320,6 +369,13 @@ mat-sidenav-content {
     input {
       font-size: 13px;
     }
+  }
+
+  button[mat-icon-button] {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
   }
 
   .modern-sidenav {
@@ -345,13 +401,16 @@ mat-sidenav-content {
 @media (max-width: 600px) {
   .modern-navbar {
     padding: 0 8px;
-    gap: 6px;
+    gap: 4px;
+    min-height: 56px;
+    height: 56px;
+    max-height: 56px;
   }
 
   .navbar-left {
-    gap: 6px;
+    gap: 4px;
     flex-shrink: 0;
-    min-width: 0;
+    min-width: fit-content;
   }
 
   .brand-link {
@@ -360,14 +419,33 @@ mat-sidenav-content {
   }
 
   .navbar-center {
-    flex: 1;
-    max-width: none;
-    margin: 0 6px;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    right: auto;
+    top: 0;
+    bottom: 0;
+    width: 250px;
+    max-width: calc(100% - 140px);
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 1;
+    
+    .search-container {
+      width: 100%;
+      pointer-events: auto;
+    }
   }
 
   .navbar-right {
-    gap: 6px;
+    gap: 4px;
     flex-shrink: 0;
+    min-width: fit-content;
+    z-index: 1;
   }
 
   .search-container {
@@ -381,6 +459,8 @@ mat-sidenav-content {
   button[mat-icon-button] {
     width: 40px;
     height: 40px;
+    min-width: 40px;
+    min-height: 40px;
     flex-shrink: 0;
 
     mat-icon {
@@ -422,10 +502,14 @@ mat-sidenav-content {
   .modern-navbar {
     padding: 0 6px;
     gap: 4px;
+    min-height: 56px;
+    height: 56px;
+    max-height: 56px;
   }
 
   .navbar-left {
     gap: 4px;
+    min-width: fit-content;
   }
 
   .brand-link {
@@ -434,7 +518,32 @@ mat-sidenav-content {
   }
 
   .navbar-center {
-    margin: 0 6px;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    right: auto;
+    top: 0;
+    bottom: 0;
+    width: 220px;
+    max-width: calc(100% - 120px);
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 1;
+    
+    .search-container {
+      width: 100%;
+      pointer-events: auto;
+    }
+  }
+
+  .navbar-right {
+    gap: 4px;
+    min-width: fit-content;
+    z-index: 1;
   }
 
   .search-container {
@@ -447,6 +556,8 @@ mat-sidenav-content {
     .search-close-btn {
       width: 28px;
       height: 28px;
+      min-width: 28px;
+      min-height: 28px;
 
       mat-icon {
         font-size: 18px;
@@ -459,6 +570,8 @@ mat-sidenav-content {
   button[mat-icon-button] {
     width: 36px;
     height: 36px;
+    min-width: 36px;
+    min-height: 36px;
     flex-shrink: 0;
 
     mat-icon {

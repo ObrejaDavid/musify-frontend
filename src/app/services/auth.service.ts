@@ -40,7 +40,7 @@ export class AuthService {
   login(credentials: UserLoginDTO | UserLogin): Observable<AuthResponse> {
     this.setLoading(true);
     return this.api.post<AuthResponse>(
-      `${ApiRoutes.auth}${ApiRoutes.login}`,
+      `${ApiRoutes.auth}/${ApiRoutes.login}`,
       credentials
     ).pipe(
       tap((response: AuthResponse) => {
@@ -59,7 +59,7 @@ export class AuthService {
   register(user: UserRegisterDTO | UserRegister): Observable<any> {
     this.setLoading(true);
     return this.api.post<any>(
-      `${ApiRoutes.auth}${ApiRoutes.register}`,
+      `${ApiRoutes.auth}/${ApiRoutes.register}`,
       user
     ).pipe(
       finalize(() => this.setLoading(false))
@@ -89,7 +89,7 @@ export class AuthService {
   forgotPassword(request: ForgotPasswordDTO | ForgotPasswordRequest): Observable<any> {
     this.setLoading(true);
     return this.api.post<any>(
-      `${ApiRoutes.auth}${ApiRoutes.forgotPassword}`,
+      `${ApiRoutes.auth}/${ApiRoutes.forgotPassword}`,
       request
     ).pipe(
       finalize(() => this.setLoading(false))
@@ -99,7 +99,7 @@ export class AuthService {
   resetPassword(request: ResetPasswordDTO | ResetPasswordRequest): Observable<any> {
     this.setLoading(true);
     return this.api.post<any>(
-      `${ApiRoutes.auth}${ApiRoutes.resetPassword}`,
+      `${ApiRoutes.auth}/${ApiRoutes.resetPassword}`,
       request
     ).pipe(
       finalize(() => this.setLoading(false))

@@ -1,5 +1,4 @@
 <mat-toolbar class="modern-navbar">
-  <!-- Left Section -->
   <div class="navbar-left">
     <button mat-icon-button class="menu-button" (click)="sidenav.toggle()" aria-label="Menu">
       <mat-icon>menu</mat-icon>
@@ -10,7 +9,6 @@
     </a>
   </div>
 
-  <!-- Center Section - Search Bar (visible when expanded) -->
   <div class="navbar-center" *ngIf="isSearchExpanded" [@slideIn]>
     <div class="search-container">
       <input 
@@ -31,7 +29,6 @@
     </div>
   </div>
 
-  <!-- Right Section -->
   <div class="navbar-right">
     <button 
       mat-icon-button 

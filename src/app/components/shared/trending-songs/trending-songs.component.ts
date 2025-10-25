@@ -22,6 +22,7 @@ import { environment } from '../../../../environments/environment';
 export class TrendingSongsComponent implements OnInit {
   trendingSongs: BriefSongDTO[] = [];
   errorMessage = '';
+  isLoading = true;
 
   currentIndex = 0;
   cardWidth = 200; 
@@ -34,6 +35,7 @@ export class TrendingSongsComponent implements OnInit {
 
   hoveredSongId: number | null = null;
   playButtonHovered: number | null = null;
+  placeholderCards = Array(5).fill(0);
   
   private baseUrl = environment.apiUrl;
 
@@ -44,13 +46,18 @@ export class TrendingSongsComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.isLoading = true;
     this.songService.getTrending().subscribe({
       next: songs => {
         this.trendingSongs = songs;
+        this.isLoading = false;
         this.calculateMaxIndex();
         this.updateVisibleCards();
       },
-      error: err => this.errorMessage = err.message
+      error: err => {
+        this.errorMessage = err.message;
+        this.isLoading = false;
+      }
     });
   }
 
@@ -126,7 +133,7 @@ export class TrendingSongsComponent implements OnInit {
       imageUrl: song.imageUrl ? this.getFullImageUrl(song.id) : undefined
     };
     
-    this.audioService.playSong(songToPlay);
+    this.audioService.playSongWithRecommendations(songToPlay);
   }
 
   viewDetails(id: number): void {

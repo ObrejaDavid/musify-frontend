@@ -23,7 +23,6 @@ export class ArtistsService {
 
   constructor(private api: ApiConnectionService) {}
 
-  // GET /api/Artist
   getAll(): Observable<ArtistDTO[]> {
     return this.api.get<ArtistDTO[]>(this.baseUrl).pipe(
       map(artists => this.sortArtistsAlphabetically(artists))
@@ -58,8 +57,8 @@ export class ArtistsService {
     return this.api.delete<void>(`${this.baseUrl}/band?id=${id}`, true);
   }
 
-  search(name: string): Observable<Artist[]> {
-    return this.api.get<Artist[]>(`${this.baseUrl}/search`, false, { name }).pipe(
+  search(name: string): Observable<ArtistDTO[]> {
+    return this.api.get<ArtistDTO[]>(`${this.baseUrl}/search`, false, { name }).pipe(
       map(artists => this.sortArtistsAlphabetically(artists))
     );
   }

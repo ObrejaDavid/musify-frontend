@@ -1,30 +1,21 @@
 <div class="album-detail-page">
-  <!-- Loading State -->
   <div *ngIf="isLoading" class="loading-state">
     <mat-spinner diameter="40"></mat-spinner>
     <p>Loading album details...</p>
   </div>
 
-  <!-- Error State -->
   <div *ngIf="errorMessage && !isLoading" class="error-state">
     <mat-icon>error_outline</mat-icon>
     <h2>{{ errorMessage }}</h2>
-    <button mat-raised-button (click)="goBack()">
-      <mat-icon>arrow_back</mat-icon>
-      Back to Albums
-    </button>
   </div>
 
-  <!-- Album Detail Content -->
   <ng-container *ngIf="album && !isLoading">
-    <!-- Hero Section -->
     <div class="hero-section">
       <div class="hero-background" 
         [style.background-image]="album.imageUrl ? 'linear-gradient(180deg, transparent 0, rgba(0,0,0,.6) 100%), url(' + getFullImageUrlAlbum(album.id) + ')' : 'linear-gradient(135deg, var(--main-accent) 0%, var(--secondary-accent) 100%)'">
       </div>
 
       <div class="hero-content">
-        <!-- Album Cover -->
         <div class="album-cover">
           <img *ngIf="album.imageUrl" 
             [src]="getFullImageUrlAlbum(album.id)" 
@@ -35,7 +26,6 @@
           </div>
         </div>
 
-        <!-- Album Info -->
         <div class="album-info">
           <div class="album-type">ALBUM</div>
           <h1 class="album-title">{{ album.title }}</h1>
@@ -57,23 +47,24 @@
           </div>
         </div>
       </div>
-
-      <!-- Back Button -->
-      <button class="back-button" mat-icon-button (click)="goBack()">
-        <mat-icon>arrow_back</mat-icon>
-      </button>
     </div>
 
-    <!-- Controls Section -->
     <div class="controls-section">
       <button class="play-button" (click)="playAlbum()" *ngIf="albumSongs.length > 0">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
           <path d="M8 5v14l11-7z" fill="currentColor"/>
         </svg>
       </button>
+
+      <button 
+        class="add-to-playlist-button" 
+        mat-icon-button
+        (click)="openAddToPlaylistDialog()"
+        *ngIf="album">
+        <mat-icon>playlist_add</mat-icon>
+      </button>
     </div>
 
-    <!-- Songs Section -->
     <div class="content-section">
       <div class="songs-list" *ngIf="albumSongs.length > 0">
         <div class="songs-header">

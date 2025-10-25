@@ -4,6 +4,7 @@ import { Router, NavigationEnd } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { AudioService, PlayerState } from '../../../services/audio.service';
+import { QueueService, QueueState } from '../../../services/queue.service';
 import { BriefSongDTO } from '../../../models/song.model';
 import { environment } from '../../../../environments/environment';
 import { RoutePaths } from '../../../config/route-paths';
@@ -17,6 +18,7 @@ import { RoutePaths } from '../../../config/route-paths';
 })
 export class PlaybarComponent implements OnInit, OnDestroy {
   playerState: PlayerState | null = null;
+  queueState: QueueState | null = null;
   private subscription: Subscription = new Subscription();
   isDraggingProgress = false;
   isDraggingVolume = false;
@@ -25,6 +27,7 @@ export class PlaybarComponent implements OnInit, OnDestroy {
 
   constructor(
     private audioService: AudioService,
+    private queueService: QueueService,
     private router: Router
   ) {
 
@@ -35,6 +38,12 @@ export class PlaybarComponent implements OnInit, OnDestroy {
     this.subscription.add(
       this.audioService.playerState$.subscribe(state => {
         this.playerState = state;
+      })
+    );
+
+    this.subscription.add(
+      this.queueService.queueState$.subscribe(state => {
+        this.queueState = state;
       })
     );
 
@@ -214,7 +223,47 @@ export class PlaybarComponent implements OnInit, OnDestroy {
   }
 
   viewArtist(artistId: number, event: Event): void {
-    event.stopPropagation(); // Prevent triggering the song detail navigation
+    event.stopPropagation(); 
     this.router.navigate(['/home/artists', artistId]);
+  }
+
+  playNext(): void {
+    this.audioService.playNext();
+  }
+
+  playPrevious(): void {
+    this.audioService.playPrevious();
+  }
+
+  toggleShuffle(): void {
+    this.queueService.toggleShuffle();
+  }
+
+  toggleRepeat(): void {
+    this.queueService.cycleRepeat();
+  }
+
+  get hasNext(): boolean {
+    return this.queueService.hasNext();
+  }
+
+  get hasPrevious(): boolean {
+    return this.queueService.hasPrevious();
+  }
+
+  get isShuffleActive(): boolean {
+    return this.queueState?.shuffle || false;
+  }
+
+  get repeatMode(): 'none' | 'all' | 'one' {
+    return this.queueState?.repeat || 'none';
+  }
+
+  get queueLength(): number {
+    return this.queueState?.queue.length || 0;
+  }
+
+  toggleQueue(): void {
+    this.queueService.toggleQueuePanel();
   }
 }

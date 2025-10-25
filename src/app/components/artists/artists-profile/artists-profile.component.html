@@ -1,30 +1,21 @@
 <div class="artist-profile-page">
-  <!-- Loading State -->
   <div *ngIf="isLoading" class="loading-state">
     <mat-spinner diameter="40"></mat-spinner>
     <p>Loading artist profile...</p>
   </div>
 
-  <!-- Error State -->
   <div *ngIf="errorMessage && !isLoading" class="error-state">
     <mat-icon>error_outline</mat-icon>
     <h2>{{ errorMessage }}</h2>
-    <button mat-raised-button (click)="goBack()">
-      <mat-icon>arrow_back</mat-icon>
-      Back to Artists
-    </button>
   </div>
 
-  <!-- Artist Profile Content -->
   <ng-container *ngIf="artist && !isLoading">
-    <!-- Hero Section -->
     <div class="hero-section">
    <div class="hero-background" 
      [style.background-image]="artist.imageUrl ? 'linear-gradient(180deg, transparent 0, rgba(0,0,0,.6) 100%), url(' + getFullImageUrlArtist(artist.id) + ')' : 'linear-gradient(135deg, var(--main-accent) 0%, var(--secondary-accent) 100%)'">
       </div>
 
       <div class="hero-content">
-        <!-- Artist Photo -->
         <div class="artist-photo">
     <img *ngIf="artist.imageUrl" 
       [src]="getFullImageUrlArtist(artist.id)" 
@@ -35,12 +26,10 @@
           </div>
         </div>
 
-        <!-- Artist Info -->
         <div class="artist-info">
           <div class="artist-type">{{ getArtistType() }}</div>
           <h1 class="artist-name">{{ getArtistDisplayName() }}</h1>
           
-          <!-- Artist Metadata -->
           <div class="artist-metadata">
             <span *ngIf="artist.location" class="metadata-item">
               <mat-icon>place</mat-icon>
@@ -71,16 +60,9 @@
           </div>
         </div>
       </div>
-
-      <!-- Back Button -->
-      <button class="back-button" mat-icon-button (click)="goBack()">
-        <mat-icon>arrow_back</mat-icon>
-      </button>
     </div>
 
-    <!-- Content Section -->
     <div class="content-section">
-      <!-- Popular Songs -->
       <div class="section popular-songs" *ngIf="songs.length > 0">
         <div class="section-header">
           <h2>
@@ -121,7 +103,6 @@
 
       <mat-divider *ngIf="songs.length > 0 && albums.length > 0"></mat-divider>
 
-      <!-- Albums -->
       <div class="section albums-section" *ngIf="albums.length > 0">
         <div class="section-header">
           <h2>
@@ -156,7 +137,6 @@
         </div>
       </div>
 
-      <!-- No Content State -->
       <div class="no-content" *ngIf="songs.length === 0 && albums.length === 0">
         <mat-icon>music_off</mat-icon>
         <h3>No music available</h3>

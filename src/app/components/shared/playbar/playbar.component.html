@@ -21,7 +21,22 @@
 
   <div class="playbar-center">
     <div class="controls">
-      <button class="control-btn" title="Previous">
+      <button 
+        class="control-btn shuffle-btn" 
+        [class.active]="isShuffleActive"
+        (click)="toggleShuffle()" 
+        title="Shuffle">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M13.151.922a.75.75 0 1 0-1.06 1.06L13.109 3H11.16a3.75 3.75 0 0 0-2.873 1.34l-6.173 7.356A2.25 2.25 0 0 1 .39 12.5H0V14h.391a3.75 3.75 0 0 0 2.873-1.34l6.173-7.356a2.25 2.25 0 0 1 1.724-.804h1.947l-1.017 1.018a.75.75 0 0 0 1.06 1.06L15.98 3.75 13.15.922zM.391 3.5H0V2h.391c1.109 0 2.16.49 2.873 1.34L4.89 5.277l-.979 1.167-1.796-2.14A2.25 2.25 0 0 0 .39 3.5z" fill="currentColor"/>
+          <path d="m7.5 10.723.98-1.167.957 1.14a2.25 2.25 0 0 0 1.724.804h1.947l-1.017-1.018a.75.75 0 1 1 1.06-1.06l2.829 2.828-2.829 2.828a.75.75 0 1 1-1.06-1.06L13.109 13H11.16a3.75 3.75 0 0 1-2.873-1.34l-.787-.938z" fill="currentColor"/>
+        </svg>
+      </button>
+
+      <button 
+        class="control-btn" 
+        [disabled]="!hasPrevious"
+        (click)="playPrevious()" 
+        title="Previous">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
           <path d="M3.3 1C3.3 0.651472 3.01353 0.365 2.665 0.365C2.31647 0.365 2.03 0.651472 2.03 1V15C2.03 15.3485 2.31647 15.635 2.665 15.635C3.01353 15.635 3.3 15.3485 3.3 15V8.74L11.9823 15.3954C12.5715 15.8423 13.41 15.4279 13.41 14.6925V1.30746C13.41 0.572084 12.5715 0.157699 11.9823 0.604642L3.3 7.26V1Z" fill="currentColor"/>
         </svg>
@@ -36,10 +51,26 @@
         </svg>
       </button>
 
-      <button class="control-btn" title="Next">
+      <button 
+        class="control-btn" 
+        [disabled]="!hasNext"
+        (click)="playNext()" 
+        title="Next">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
           <path d="M12.7 1C12.7 0.651472 12.9865 0.365 13.335 0.365C13.6835 0.365 13.97 0.651472 13.97 1V15C13.97 15.3485 13.6835 15.635 13.335 15.635C12.9865 15.635 12.7 15.3485 12.7 15V8.74L4.11768 15.3954C3.52849 15.8423 2.69 15.4279 2.69 14.6925V1.30746C2.69 0.572084 3.52849 0.157699 4.11768 0.604642L12.7 7.26V1Z" fill="currentColor"/>
         </svg>
+      </button>
+
+      <button 
+        class="control-btn repeat-btn" 
+        [class.active]="repeatMode !== 'none'"
+        [class.repeat-one]="repeatMode === 'one'"
+        (click)="toggleRepeat()" 
+        [title]="repeatMode === 'none' ? 'Enable Repeat' : repeatMode === 'all' ? 'Repeat All' : 'Repeat One'">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M0 4.75A3.75 3.75 0 0 1 3.75 1h8.5A3.75 3.75 0 0 1 16 4.75v5a3.75 3.75 0 0 1-3.75 3.75H9.81l1.018 1.018a.75.75 0 1 1-1.06 1.06L6.939 12.75l2.829-2.828a.75.75 0 1 1 1.06 1.06L9.811 12h2.439a2.25 2.25 0 0 0 2.25-2.25v-5a2.25 2.25 0 0 0-2.25-2.25h-8.5A2.25 2.25 0 0 0 1.5 4.75v5A2.25 2.25 0 0 0 3.75 12H5v1.5H3.75A3.75 3.75 0 0 1 0 9.75v-5z" fill="currentColor"/>
+        </svg>
+        <span *ngIf="repeatMode === 'one'" class="repeat-one-indicator">1</span>
       </button>
     </div>
 
@@ -56,6 +87,17 @@
   </div>
 
   <div class="playbar-right">
+    <button 
+      class="control-btn queue-btn" 
+      [class.has-queue]="queueLength > 0"
+      (click)="toggleQueue()"
+      title="View Queue ({{ queueLength }} songs)">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M15 4H3V3h12v1zM15 8H3V7h12v1zM3 12h12v-1H3v1zM2 3.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0zm0 4a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0zm0 4a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0z" fill="currentColor"/>
+      </svg>
+      <span class="queue-count" *ngIf="queueLength > 0">{{ queueLength }}</span>
+    </button>
+
     <button class="control-btn volume-btn" [class.muted]="isMuted" (click)="toggleMute()" title="{{ isMuted ? 'Unmute' : 'Mute' }}">
       <svg *ngIf="!isMuted && volume > 0.5" width="16" height="16" viewBox="0 0 16 16" fill="none">
         <path d="M9.741.85a.75.75 0 0 1 .75.75v13.798a.75.75 0 0 1-1.28.53l-4.555-4.548H1.75A.75.75 0 0 1 1 10.63V5.37a.75.75 0 0 1 .75-.75h2.906l4.555-4.548a.75.75 0 0 1 .53-.222zm5.847 1.455a.75.75 0 0 1 1.06 0 8.5 8.5 0 0 1 0 12.02.75.75 0 0 1-1.06-1.061 7 7 0 0 0 0-9.899.75.75 0 0 1 0-1.06z" fill="currentColor"/>

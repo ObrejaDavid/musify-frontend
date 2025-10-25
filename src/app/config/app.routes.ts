@@ -7,7 +7,6 @@ import { RoutePaths } from './route-paths';
 import { ProfileComponent } from '../components/profile/profile.component';
 import { AlbumDetailComponent } from '../components/albums/album-detail/album-detail.component';
 import { ArtistsProfileComponent } from '../components/artists/artists-profile/artists-profile.component';
-import { SongManagerComponent } from '../components/songs/song-manager/song-manager.component';
 import { ChangePasswordComponent } from '../components/user/change-password/change-password.component';
 import { ForgotPasswordComponent } from '../components/auth/forgot-password/forgot-password.component';
 import { ResetPasswordComponent } from '../components/auth/reset-password/reset-password.component';
@@ -17,7 +16,6 @@ import { SearchComponent } from '../components/search/search.component';
 import { AdminDashboardComponent } from '../components/admin/admin-dashboard/admin-dashboard.component';
 import { AdminGuard } from '../guards/admin.guard';
 import { UpdateProfileComponent } from '../components/user/update-profile/update-profile.component';
-import { PublicProfileComponent } from '../components/user/public-profile/public-profile.component';
 import { PlaylistDetailsComponent } from '../components/playlists/details/playlist-details/playlist-details.component';
 
 export const routes: Routes = [
@@ -34,7 +32,6 @@ export const routes: Routes = [
     component: HomeComponent,
     canActivate: [AuthGuard],
     children: [
-      { path: `${RoutePaths.publicProfile}/:id`, component: PublicProfileComponent },
       { path: `${RoutePaths.artists}/:id`, component: ArtistsProfileComponent },
       { path: RoutePaths.playlists, component: PlaylistsComponent },
       { path: RoutePaths.search, component: SearchComponent },

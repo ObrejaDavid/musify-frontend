@@ -6,6 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatTabsModule } from '@angular/material/tabs';
 import { PlaylistService } from '../../services/playlists.service';
 import { UserService } from '../../services/user.service';
 import { NotificationService } from '../../services/notification.service';
@@ -35,9 +36,7 @@ import { PlaylistEditDialogComponent } from './playlist-management/playlist-edit
 export class PlaylistsComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   
-  myPlaylists: PlaylistDto[] = [];
-  publicPlaylists: PlaylistDto[] = [];
-  followedPlaylists: PlaylistDto[] = [];
+  allPlaylists: PlaylistDto[] = [];
   isLoading = true;
   errorMessage = '';
   currentUser: UserReadDTO | null = null;
@@ -84,19 +83,16 @@ export class PlaylistsComponent implements OnInit, OnDestroy {
     if (!this.currentUser) return;
 
     forkJoin({
-      private: this.playlistService.getPrivatePlaylists(),
-      public: this.playlistService.getPublicPlaylists(),
-      followed: this.playlistService.getFollowedPlaylists(this.currentUser.id)
+      privatePlaylists: this.playlistService.getPrivatePlaylists(),
+      publicPlaylists: this.playlistService.getPublicPlaylists()
     })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (data) => {
-          this.myPlaylists = data.private;
-          this.publicPlaylists = data.public.filter(p => p.userId !== this.currentUser!.id);
-          this.followedPlaylists = data.followed;
+          this.allPlaylists = [...data.privatePlaylists, ...data.publicPlaylists];
           
           const userIds = new Set<number>();
-          [...this.myPlaylists, ...this.publicPlaylists, ...this.followedPlaylists].forEach(p => {
+          this.allPlaylists.forEach((p: PlaylistDto) => {
             if (p.userId) userIds.add(p.userId);
           });
           
@@ -106,7 +102,7 @@ export class PlaylistsComponent implements OnInit, OnDestroy {
         error: () => {
           this.isLoading = false;
           this.errorMessage = 'Failed to load playlists';
-          this.notification.error(NotificationMessages.playlist.publicLoadError);
+          this.notification.error('Failed to load playlists');
         }
       });
   }
@@ -147,8 +143,23 @@ export class PlaylistsComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(result => {
         if (result) {
-          this.loadAllPlaylistData();
-          this.notification.success(NotificationMessages.playlist.createSuccess);
+          const createDto = {
+            name: result.name,
+            userId: this.currentUser!.id,
+            type: result.type
+          };
+          
+          this.playlistService.createPlaylist(createDto)
+            .pipe(takeUntil(this.destroy$))
+            .subscribe({
+              next: () => {
+                this.loadAllPlaylistData();
+                this.notification.success(NotificationMessages.playlist.createSuccess);
+              },
+              error: () => {
+                this.notification.error(NotificationMessages.playlist.createError);
+              }
+            });
         }
       });
   }
@@ -156,15 +167,31 @@ export class PlaylistsComponent implements OnInit, OnDestroy {
   openEditPlaylistDialog(playlist: PlaylistDto): void {
     const dialogRef = this.dialog.open(PlaylistEditDialogComponent, {
       width: '400px',
-      data: { playlist }
+      data: { name: playlist.name, id: playlist.id }
     });
 
     dialogRef.afterClosed()
       .pipe(takeUntil(this.destroy$))
       .subscribe(result => {
         if (result) {
-          this.loadAllPlaylistData();
-          this.notification.success(NotificationMessages.playlist.updateNameSuccess);
+          const updateDto = {
+            id: playlist.id,
+            name: result,
+            type: playlist.type
+          };
+          
+          this.playlistService.updatePlaylist(updateDto)
+            .pipe(takeUntil(this.destroy$))
+            .subscribe({
+              next: () => {
+                this.loadAllPlaylistData();
+                this.notification.success(NotificationMessages.playlist.updateNameSuccess);
+              },
+              error: (err) => {
+                console.error('Update playlist error:', err);
+                this.notification.error(NotificationMessages.playlist.updateNameError);
+              }
+            });
         }
       });
   }
@@ -185,8 +212,7 @@ export class PlaylistsComponent implements OnInit, OnDestroy {
             .pipe(takeUntil(this.destroy$))
             .subscribe({
               next: () => {
-                this.myPlaylists = this.myPlaylists.filter(p => p.id !== playlist.id);
-                this.publicPlaylists = this.publicPlaylists.filter(p => p.id !== playlist.id);
+                this.allPlaylists = this.allPlaylists.filter((p: PlaylistDto) => p.id !== playlist.id);
                 this.notification.success(NotificationMessages.playlist.deleteSuccess);
               },
               error: () => {

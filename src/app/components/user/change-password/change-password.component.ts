@@ -7,7 +7,7 @@ import { NotificationService } from '../../../services/notification.service';
 import { NotificationMessages } from '../../../constants/notification-messages';
 import { RoutePaths } from '../../../config/route-paths';
 import { Router, RouterModule } from '@angular/router';
-import { BackButtonComponent } from '../../shared/back-button/back-button.component';
+import { Location } from '@angular/common';
 
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -26,8 +26,7 @@ import { MatIconModule } from '@angular/material/icon';
     MatButtonModule,
     MatCardModule,
     MatIconModule,
-    RouterModule,
-    BackButtonComponent
+    RouterModule
   ],
   templateUrl: './change-password.component.html',
   styleUrls: ['./change-password.component.scss']
@@ -45,8 +44,13 @@ export class ChangePasswordComponent {
   constructor(
     private userService: UserService,
     private notificationService: NotificationService,
-    private router: Router
+    private router: Router,
+    private location: Location
   ) {}
+
+  goBack(): void {
+    this.location.back();
+  }
 
   onSubmit(): void {
     if (this.newPassword !== this.confirmPassword) {

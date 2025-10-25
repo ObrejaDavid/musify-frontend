@@ -1,10 +1,19 @@
+import { SongDTO } from "./song.model";
+
 export interface Playlist {
   id: number;
   name: string;
   userId: number;
-  type: string; // "private" or "public"
+  type: string; 
   createdAt: string;
   updatedAt: string;
+}
+
+export interface SongDataForPlaylistDTO {
+  songDTO: SongDTO;
+  albumId?: number;
+  albumName?: string;
+  trackNumber?: number;
 }
 
 export interface PlaylistDTO {

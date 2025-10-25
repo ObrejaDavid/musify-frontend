@@ -1,0 +1,144 @@
+<div class="queue-panel">
+  <div class="queue-header">
+    <div class="header-title">
+      <mat-icon>queue_music</mat-icon>
+      <h2>Queue</h2>
+      <button mat-icon-button class="close-btn" (click)="closeQueue()" aria-label="Close queue">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    <div class="header-info" *ngIf="queueLength > 0">
+      <span class="song-count">{{ queueLength }} songs</span>
+      <span class="separator">•</span>
+      <span class="duration">{{ totalDuration }}</span>
+    </div>
+  </div>
+
+  <div class="queue-controls" *ngIf="queueLength > 0">
+    <button mat-button class="control-button" (click)="shuffleQueue()">
+      <mat-icon [class.active]="isShuffleActive">shuffle</mat-icon>
+      <span>Shuffle: {{ isShuffleActive ? 'On' : 'Off' }}</span>
+    </button>
+    <button mat-button class="control-button">
+      <mat-icon>repeat</mat-icon>
+      <span>Repeat: {{ repeatMode }}</span>
+    </button>
+    <button mat-button class="control-button danger" (click)="clearQueue()">
+      <mat-icon>clear_all</mat-icon>
+      <span>Clear Queue</span>
+    </button>
+  </div>
+
+  <mat-divider *ngIf="queueLength > 0"></mat-divider>
+
+  <div class="queue-content" *ngIf="queueLength > 0; else emptyQueue">
+    <div class="queue-section" *ngIf="currentSong">
+      <div class="section-header">
+        <h3>Now Playing</h3>
+      </div>
+      <div class="song-item current-song">
+        <div class="song-artwork">
+          <img 
+            *ngIf="currentSong.id"
+            [src]="getFullImageUrl(currentSong.id)" 
+            [alt]="currentSong.title"
+            (error)="onImageError($event)">
+          <div class="placeholder-artwork" 
+               [style.display]="currentSong.id ? 'none' : 'flex'">
+            <mat-icon>music_note</mat-icon>
+          </div>
+          <div class="playing-indicator">
+            <div class="bar bar1"></div>
+            <div class="bar bar2"></div>
+            <div class="bar bar3"></div>
+          </div>
+        </div>
+        <div class="song-info">
+          <div class="song-title">{{ currentSong.title }}</div>
+          <div class="song-artist">{{ getArtistsDisplay(currentSong.artistsStageName) }}</div>
+        </div>
+        <div class="song-duration">{{ formatDuration(currentSong.duration) }}</div>
+      </div>
+    </div>
+
+    <div class="queue-section" *ngIf="upcomingSongs.length > 0">
+      <div class="section-header">
+        <h3>Up Next</h3>
+        <span class="song-count-badge">{{ upcomingSongs.length }}</span>
+      </div>
+      <div class="song-list">
+        <div 
+          *ngFor="let song of upcomingSongs; let i = index" 
+          class="song-item"
+          (click)="jumpToSong(currentIndex + i + 1)">
+          <div class="song-number">{{ i + 1 }}</div>
+          <div class="song-artwork">
+            <img 
+              *ngIf="song.id"
+              [src]="getFullImageUrl(song.id)" 
+              [alt]="song.title"
+              (error)="onImageError($event)">
+            <div class="placeholder-artwork" 
+                 [style.display]="song.id ? 'none' : 'flex'">
+              <mat-icon>music_note</mat-icon>
+            </div>
+            <div class="play-overlay">
+              <mat-icon>play_arrow</mat-icon>
+            </div>
+          </div>
+          <div class="song-info">
+            <div class="song-title">{{ song.title }}</div>
+            <div class="song-artist">{{ getArtistsDisplay(song.artistsStageName) }}</div>
+          </div>
+          <div class="song-duration">{{ formatDuration(song.duration) }}</div>
+          <button 
+            mat-icon-button 
+            class="remove-btn"
+            (click)="removeSongFromQueue(currentIndex + i + 1, $event)"
+            title="Remove from queue">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="queue-section" *ngIf="previousSongs.length > 0">
+      <div class="section-header collapsed">
+        <h3>Previously Played</h3>
+        <span class="song-count-badge">{{ previousSongs.length }}</span>
+      </div>
+      <div class="song-list collapsed-list">
+        <div 
+          *ngFor="let song of previousSongs; let i = index" 
+          class="song-item previous-song"
+          (click)="jumpToSong(currentIndex - i - 1)">
+          <div class="song-number">{{ previousSongs.length - i }}</div>
+          <div class="song-artwork">
+            <img 
+              *ngIf="song.id"
+              [src]="getFullImageUrl(song.id)" 
+              [alt]="song.title"
+              (error)="onImageError($event)">
+            <div class="placeholder-artwork" 
+                 [style.display]="song.id ? 'none' : 'flex'">
+              <mat-icon>music_note</mat-icon>
+            </div>
+          </div>
+          <div class="song-info">
+            <div class="song-title">{{ song.title }}</div>
+            <div class="song-artist">{{ getArtistsDisplay(song.artistsStageName) }}</div>
+          </div>
+          <div class="song-duration">{{ formatDuration(song.duration) }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #emptyQueue>
+    <div class="empty-queue">
+      <mat-icon>queue_music</mat-icon>
+      <h3>Queue is Empty</h3>
+      <p>Add songs to your queue to see them here</p>
+    </div>
+  </ng-template>
+</div>

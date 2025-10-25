@@ -5,7 +5,27 @@
 
   <div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
 
-  <div class="carousel-container" *ngIf="recentlyPlayedSongs.length; else noRecentlyPlayed">
+  <div class="carousel-container" *ngIf="isLoading">
+    <div class="carousel-wrapper">
+      <div class="carousel">
+        <div *ngFor="let placeholder of placeholderCards" class="song-card placeholder-card">
+          <div class="song-image-container">
+            <div class="placeholder-content">
+              <svg class="question-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z" fill="currentColor" opacity="0.3"/>
+              </svg>
+            </div>
+          </div>
+          <div class="song-info">
+            <div class="placeholder-title"></div>
+            <div class="placeholder-artist"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="carousel-container" *ngIf="!isLoading && recentlyPlayedSongs.length; else noRecentlyPlayed">
     <button 
       class="nav-button prev" 
       (click)="scrollPrev()" 
@@ -85,6 +105,6 @@
   </div>
 
   <ng-template #noRecentlyPlayed>
-    <p class="no-songs">No recently played songs available.</p>
+    <p class="no-songs" *ngIf="!isLoading">No recently played songs available.</p>
   </ng-template>
 </section>

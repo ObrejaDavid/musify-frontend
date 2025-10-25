@@ -7,6 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatDividerModule } from '@angular/material/divider';
+import { MatDialog } from '@angular/material/dialog';
 import { AlbumResponseDTO } from '../../../models/albums.model';
 import { AlbumsService } from '../../../services/albums.service';
 import { RoutePaths } from '../../../config/route-paths';
@@ -20,6 +21,7 @@ import { SongService } from '../../../services/song.service';
 import { ArtistDTO } from '../../../models/artist.model';
 import { Subscription } from 'rxjs';
 import { SongAlbumDTO } from '../../../models/song.model';
+import { AddAlbumToPlaylistDialogComponent } from '../../../components/shared/add-album-to-playlist-dialog/add-album-to-playlist-dialog.component';
 
 @Component({
   selector: 'app-album-detail',
@@ -55,7 +57,8 @@ export class AlbumDetailComponent implements OnInit, OnDestroy {
     private artistService: ArtistsService,
     private songService: SongService,
     private audioService: AudioService,
-    private notificationService: NotificationService
+    private notificationService: NotificationService,
+    private dialog: MatDialog
   ) {}
 
   ngOnInit() {
@@ -158,12 +161,16 @@ export class AlbumDetailComponent implements OnInit, OnDestroy {
     if (event) {
       event.stopPropagation();
     }
-    this.audioService.playSong(song.song);
+    
+    const songs = this.albumSongs.map(s => s.song);
+    const index = this.albumSongs.findIndex(s => s.song.id === song.song.id);
+    this.audioService.playSongFromQueue(song.song, songs, index >= 0 ? index : 0);
   }
 
   playAlbum(): void {
     if (this.albumSongs.length > 0) {
-      this.audioService.playSong(this.albumSongs[0].song);
+      const songs = this.albumSongs.map(s => s.song);
+      this.audioService.playSongFromQueue(songs[0], songs, 0);
     }
   }
 
@@ -213,5 +220,17 @@ export class AlbumDetailComponent implements OnInit, OnDestroy {
 
   getTotalStreams(): number {
     return this.albumSongs.reduce((sum, song) => sum + (song.playCount || 0), 0);
+  }
+
+  openAddToPlaylistDialog(): void {
+    if (!this.album) return;
+
+    this.dialog.open(AddAlbumToPlaylistDialogComponent, {
+      width: '500px',
+      data: {
+        albumId: this.album.id,
+        albumTitle: this.album.title
+      }
+    });
   }
 }
