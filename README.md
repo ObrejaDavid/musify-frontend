@@ -1,20 +1,58 @@
-# Introduction 
-TODO: Give a short introduction of your project. Let this section explain the objectives or the motivation behind this project. 
+# Musify - Music Streaming Application
 
-# Getting Started
-TODO: Guide users through getting your code up and running on their own system. In this section you can talk about:
-1.	Installation process
-2.	Software dependencies
-3.	Latest releases
-4.	API references
+A full-stack music streaming platform with Angular frontend and .NET backend, featuring real-time audio playback, playlist management, and smart recommendations.
 
-# Build and Test
-TODO: Describe and show how to build your code and run the tests. 
+## Tech Stack
 
-# Contribute
-TODO: Explain how other users and developers can contribute to make your code better. 
+**Frontend:**
+- Angular 19.2 + TypeScript 5.7
+- Angular Material 19.2
+- RxJS for state management
+- Google OAuth integration
 
-If you want to learn more about creating good readme files then refer the following [guidelines](https://docs.microsoft.com/en-us/azure/devops/repos/git/create-a-readme?view=azure-devops). You can also seek inspiration from the below readme files:
-- [ASP.NET Core](https://github.com/aspnet/Home)
-- [Visual Studio Code](https://github.com/Microsoft/vscode)
-- [Chakra Core](https://github.com/Microsoft/ChakraCore)
+**Backend:**
+- .NET Web API (Azure hosted)
+- JWT authentication
+
+## Key Features
+
+- Audio player with queue management, shuffle, and repeat
+- Playlist CRUD operations with public/private visibility
+- Smart song recommendations
+- Search functionality (songs, artists, albums)
+- User authentication (JWT + Google OAuth)
+- Admin dashboard for content management
+- Responsive design (mobile, tablet, desktop)
+
+## Quick Start
+
+```bash
+# Install dependencies
+npm install
+
+# Run development server
+ng serve
+
+```
+
+Access at `http://localhost:4200`
+
+## Project Structure
+
+```
+src/app/
+├── components/    # UI components (home, playlists, admin, etc.)
+├── services/      # Business logic (audio, queue, auth, API)
+├── models/        # TypeScript interfaces
+├── guards/        # Route protection (auth, admin)
+├── interceptors/  # HTTP interceptor for JWT tokens
+└── config/        # Routes and app configuration
+```
+
+## Core Services
+
+- **AudioService**: Playback control and state management
+- **QueueService**: Song queue with shuffle/repeat logic
+- **PlaylistService**: Playlist CRUD operations
+- **AuthService**: JWT + Google OAuth authentication
+- **RecommendationService**: Smart song suggestions
